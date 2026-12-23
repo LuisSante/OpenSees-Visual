@@ -26,6 +26,7 @@ def test_matches_pilot_reference(default_result):
     assert s.max_bearing_pressure == pytest.approx(174.82, abs=0.01)
     assert s.max_utilization == pytest.approx(0.6319, abs=1e-4)
     assert default_result.time_history.max_roof_displacement_mm == pytest.approx(51.6, abs=0.1)
+    assert default_result.time_history.pga == pytest.approx(0.27, abs=0.001)          # 0.90 g × 0.3
 
 
 def test_equilibrium(default_result):

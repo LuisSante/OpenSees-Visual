@@ -1,0 +1,55 @@
+# OpenSees Visual
+
+Análisis y visualización interactiva de pórticos 2D de concreto sobre suelo, usando un **OpenSees compilado localmente** como motor de cálculo.
+
+- **Backend:** FastAPI, arquitectura hexagonal (dominio puro → puerto `StructuralSolver` → adaptador OpenSees).
+- **Frontend:** SvelteKit 2 + Svelte 5 (runes) + D3, SPA estática con tipos generados desde el OpenAPI.
+
+## Inicio rápido
+
+```bash
+make install   # dependencias del frontend (pnpm)
+make dev       # API en :8000 + interfaz en http://localhost:5173
+make test      # pytest + vitest
+make types     # regenera los tipos TypeScript si cambian los esquemas del backend
+```
+
+Requisitos: Python ≥ 3.11 con `fastapi`, `uvicorn`, `pydantic-settings` (y `pytest` para tests);
+Node ≥ 22 con pnpm; el módulo `opensees` en `~/opensees-install/bin` (configurable con `OSV_OPENSEES_DIR`).
+
+## Arquitectura
+
+```
+backend/src/opensees_visual/
+├── domain/          Python puro: modelo, constructor de pórticos, cargas, suelo, posproceso, verificaciones
+├── solver/          ports.py (interfaz abstracta) + opensees/ (único lugar que importa `opensees`)
+├── records/         registros sísmicos (repositorio abstracto + archivos)
+├── services/        caso de uso AnalysisService + mapeadores DTO ⇄ dominio
+├── schemas/         contrato HTTP (Pydantic) → OpenAPI
+└── api/v1/          rutas delgadas, inyección de dependencias, manejo de errores
+
+frontend/src/lib/
+├── api/             cliente HTTP + tipos generados (schema.d.ts)
+├── domain/          mecánica de vigas, campos de desplazamiento, geometría (puro, testeado)
+├── state/           estado global con runes (edificio, análisis, visor)
+├── viz/             capas D3 puras: terreno, zapatas, pórtico, deformada, diagramas, cargas…
+└── components/      Svelte: layout, formularios, visor, sismo, UI
+```
+
+Reglas de dependencia: `api → services → domain ← solver`. El dominio no importa nada de fuera;
+el frontend dibuja solo a través de `viz/`, que no conoce a Svelte.
+
+## API
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| POST | `/api/v1/analyses` | Analiza un edificio (estático, modal, sismo en el tiempo y verificaciones) |
+| GET | `/api/v1/catalog` | Suelos, exposiciones al viento y registros disponibles |
+| GET | `/api/v1/health` | Estado y versión de OpenSees |
+
+Documentación interactiva: http://localhost:8000/docs
+
+## Limitaciones
+
+Modelo elástico lineal; asentamientos elásticos (sin consolidación); utilización = σ/(0.45 f'c) como
+verificación simplificada, no un diseño según norma. `legacy/` contiene el piloto original.

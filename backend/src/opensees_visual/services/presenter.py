@@ -93,7 +93,7 @@ def _time_history(b: AnalysisBundle) -> r.TimeHistoryOut | None:
         return None
     roof_mm = [1000 * u for u in th.roof_displacement]
     return r.TimeHistoryOut(
-        record_key=m.key, record_name=m.name, pga=max(map(abs, th.ground_acceleration)),
+        record_key=m.key, record_name=m.name, pga=th.pga,
         frame_dt=th.times[1] - th.times[0] if len(th.times) > 1 else m.dt,
         node_ids=list(th.node_ids), times=th.times, frames=[[list(v) for v in fr] for fr in th.frames],
         roof_displacement_mm=roof_mm, base_shear=th.base_shear, ground_acceleration=th.ground_acceleration,

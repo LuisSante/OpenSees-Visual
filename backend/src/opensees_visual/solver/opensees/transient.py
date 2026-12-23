@@ -44,7 +44,8 @@ def run_time_history(ops: ModuleType, frame: Frame2D, springs: FoundationSprings
 
     node_ids, roof = frame.structural_node_ids, frame.roof_node.id
     every = max(1, round(1 / (req.frames_per_second * m.dt)))
-    out = TimeHistoryResult(node_ids, [], [], [], [], [])
+    pga = max(abs(a) for a in m.accelerations[:steps]) * req.scale
+    out = TimeHistoryResult(node_ids, [], [], [], [], [], pga)
     for k in range(steps):
         if ops.analyze(1, m.dt) != 0:
             raise SolverError(f"El análisis dinámico falló en t = {k * m.dt:.2f} s")

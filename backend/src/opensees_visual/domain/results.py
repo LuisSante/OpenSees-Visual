@@ -36,3 +36,4 @@ class TimeHistoryResult:
     roof_displacement: list[float]    # [m]
     base_shear: list[float]           # [kN]
     ground_acceleration: list[float]  # [g]
+    pga: float = 0.0                  # [g] del registro escalado, en todo el tramo analizado

@@ -1,0 +1,19 @@
+/* Tokens de diseño */
+:root {
+	--bg: #f6f7f9;
+	--panel: #ffffff;
+	--ink: #1d2430;
+	--muted: #667085;
+	--line: #d9dde3;
+	--accent: #0f766e;
+	--edited: #7c3aed;
+	--ok: #15803d;
+	--warn: #b45309;
+	--fail: #b91c1c;
+	--radius: 8px;
+	--font: system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { font: 14px/1.4 var(--font); color: var(--ink); background: var(--bg); }
+input, select, button { font: inherit; color: inherit; }
