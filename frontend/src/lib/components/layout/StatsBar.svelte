@@ -28,6 +28,6 @@
 </footer>
 
 <style>
-	footer { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; background: var(--line); border-top: 1px solid var(--line); transition: opacity 0.2s; }
+	footer { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--gap); transition: opacity 0.2s; }
 	.stale { opacity: 0.6; }
 </style>

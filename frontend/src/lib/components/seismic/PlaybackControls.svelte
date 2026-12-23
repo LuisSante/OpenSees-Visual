@@ -25,11 +25,12 @@
 </div>
 
 <style>
-	.player { display: flex; align-items: center; gap: 8px; height: 36px; }
-	.play { width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--ink); }
-	.play svg { width: 14px; height: 14px; fill: #fff; }
-	.speeds { display: flex; padding: 3px; gap: 2px; background: var(--hover); border-radius: var(--radius-sm); }
-	.speeds button { height: 26px; padding: 0 8px; border: 0; border-radius: 5px; background: transparent; color: var(--muted); font-size: 12px; font-weight: 500; }
-	.speeds button.on { background: var(--panel); color: var(--ink); box-shadow: var(--shadow-sm); }
-	.clock { min-width: 58px; font-weight: 600; font-size: 13px; color: var(--ink-2); }
+	.player { display: flex; align-items: center; gap: 10px; }
+	.play { width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--ink); }
+	.play svg { width: 12px; height: 12px; fill: #fff; }
+	.speeds { display: flex; gap: 2px; }
+	.speeds button { height: 24px; padding: 0 7px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--muted); font: 500 11.5px var(--font-mono); }
+	.speeds button:hover { color: var(--ink); }
+	.speeds button.on { background: var(--sunken); color: var(--ink); }
+	.clock { min-width: 62px; font: 600 12.5px var(--font-mono); color: var(--ink); }
 </style>

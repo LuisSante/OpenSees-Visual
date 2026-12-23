@@ -20,7 +20,7 @@ export function renderLabels(
 		.data(mode === 'none' ? [] : elements, (e) => e.id)
 		.join('text')
 		.attr('class', 'label')
-		.attr('font-size', 11)
+		.attr('font-size', 10)
 		.attr('text-anchor', 'middle')
 		.attr('fill', (e) => (mode === 'section' && e.overridden ? color.edited : mode === 'section' ? color.muted : color.ink))
 		.attr('transform', (e) => {

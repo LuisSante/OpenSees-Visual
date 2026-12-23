@@ -43,21 +43,21 @@ export function renderFootings(g: Layer, idx: ModelIndex, p: Projection, o: Foot
 		.attr('width', w)
 		.attr('height', t)
 		.attr('fill', (d) => (o.rigid ? color.struct : bad(d.f) ? color.failFill : color.footing))
-		.attr('stroke', (d) => (o.rigid ? 'none' : bad(d.f) ? color.fail : '#475467'))
+		.attr('stroke', (d) => (o.rigid ? 'none' : bad(d.f) ? color.fail : '#6a6a73'))
 		.attr('stroke-width', 1.5);
 	const show = !o.rigid && o.labels !== 'none';
 	groups
 		.select('text.q')
 		.attr('y', t + 14)
 		.attr('text-anchor', 'middle')
-		.attr('font-size', 11)
+		.attr('font-size', 10)
 		.attr('fill', (d) => (bad(d.f) ? color.fail : color.ink))
 		.text((d) => (show ? `${d.f.max_pressure.toFixed(0)} kPa` : ''));
 	groups
 		.select('text.s')
 		.attr('y', t + 28)
 		.attr('text-anchor', 'middle')
-		.attr('font-size', 11)
+		.attr('font-size', 10)
 		.attr('fill', color.muted)
 		.text((d) => (show && o.labels === 'full' ? `↓ ${d.f.settlement_mm.toFixed(2)} mm` : ''));
 }

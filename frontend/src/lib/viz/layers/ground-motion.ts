@@ -32,7 +32,7 @@ export function renderGroundMotion(g: Layer, p: Projection, xCenter: number, acc
 		.attr('x', x)
 		.attr('y', y - 9)
 		.attr('text-anchor', 'middle')
-		.attr('font-size', 12)
+		.attr('font-size', 10)
 		.attr('fill', color.seismic)
 		.text((a) => `suelo: ${a.toFixed(3)} g`);
 }

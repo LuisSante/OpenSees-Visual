@@ -25,9 +25,9 @@
 	.hint { display: flex; gap: 8px; font-size: 12px; color: var(--muted); margin: 2px 0 0; line-height: 1.4; }
 	.hint svg { flex: none; width: 14px; height: 14px; fill: var(--subtle); margin-top: 1px; }
 	.clear {
-		display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border: 1px solid #ddd6fe;
-		border-radius: var(--radius-sm); background: #f5f3ff; color: var(--edited); font-size: 12.5px; font-weight: 500;
+		display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 8px; border: 0;
+		border-radius: var(--radius-sm); background: var(--sunken); color: var(--ink-2); font-size: 12.5px; font-weight: 500;
 	}
-	.clear:hover { background: #ede9fe; }
+	.clear:hover { color: var(--ink); }
 	.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--edited); }
 </style>

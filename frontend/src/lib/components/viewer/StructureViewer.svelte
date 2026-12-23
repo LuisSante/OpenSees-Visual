@@ -29,7 +29,7 @@
 
 	let { onedit }: { onedit: () => void } = $props();
 
-	const PADDING = { top: 78, right: 110, bottom: 30, left: 130 };
+	const PADDING = { top: 104, right: 110, bottom: 30, left: 130 };
 	const FORCE_VIEWS: Record<string, ForceKind> = { moment: 'moment', shear: 'shear', axial: 'axial' };
 	const FORCE_TITLES: Record<ForceKind, string> = {
 		moment: 'Momento flector [kN·m]',
@@ -189,7 +189,12 @@
 	{#if title}<Legend {title} utilization={viewer.view === 'utilization'} signs={!!forceKind} />{/if}
 	{#if !r && analysis.loading}<p class="empty">Analizando…</p>{/if}
 
-	<div class="zoom" role="group" aria-label="Zoom">
+	<label class="scale" title="Exageración de la deformada y los diagramas">
+		<span>Escala</span>
+		<input type="range" min="0.2" max="3" step="0.1" bind:value={viewer.scale} />
+		<output>{viewer.scale.toFixed(1)}×</output>
+	</label>
+	<div class="zoom" role="group" aria-label="Zoom" title="Arrastra para mover · rueda para zoom">
 		<button onclick={() => zoomBy(1.4)} aria-label="Acercar">
 			<svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" /></svg>
 		</button>
@@ -200,7 +205,6 @@
 			<svg viewBox="0 0 16 16"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" /></svg>
 		</button>
 	</div>
-	<p class="help">Arrastra para mover · rueda para zoom · clic en un elemento para editarlo</p>
 
 	{#if hovered && idx}
 		<ElementTooltip el={hovered} member={idx.members.get(hovered.id)!} x={pointer.x} y={pointer.y} />
@@ -215,7 +219,7 @@
 <style>
 	.viewer {
 		position: relative; flex: 1; min-height: 0; overflow: hidden; background-color: var(--canvas);
-		background-image: radial-gradient(circle, #e4e7ec 1px, transparent 1px); background-size: 22px 22px;
+		background-image: radial-gradient(circle, #ebe9e3 1px, transparent 1px); background-size: 20px 20px;
 	}
 	svg { display: block; touch-action: none; cursor: grab; }
 	svg:active { cursor: grabbing; }
@@ -223,18 +227,24 @@
 	.empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); margin: 0; }
 	.progress { position: absolute; top: 0; left: 0; right: 0; height: 3px; overflow: hidden; z-index: 4; }
 	.progress::after {
-		content: ''; position: absolute; inset: 0; width: 35%; background: var(--accent); border-radius: 3px;
+		content: ''; position: absolute; inset: 0; width: 35%; background: var(--blue); border-radius: 3px;
 		animation: slide 1.1s ease-in-out infinite;
 	}
 	@keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
 	.zoom {
-		position: absolute; top: 14px; right: 16px; display: grid; background: var(--panel); border: 1px solid var(--line);
-		border-radius: var(--radius); box-shadow: var(--shadow-sm); overflow: hidden;
+		position: absolute; top: 12px; right: 12px; display: grid; background: var(--panel); border: 1px solid var(--line);
+		border-radius: var(--radius); overflow: hidden;
 	}
-	.zoom button { width: 34px; height: 34px; display: grid; place-items: center; border: 0; background: transparent; }
+	.scale {
+		position: absolute; top: 12px; right: 52px; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px;
+		background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
+		font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--subtle);
+	}
+	.scale input { width: 84px; accent-color: var(--ink); }
+	.scale output { min-width: 32px; font: 500 11.5px var(--font-mono); color: var(--ink-2); letter-spacing: 0; text-transform: none; }
+	.zoom button { width: 30px; height: 30px; display: grid; place-items: center; border: 0; background: transparent; }
 	.zoom button + button { border-top: 1px solid var(--line); }
-	.zoom button:hover:not(:disabled) { background: var(--hover); }
+	.zoom button:hover:not(:disabled) { background: var(--sunken); }
 	.zoom button:disabled { opacity: 0.35; }
 	.zoom svg { width: 15px; height: 15px; fill: none; stroke: var(--ink-2); stroke-width: 1.8; stroke-linecap: round; cursor: inherit; }
-	.help { position: absolute; right: 16px; bottom: 10px; margin: 0; font-size: 11.5px; color: var(--subtle); pointer-events: none; }
 </style>

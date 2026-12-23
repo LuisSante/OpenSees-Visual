@@ -46,7 +46,7 @@ export function renderLoads(g: Layer, forces: StoryForceOut[], kind: LateralKind
 		.attr('x', (d) => d.x0 - 4)
 		.attr('y', (d) => d.y + 4)
 		.attr('text-anchor', 'end')
-		.attr('font-size', 11)
+		.attr('font-size', 10)
 		.attr('fill', c)
 		.text((d) => d.text);
 	const top = arrows.at(-1);
@@ -57,7 +57,7 @@ export function renderLoads(g: Layer, forces: StoryForceOut[], kind: LateralKind
 		.attr('x', (d) => d.x1)
 		.attr('y', (d) => d.y - 16)
 		.attr('text-anchor', 'end')
-		.attr('font-size', 12)
+		.attr('font-size', 10)
 		.attr('fill', c)
 		.text(kind === 'wind' ? '≋ Viento →' : 'Sismo estático →');
 }

@@ -44,7 +44,7 @@
 	<Sidebar onanalyze={analyze} />
 	<main>
 		<Toolbar />
-		<section class="stage">
+		<section class="stage panel">
 			<StructureViewer onedit={() => !analysis.auto && analyze()} />
 			{#if viewer.view === 'seismic' && analysis.result?.time_history}
 				<TimeHistoryChart th={analysis.result.time_history} />
@@ -55,7 +55,7 @@
 </div>
 
 <style>
-	.app { display: grid; grid-template-columns: var(--sidebar) 1fr; height: 100vh; overflow: hidden; }
-	main { display: grid; grid-template-rows: auto 1fr auto; min-width: 0; min-height: 0; }
-	.stage { display: flex; flex-direction: column; min-height: 0; }
+	.app { display: grid; grid-template-columns: var(--sidebar) 1fr; gap: var(--gap); padding: var(--gap); height: 100vh; overflow: hidden; }
+	main { display: grid; grid-template-rows: auto 1fr auto; gap: var(--gap); min-width: 0; min-height: 0; }
+	.stage { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 </style>

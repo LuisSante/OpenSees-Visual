@@ -42,8 +42,8 @@ export function renderTimeHistory(
 		const peak = Math.max(...s.values.map(Math.abs)) || 1;
 		const y = scaleLinear().domain([-peak, peak]).range([rowH - 4, 4]);
 		const row = svg.select<SVGGElement>(() => this as SVGGElement);
-		row.select('rect.bg').attr('x', M.left).attr('width', x.range()[1] - M.left).attr('height', rowH).attr('fill', '#fff').attr('stroke', '#e4e7ec');
-		row.select('line.zero').attr('x1', M.left).attr('x2', x.range()[1]).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', '#e4e7ec');
+		row.select('rect.bg').attr('x', M.left).attr('width', x.range()[1] - M.left).attr('height', rowH).attr('fill', '#fff').attr('stroke', '#e5e3dd');
+		row.select('line.zero').attr('x1', M.left).attr('x2', x.range()[1]).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', '#e5e3dd');
 		row.select('path.trace')
 			.attr('fill', 'none')
 			.attr('stroke', s.color)
@@ -53,8 +53,8 @@ export function renderTimeHistory(
 		row.select('text.caption')
 			.attr('x', M.left + 6)
 			.attr('y', 13)
-			.attr('font-size', 11)
-			.attr('fill', '#475467')
+			.attr('font-size', 10)
+			.attr('fill', '#6a6a73')
 			.attr('font-weight', 500)
 			.attr('stroke', '#fff')
 			.attr('stroke-width', 4)
@@ -71,7 +71,7 @@ export function renderTimeHistory(
 		.attr('x2', x(times[cursor]))
 		.attr('y1', M.top)
 		.attr('y2', size.height - M.bottom)
-		.attr('stroke', '#111827');
+		.attr('stroke', '#1b1b1f');
 	svg.selectAll<SVGTextElement, number>('text.tick')
 		.data(x.ticks(8), (d) => d)
 		.join('text')
@@ -79,8 +79,8 @@ export function renderTimeHistory(
 		.attr('x', (d) => x(d))
 		.attr('y', size.height - 4)
 		.attr('text-anchor', 'middle')
-		.attr('font-size', 11)
-		.attr('fill', '#667085')
+		.attr('font-size', 10)
+		.attr('fill', '#6a6a73')
 		.text((d) => `${d} s`);
 	svg.style('cursor', 'pointer').on('click', (ev: MouseEvent) => {
 		const t = x.invert(ev.offsetX);

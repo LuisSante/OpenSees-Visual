@@ -15,16 +15,10 @@
 	);
 </script>
 
-<aside>
+<aside class="panel">
 	<header>
-		<svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
-			<rect width="32" height="32" rx="8" fill="var(--accent)" />
-			<path d="M8 25V9h16v16M8 17h16M16 9v16" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-		</svg>
-		<div>
-			<h1>OpenSees Visual</h1>
-			<p>Pórtico 2D de concreto sobre suelo</p>
-		</div>
+		<h1>OpenSees Visual</h1>
+		<p class="eyebrow">Pórtico 2D · concreto · suelo</p>
 	</header>
 
 	<form id="building" onsubmit={(e) => { e.preventDefault(); onanalyze(); }} novalidate>
@@ -51,29 +45,24 @@
 </aside>
 
 <style>
-	aside { display: grid; grid-template-rows: auto 1fr auto; min-height: 0; background: var(--panel); border-right: 1px solid var(--line); }
-	header { display: flex; align-items: center; gap: 12px; padding: 18px; border-bottom: 1px solid var(--line); }
-	.logo { width: 34px; height: 34px; flex: none; }
-	h1 { font-size: 16px; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
-	header p { color: var(--muted); font-size: 12px; margin: 1px 0 0; }
+	aside { display: grid; grid-template-rows: auto 1fr auto; min-height: 0; overflow: hidden; }
+	header { padding: 12px 16px 11px; border-bottom: 1px solid var(--line); }
+	h1 { font-size: 16px; font-weight: 700; margin: 0; letter-spacing: -0.02em; }
+	header .eyebrow { margin: 2px 0 0; font-size: 10px; color: var(--subtle); }
 	form { overflow-y: auto; min-height: 0; }
-	footer { padding: 12px 18px 16px; border-top: 1px solid var(--line); display: grid; gap: 10px; background: var(--panel); }
+	footer { padding: 10px 16px 12px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
 	.row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 	.auto { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-2); cursor: pointer; }
-	.auto input { accent-color: var(--accent); }
-	.status { font-size: 12px; color: var(--muted); }
-	.status.busy { color: var(--accent); }
+	.auto input { accent-color: var(--ink); }
+	.status { font: 11px var(--font-mono); color: var(--subtle); }
+	.status.busy { color: var(--blue); }
 	.primary {
-		display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; border: 0;
-		border-radius: var(--radius-sm); background: var(--accent); color: #fff; font-weight: 600; letter-spacing: 0.01em;
-		transition: background 0.12s;
+		display: flex; align-items: center; justify-content: center; gap: 8px; height: 34px; border: 0;
+		border-radius: var(--radius); background: var(--ink); color: #fff; font-weight: 600; font-size: 13px; letter-spacing: 0.02em;
 	}
-	.primary:hover:not(:disabled) { background: var(--accent-hover); }
-	.primary:disabled { opacity: 0.75; }
-	.spinner { width: 14px; height: 14px; border: 2px solid #ffffff66; border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; }
+	.primary:hover:not(:disabled) { background: #000; }
+	.primary:disabled { opacity: 0.7; }
+	.spinner { width: 12px; height: 12px; border: 2px solid #ffffff55; border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; }
 	@keyframes spin { to { transform: rotate(360deg); } }
-	.error {
-		margin: 0; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--fail-soft); color: var(--fail);
-		font-size: 12.5px; white-space: pre-line;
-	}
+	.error { margin: 0; padding: 7px 9px; border-radius: var(--radius-sm); background: var(--fail-soft); color: var(--fail); font-size: 12px; white-space: pre-line; }
 </style>

@@ -13,21 +13,26 @@
 </script>
 
 <div class="tip" style:left="{x + 14}px" style:top="{y + 14}px">
-	<strong>{el.kind === 'beam' ? 'Viga' : 'Columna'} {el.id}</strong> · piso {el.story} · {sectionLabel(el.b, el.h)} cm{el.overridden ? ' (editada)' : ''}
+	<span class="eyebrow">{el.kind === 'beam' ? 'Viga' : 'Columna'} {el.id}</span>
+	<div class="sub">piso {el.story} · <span class="mono">{sectionLabel(el.b, el.h)}</span> cm{el.overridden ? ' · editada' : ''}</div>
 	<table>
 		<thead><tr><th></th><th>nudo i</th><th>nudo j</th></tr></thead>
 		<tbody>
 			{#each rows as [k, a, b] (k)}<tr><td>{k}</td><td>{fixed(a)}</td><td>{fixed(b)}</td></tr>{/each}
 		</tbody>
 	</table>
-	Utilización {pct(member.utilization)} · clic para editar
+	<div class="sub">Utilización <span class="mono">{pct(member.utilization)}</span> · clic para editar</div>
 </div>
 
 <style>
-	.tip { position: absolute; pointer-events: none; background: rgba(16, 24, 40, 0.94); color: #fff; padding: 10px 12px; border-radius: var(--radius); font-size: 12px; z-index: 2; white-space: nowrap; box-shadow: var(--shadow-lg); }
-	strong { font-weight: 600; }
-	table { border-collapse: collapse; margin: 4px 0; font-variant-numeric: tabular-nums; }
-	th { font-weight: 500; color: #cbd5e1; text-align: right; padding: 0 0 0 14px; }
-	td { text-align: right; padding: 0 0 0 14px; }
-	td:first-child { text-align: left; padding: 0; }
+	.tip {
+		position: absolute; pointer-events: none; z-index: 2; white-space: nowrap; padding: 9px 11px;
+		background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--radius); box-shadow: var(--shadow-lg);
+		font-size: 12px; color: var(--ink);
+	}
+	.sub { color: var(--muted); font-size: 11.5px; }
+	table { border-collapse: collapse; margin: 6px 0; font-family: var(--font-mono); font-size: 11px; }
+	th { font-weight: 500; color: var(--subtle); text-align: right; padding: 0 0 2px 14px; }
+	td { text-align: right; padding: 1px 0 1px 14px; border-top: 1px solid var(--line); }
+	td:first-child { text-align: left; padding-left: 0; color: var(--muted); }
 </style>

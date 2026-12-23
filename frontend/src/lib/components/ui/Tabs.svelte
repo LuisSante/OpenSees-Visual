@@ -16,13 +16,13 @@
 </div>
 
 <style>
-	.group { display: flex; flex-direction: column; gap: 4px; }
-	.label { font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--subtle); padding-left: 2px; }
-	.seg { display: flex; padding: 3px; gap: 2px; background: var(--hover); border-radius: var(--radius-sm); }
+	.group { display: flex; align-items: center; gap: 8px; }
+	.label { font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--subtle); }
+	.seg { display: flex; gap: 2px; }
 	button {
-		height: 30px; padding: 0 12px; border: 0; border-radius: 5px; background: transparent; color: var(--muted);
+		height: 26px; padding: 0 9px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--muted);
 		font-size: 13px; font-weight: 500; white-space: nowrap; transition: background 0.12s, color 0.12s;
 	}
 	button:hover { color: var(--ink); }
-	button.on { background: var(--panel); color: var(--ink); font-weight: 600; box-shadow: var(--shadow-sm); }
+	button.on { background: var(--sunken); color: var(--ink); }
 </style>

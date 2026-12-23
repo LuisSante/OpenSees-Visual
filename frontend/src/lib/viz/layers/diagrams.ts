@@ -85,7 +85,7 @@ export function renderDiagram(
 		.attr('class', 'outline')
 		.attr('d', (d) => d.d)
 		.attr('fill', 'none')
-		.attr('stroke', (d) => (d.id === highlight ? color.accent : '#475467'))
+		.attr('stroke', (d) => (d.id === highlight ? color.accent : '#6a6a73'))
 		.attr('stroke-width', (d) => (d.id === highlight ? 2.5 : 1.3));
 	g.selectAll<SVGTextElement, (typeof labels)[number]>('text.value')
 		.data(labels, (d) => d.key)
@@ -94,7 +94,7 @@ export function renderDiagram(
 		.attr('x', (d) => d.x)
 		.attr('y', (d) => d.y)
 		.attr('text-anchor', 'middle')
-		.attr('font-size', 10.5)
+		.attr('font-size', 9.5)
 		.attr('fill', color.ink)
 		.text((d) => d.text);
 }

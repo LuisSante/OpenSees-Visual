@@ -30,8 +30,8 @@
 	.switch { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--ink-2); cursor: pointer; }
 	.switch input { position: absolute; opacity: 0; pointer-events: none; }
 	.switch i { position: relative; width: 34px; height: 20px; border-radius: 999px; background: var(--line-strong); transition: background 0.15s; }
-	.switch i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: var(--shadow-sm); transition: transform 0.15s; }
-	.switch input:checked + i { background: var(--accent); }
+	.switch i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px #0002; transition: transform 0.15s; }
+	.switch input:checked + i { background: var(--ink); }
 	.switch input:checked + i::after { transform: translateX(14px); }
 	.switch input:focus-visible + i { outline: 2px solid var(--accent); outline-offset: 2px; }
 </style>

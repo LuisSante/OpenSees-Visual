@@ -16,12 +16,14 @@
 <style>
 	.field { display: grid; grid-template-columns: 1fr 128px; align-items: center; gap: 10px; }
 	label { font-size: 13px; color: var(--ink-2); }
+	.box:hover { border-color: var(--line-strong); }
 	.box {
-		display: flex; align-items: center; height: 32px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
-		background: var(--panel); transition: border-color 0.12s, box-shadow 0.12s;
+		display: flex; align-items: center; height: 30px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+		background: var(--panel); transition: border-color 0.12s;
 	}
-	.box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-	input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; padding: 0 8px; text-align: right; font-weight: 500; }
-	input::-webkit-inner-spin-button { opacity: 0.4; }
-	.unit { padding: 0 9px 0 2px; font-size: 12px; color: var(--muted); white-space: nowrap; }
+	.box:focus-within { border-color: var(--blue); }
+	input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; padding: 0 8px; text-align: right; font-weight: 400; font-size: 13px; }
+	input::-webkit-inner-spin-button { opacity: 0; }
+	.box:hover input::-webkit-inner-spin-button { opacity: 0.5; }
+	.unit { padding: 0 8px 0 2px; font-size: 11.5px; color: var(--subtle); white-space: nowrap; }
 </style>

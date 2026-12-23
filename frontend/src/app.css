@@ -1,40 +1,58 @@
 @import './lib/styles/fonts.css';
+@import '@fontsource-variable/jetbrains-mono';
 
-/* ================= Tokens de diseño ================= */
+/* ================= Tokens de diseño =================
+   Paleta "papel" inspirada en HopViz (VAST 2026 MC2): fondo cálido, paneles blancos con filetes finos,
+   sin sombras, títulos en versalitas y cifras en monoespaciada. */
 :root {
 	--font: 'Avenir Next', 'Avenir', system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
 
-	--bg: #f3f4f6;
-	--canvas: #fafbfc;
-	--panel: #ffffff;
-	--ink: #101828;
-	--ink-2: #344054;
-	--muted: #667085;
-	--subtle: #98a2b3;
-	--line: #e4e7ec;
-	--line-strong: #d0d5dd;
-	--hover: #f2f4f7;
+	/* superficies */
+	--bg: #f6f5f2;          /* paper */
+	--panel: #ffffff;       /* surface */
+	--sunken: #f1f0ec;      /* surface-sunken */
+	--canvas: #ffffff;
+	--hover: #f1f0ec;
 
-	--accent: #0f766e;
-	--accent-hover: #115e59;
-	--accent-soft: #e6f4f2;
-	--edited: #7c3aed;
+	/* tinta */
+	--ink: #1b1b1f;
+	--ink-2: #3a3a40;
+	--muted: #6a6a73;
+	--subtle: #9d9da6;
+	--baseline: #8c8c95;
 
-	--ok: #15803d;
-	--ok-soft: #e7f6ec;
-	--warn: #b45309;
-	--warn-soft: #fef3e2;
-	--fail: #b91c1c;
-	--fail-soft: #fdecec;
+	/* filetes */
+	--line: #e5e3dd;
+	--line-strong: #cbc9c1;
+	--break: #b8b6ad;
 
-	--radius-sm: 6px;
-	--radius: 10px;
-	--radius-lg: 14px;
-	--shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
-	--shadow: 0 4px 12px rgba(16, 24, 40, 0.08), 0 1px 3px rgba(16, 24, 40, 0.06);
-	--shadow-lg: 0 16px 40px rgba(16, 24, 40, 0.14);
+	/* datos */
+	--blue: #3f6ea3;        --blue-soft: #dbe6f1;
+	--teal: #2c8c82;        --teal-soft: #d3e9e5;
+	--amber: #c68314;       --amber-soft: #f5e6c9;
+	--red: #c23127;         --red-soft: #f4dbd7;
+	--mauve: #a97a72;
 
-	--sidebar: 320px;
+	/* roles */
+	--accent: var(--ink);
+	--accent-hover: #000;
+	--accent-soft: var(--sunken);
+	--focus: var(--blue);
+	--edited: var(--mauve);
+	--ok: var(--teal);      --ok-soft: var(--teal-soft);
+	--warn: var(--amber);   --warn-soft: var(--amber-soft);
+	--fail: var(--red);     --fail-soft: var(--red-soft);
+
+	--radius-sm: 4px;
+	--radius: 6px;
+	--radius-lg: 8px;
+	--shadow-sm: none;
+	--shadow: none;
+	--shadow-lg: 0 10px 15px -3px #0000001a, 0 4px 6px -4px #0000001a;
+
+	--gap: 8px;
+	--sidebar: 316px;
 }
 
 /* ================= Base ================= */
@@ -46,13 +64,22 @@ body {
 	background: var(--bg);
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
-	font-feature-settings: 'tnum' 1;   /* cifras tabulares: los números no "bailan" */
+	text-rendering: optimizeLegibility;
+	font-feature-settings: 'tnum' 1;
 }
 input, select, button, textarea { font: inherit; color: inherit; }
-svg text { font-family: var(--font); }
 button { cursor: pointer; }
 button:disabled { cursor: default; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:focus-visible { outline: 1.5px solid var(--focus); outline-offset: 2px; }
 
-/* Barras de desplazamiento discretas */
+/* Cifras, ejes y etiquetas del dibujo: monoespaciada */
+svg text { font-family: var(--font-mono); letter-spacing: -0.01em; }
+.mono, input[type='number'] { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+
+/* Panel: superficie blanca, filete fino, sin sombra */
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+
+/* Título de panel en versalitas: "GEOMETRÍA  4 pisos · 3 vanos" */
+.eyebrow { font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); }
+
 * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }

@@ -21,25 +21,12 @@
 	const select = (k: ViewKey) => viewer.select(k);
 </script>
 
-<div class="toolbar">
+<div class="toolbar panel">
 	<Tabs label="Modelo" items={model} active={viewer.view} onselect={select} />
 	<Tabs label="Esfuerzos" items={forces} active={viewer.view} onselect={select} />
 	{#if dynamics.length}<Tabs label="Dinámica" items={dynamics} active={viewer.view} onselect={select} />{/if}
-	<span class="spacer"></span>
-	<label class="scale">
-		<span>Escala</span>
-		<input type="range" min="0.2" max="3" step="0.1" bind:value={viewer.scale} />
-		<output>{viewer.scale.toFixed(1)}×</output>
-	</label>
 </div>
 
 <style>
-	.toolbar {
-		display: flex; gap: 16px; padding: 10px 18px 12px; background: var(--panel); border-bottom: 1px solid var(--line);
-		flex-wrap: wrap; align-items: flex-end;
-	}
-	.spacer { flex: 1; }
-	.scale { display: flex; align-items: center; gap: 8px; height: 36px; color: var(--muted); font-size: 12.5px; }
-	.scale input { width: 96px; accent-color: var(--accent); }
-	output { min-width: 30px; color: var(--ink-2); font-weight: 500; }
+	.toolbar { display: flex; gap: 22px; padding: 7px 12px; flex-wrap: wrap; align-items: center; }
 </style>

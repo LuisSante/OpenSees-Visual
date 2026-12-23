@@ -4,32 +4,31 @@
 	let { label, value, unit = '', detail = '', status = 'na' }: {
 		label: string; value: string; unit?: string; detail?: string; status?: CheckStatus;
 	} = $props();
-	const badge: Record<CheckStatus, string> = { ok: 'Cumple', warn: 'Cerca del límite', fail: 'No cumple', na: '' };
+	const badge: Record<CheckStatus, string> = { ok: 'cumple', warn: 'cerca del límite', fail: 'no cumple', na: '' };
 </script>
 
-<div class="card {status}">
+<div class="card panel {status}">
 	<div class="top">
-		<span class="label">{label}</span>
-		{#if badge[status]}<span class="badge">{badge[status]}</span>{/if}
+		<span class="eyebrow">{label}</span>
+		{#if badge[status]}<span class="badge"><i></i>{badge[status]}</span>{/if}
 	</div>
-	<div class="value">{value}{#if unit}<small>{unit}</small>{/if}</div>
+	<div class="value mono">{value}{#if unit}<small>{unit}</small>{/if}</div>
 	<div class="detail" title={detail}>{detail}</div>
 </div>
 
 <style>
-	.card { position: relative; background: var(--panel); padding: 12px 16px 12px 18px; min-width: 0; }
-	.card::before { content: ''; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; background: transparent; }
-	.ok::before { background: var(--ok); }
-	.warn::before { background: var(--warn); }
-	.fail::before { background: var(--fail); }
-	.top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-	.label { color: var(--muted); font-size: 12px; font-weight: 500; white-space: nowrap; }
-	.badge { font-size: 10.5px; font-weight: 600; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }
-	.ok .badge { background: var(--ok-soft); color: var(--ok); }
-	.warn .badge { background: var(--warn-soft); color: var(--warn); }
-	.fail .badge { background: var(--fail-soft); color: var(--fail); }
-	.value { font-size: 22px; font-weight: 600; letter-spacing: -0.01em; margin-top: 2px; }
+	.card { padding: 9px 12px 10px; min-width: 0; }
+	.top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+	.eyebrow { font-size: 10.5px; white-space: nowrap; }
+	.badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); white-space: nowrap; }
+	.badge i { width: 7px; height: 7px; border-radius: 50%; }
+	.ok .badge i { background: var(--ok); }
+	.warn .badge i { background: var(--warn); }
+	.fail .badge i { background: var(--fail); }
+	.fail .badge { color: var(--fail); }
+	.value { font-size: 21px; font-weight: 500; letter-spacing: -0.03em; margin-top: 3px; }
 	.fail .value { color: var(--fail); }
-	small { font-size: 13px; font-weight: 500; color: var(--muted); margin-left: 4px; }
+	.warn .value { color: var(--warn); }
+	small { font-family: var(--font); font-size: 12px; font-weight: 500; color: var(--muted); margin-left: 5px; letter-spacing: 0; }
 	.detail { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 </style>

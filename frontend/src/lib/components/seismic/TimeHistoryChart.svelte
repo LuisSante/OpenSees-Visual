@@ -12,8 +12,8 @@
 	const HEIGHT = 170;
 
 	const series = $derived<Series[]>([
-		{ key: 'ag', label: 'Aceleración del suelo [g]', color: '#b54708', values: th.ground_acceleration, decimals: 3 },
-		{ key: 'roof', label: 'Desplazamiento del techo [mm]', color: '#2563eb', values: th.roof_displacement_mm, decimals: 1 }
+		{ key: 'ag', label: 'Aceleración del suelo [g]', color: '#c68314', values: th.ground_acceleration, decimals: 3 },
+		{ key: 'roof', label: 'Desplazamiento del techo [mm]', color: '#3f6ea3', values: th.roof_displacement_mm, decimals: 1 }
 	]);
 
 	$effect(() => {
@@ -29,7 +29,7 @@
 
 <style>
 	.chart { border-top: 1px solid var(--line); background: var(--panel); }
-	.head { display: flex; align-items: center; justify-content: space-between; padding: 8px 18px 2px; }
+	.head { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px 0; }
 	.hint { font-size: 11.5px; color: var(--subtle); }
 	svg { display: block; }
 </style>

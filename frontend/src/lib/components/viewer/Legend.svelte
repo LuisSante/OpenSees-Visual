@@ -18,13 +18,12 @@
 
 <style>
 	.legend {
-		position: absolute; top: 14px; left: 16px; max-width: calc(100% - 140px); pointer-events: none;
-		background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(6px); border: 1px solid var(--line);
-		border-radius: var(--radius); padding: 8px 12px; box-shadow: var(--shadow-sm);
+		position: absolute; top: 12px; left: 14px; max-width: calc(100% - 140px); pointer-events: none;
+		background: rgba(255, 255, 255, 0.9); border: 1px solid var(--line); border-radius: var(--radius); padding: 7px 10px;
 	}
-	.title { font-size: 13px; font-weight: 600; color: var(--ink); }
-	.keys { display: flex; gap: 14px; margin-top: 6px; font-size: 12px; color: var(--ink-2); }
-	i { display: inline-block; width: 11px; height: 11px; margin-right: 6px; vertical-align: -1px; border-radius: 3px; }
-	.pos { background: rgba(37, 99, 235, 0.35); }
-	.neg { background: rgba(220, 38, 38, 0.35); }
+	.title { font-size: 12.5px; font-weight: 600; color: var(--ink); }
+	.keys { display: flex; gap: 12px; margin-top: 4px; font-size: 11.5px; color: var(--muted); }
+	i { display: inline-block; width: 8px; height: 8px; margin-right: 5px; border-radius: 50%; vertical-align: 0; }
+	.pos { background: var(--blue); }
+	.neg { background: var(--red); }
 </style>

@@ -16,15 +16,14 @@
 </div>
 
 <style>
-	.list { display: grid; gap: 4px; }
+	.list { display: grid; }
 	button {
-		display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 10px; text-align: left;
-		padding: 7px 10px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--panel);
-		transition: border-color 0.12s, background 0.12s;
+		display: grid; grid-template-columns: 10px 1fr auto; align-items: center; gap: 9px; text-align: left;
+		padding: 5px 8px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--muted);
 	}
-	button:hover { border-color: var(--line-strong); }
-	button.on { border-color: var(--accent); background: var(--accent-soft); }
-	i { width: 14px; height: 14px; border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12); }
+	button:hover { color: var(--ink); }
+	button.on { background: var(--sunken); color: var(--ink); }
+	i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15); }
 	.name { font-size: 13px; font-weight: 500; }
-	.detail { font-size: 11.5px; color: var(--muted); }
+	.detail { font: 11px var(--font-mono); color: var(--subtle); }
 </style>
