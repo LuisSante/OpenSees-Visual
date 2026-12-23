@@ -21,12 +21,9 @@
 	const select = (k: ViewKey) => viewer.select(k);
 </script>
 
-<div class="toolbar panel">
+<div class="panel flex flex-wrap items-center gap-[22px] px-3 py-[7px]">
 	<Tabs label="Modelo" items={model} active={viewer.view} onselect={select} />
 	<Tabs label="Esfuerzos" items={forces} active={viewer.view} onselect={select} />
 	{#if dynamics.length}<Tabs label="Dinámica" items={dynamics} active={viewer.view} onselect={select} />{/if}
 </div>
 
-<style>
-	.toolbar { display: flex; gap: 22px; padding: 7px 12px; flex-wrap: wrap; align-items: center; }
-</style>

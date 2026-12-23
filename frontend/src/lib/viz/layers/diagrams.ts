@@ -78,14 +78,14 @@ export function renderDiagram(
 		.join('polygon')
 		.attr('class', 'area')
 		.attr('points', (d) => d.points)
-		.attr('fill', (d) => (d.positive ? color.positive : color.negative));
-	g.selectAll<SVGPathElement, { id: number; d: string }>('path.outline')
+		.style('fill', (d) => (d.positive ? color.positive : color.negative));
+	g.selectAll<SVGPathElement, { id: number; d: string }>('path.diagram-outline')
 		.data(outlines, (d) => d.id)
 		.join('path')
-		.attr('class', 'outline')
+		.attr('class', 'diagram-outline')
 		.attr('d', (d) => d.d)
-		.attr('fill', 'none')
-		.attr('stroke', (d) => (d.id === highlight ? color.accent : '#6a6a73'))
+		.style('fill', 'none')
+		.style('stroke', (d) => (d.id === highlight ? color.accent : color.muted))
 		.attr('stroke-width', (d) => (d.id === highlight ? 2.5 : 1.3));
 	g.selectAll<SVGTextElement, (typeof labels)[number]>('text.value')
 		.data(labels, (d) => d.key)
@@ -95,6 +95,6 @@ export function renderDiagram(
 		.attr('y', (d) => d.y)
 		.attr('text-anchor', 'middle')
 		.attr('font-size', 9.5)
-		.attr('fill', color.ink)
+		.style('fill', color.ink)
 		.text((d) => d.text);
 }

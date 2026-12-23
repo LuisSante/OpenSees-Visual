@@ -23,16 +23,16 @@ export function renderGroundMotion(g: Layer, p: Projection, xCenter: number, acc
 		.attr('x2', (a) => x + len(a))
 		.attr('y1', y)
 		.attr('y2', y)
-		.attr('stroke', color.seismic)
+		.style('stroke', color.seismic)
 		.attr('stroke-width', 3);
 	gs.select('path')
 		.attr('d', (a) => (Math.abs(len(a)) > 6 ? `M${x + len(a)},${y} l${-Math.sign(a) * 9},-6 v12 z` : ''))
-		.attr('fill', color.seismic);
+		.style('fill', color.seismic);
 	gs.select('text')
 		.attr('x', x)
 		.attr('y', y - 9)
 		.attr('text-anchor', 'middle')
 		.attr('font-size', 10)
-		.attr('fill', color.seismic)
+		.style('fill', color.seismic)
 		.text((a) => `suelo: ${a.toFixed(3)} g`);
 }

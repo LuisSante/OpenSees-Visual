@@ -5,25 +5,13 @@
 	const id = `f-${Math.random().toString(36).slice(2, 9)}`;
 </script>
 
-<div class="field">
-	<label for={id} title={hint}>{label}</label>
-	<div class="box">
-		<input {id} type="number" bind:value {step} {min} {max} />
-		{#if unit}<span class="unit">{unit}</span>{/if}
+<div class="grid grid-cols-[1fr_128px] items-center gap-2.5">
+	<label for={id} title={hint} class="text-[13px] text-ink-2">{label}</label>
+	<div class="field-box group">
+		<input
+			{id} type="number" bind:value {step} {min} {max}
+			class="min-w-0 flex-1 bg-transparent px-2 text-right text-[13px] outline-none [&::-webkit-inner-spin-button]:opacity-0 group-hover:[&::-webkit-inner-spin-button]:opacity-50"
+		/>
+		{#if unit}<span class="pr-2 pl-0.5 text-[11.5px] whitespace-nowrap text-ink-faint">{unit}</span>{/if}
 	</div>
 </div>
-
-<style>
-	.field { display: grid; grid-template-columns: 1fr 128px; align-items: center; gap: 10px; }
-	label { font-size: 13px; color: var(--ink-2); }
-	.box:hover { border-color: var(--line-strong); }
-	.box {
-		display: flex; align-items: center; height: 30px; border: 1px solid var(--line); border-radius: var(--radius-sm);
-		background: var(--panel); transition: border-color 0.12s;
-	}
-	.box:focus-within { border-color: var(--blue); }
-	input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; padding: 0 8px; text-align: right; font-weight: 400; font-size: 13px; }
-	input::-webkit-inner-spin-button { opacity: 0; }
-	.box:hover input::-webkit-inner-spin-button { opacity: 0.5; }
-	.unit { padding: 0 8px 0 2px; font-size: 11.5px; color: var(--subtle); white-space: nowrap; }
-</style>

@@ -1,6 +1,7 @@
 import type { SoilOut } from '$lib/api/types';
 import type { Projection } from '../projection';
 import type { Layer } from '../types';
+import { color } from '../style';
 
 /** Terreno: banda de color del suelo bajo la cota 0, con su nombre. */
 export function renderGround(g: Layer, p: Projection, soil: SoilOut, bottom: number): void {
@@ -15,7 +16,7 @@ export function renderGround(g: Layer, p: Projection, soil: SoilOut, bottom: num
 		.attr('y', y0)
 		.attr('width', p.width)
 		.attr('height', h)
-		.attr('fill', rigid ? '#e5e3dd' : `${soil.color}66`);
+		.style('fill', rigid ? color.rule : `${soil.color}66`);
 	g.selectAll('rect.texture')
 		.data([0])
 		.join('rect')
@@ -24,9 +25,9 @@ export function renderGround(g: Layer, p: Projection, soil: SoilOut, bottom: num
 		.attr('y', y0)
 		.attr('width', p.width)
 		.attr('height', h)
-		.attr('fill', 'url(#soil-dots)')
+		.style('fill', 'url(#soil-dots)')
 		.attr('opacity', 0.35)
-		.style('color', rigid ? '#b8b6ad' : soil.color);
+		.style('color', rigid ? color.break : soil.color);
 	g.selectAll('line.surface')
 		.data([0])
 		.join('line')
@@ -35,7 +36,7 @@ export function renderGround(g: Layer, p: Projection, soil: SoilOut, bottom: num
 		.attr('x2', p.width)
 		.attr('y1', y0)
 		.attr('y2', y0)
-		.attr('stroke', rigid ? '#9d9da6' : soil.color)
+		.style('stroke', rigid ? color.faint : soil.color)
 		.attr('stroke-width', 2);
 	g.selectAll('text.soil-name')
 		.data([soil.name])
@@ -43,7 +44,7 @@ export function renderGround(g: Layer, p: Projection, soil: SoilOut, bottom: num
 		.attr('class', 'soil-name')
 		.attr('x', 14)
 		.attr('y', bottom - 10)
-		.attr('fill', '#6a6a73')
+		.style('fill', color.muted)
 		.attr('font-size', 10)
 		.text((d) => d);
 }

@@ -17,7 +17,7 @@ export function renderFrame(g: Layer, elements: ElementGeom[], p: Projection, st
 		.attr('y1', (e) => p.y(e.yi))
 		.attr('x2', (e) => p.x(e.xj))
 		.attr('y2', (e) => p.y(e.yj))
-		.attr('stroke', (e) => style!.stroke(e))
+		.style('stroke', (e) => style!.stroke(e))
 		.attr('stroke-width', (e) => style!.width(e))
 		.attr('stroke-linecap', 'butt');
 }

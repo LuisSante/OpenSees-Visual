@@ -37,17 +37,17 @@ export function renderLoads(g: Layer, forces: StoryForceOut[], kind: LateralKind
 		.attr('x2', (d) => d.x1 - 6)
 		.attr('y1', (d) => d.y)
 		.attr('y2', (d) => d.y)
-		.attr('stroke', c)
+		.style('stroke', c)
 		.attr('stroke-width', 2.5);
 	gs.select('path')
 		.attr('d', (d) => `M${d.x1},${d.y} l-9,-5 v10 z`)
-		.attr('fill', c);
+		.style('fill', c);
 	gs.select('text')
 		.attr('x', (d) => d.x0 - 4)
 		.attr('y', (d) => d.y + 4)
 		.attr('text-anchor', 'end')
 		.attr('font-size', 10)
-		.attr('fill', c)
+		.style('fill', c)
 		.text((d) => d.text);
 	const top = arrows.at(-1);
 	g.selectAll('text.load-title')
@@ -58,6 +58,6 @@ export function renderLoads(g: Layer, forces: StoryForceOut[], kind: LateralKind
 		.attr('y', (d) => d.y - 16)
 		.attr('text-anchor', 'end')
 		.attr('font-size', 10)
-		.attr('fill', c)
+		.style('fill', c)
 		.text(kind === 'wind' ? '≋ Viento →' : 'Sismo estático →');
 }

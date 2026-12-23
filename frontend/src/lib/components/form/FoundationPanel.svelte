@@ -13,9 +13,6 @@
 <Panel title="Suelo y cimientos" aside={current}>
 	<SoilPicker bind:value={fd.soil} {soils} />
 	<PairField label="Zapata B × L" bind:a={fd.footing_width} bind:b={fd.footing_length} step={0.25} />
-	<p class="hint">B se mide en el plano del pórtico (el que se dibuja) y L en perpendicular.</p>
+	<p class="text-xs text-ink-muted">B se mide en el plano del pórtico (el que se dibuja) y L en perpendicular.</p>
 </Panel>
 
-<style>
-	.hint { font-size: 12px; color: var(--muted); margin: 0; }
-</style>

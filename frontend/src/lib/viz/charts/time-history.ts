@@ -1,6 +1,7 @@
 import { scaleLinear } from 'd3-scale';
 import type { Selection } from 'd3-selection';
 import { line } from 'd3-shape';
+import { color } from '../style';
 
 export interface Series {
 	key: string;
@@ -42,21 +43,21 @@ export function renderTimeHistory(
 		const peak = Math.max(...s.values.map(Math.abs)) || 1;
 		const y = scaleLinear().domain([-peak, peak]).range([rowH - 4, 4]);
 		const row = svg.select<SVGGElement>(() => this as SVGGElement);
-		row.select('rect.bg').attr('x', M.left).attr('width', x.range()[1] - M.left).attr('height', rowH).attr('fill', '#fff').attr('stroke', '#e5e3dd');
-		row.select('line.zero').attr('x1', M.left).attr('x2', x.range()[1]).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', '#e5e3dd');
+		row.select('rect.bg').attr('x', M.left).attr('width', x.range()[1] - M.left).attr('height', rowH).style('fill', color.surface).style('stroke', color.rule);
+		row.select('line.zero').attr('x1', M.left).attr('x2', x.range()[1]).attr('y1', y(0)).attr('y2', y(0)).style('stroke', color.rule);
 		row.select('path.trace')
-			.attr('fill', 'none')
-			.attr('stroke', s.color)
+			.style('fill', 'none')
+			.style('stroke', s.color)
 			.attr('stroke-width', 1.2)
 			.attr('d', line<number>().x((_, i) => x(times[i])).y((v) => y(v))(s.values));
-		row.select('circle.dot').attr('r', 4).attr('fill', s.color).attr('cx', x(times[cursor])).attr('cy', y(s.values[cursor]));
+		row.select('circle.dot').attr('r', 4).style('fill', s.color).attr('cx', x(times[cursor])).attr('cy', y(s.values[cursor]));
 		row.select('text.caption')
 			.attr('x', M.left + 6)
 			.attr('y', 13)
 			.attr('font-size', 10)
-			.attr('fill', '#6a6a73')
+			.style('fill', color.muted)
 			.attr('font-weight', 500)
-			.attr('stroke', '#fff')
+			.style('stroke', color.surface)
 			.attr('stroke-width', 4)
 			.attr('stroke-linejoin', 'round')
 			.attr('paint-order', 'stroke')
@@ -71,7 +72,7 @@ export function renderTimeHistory(
 		.attr('x2', x(times[cursor]))
 		.attr('y1', M.top)
 		.attr('y2', size.height - M.bottom)
-		.attr('stroke', '#1b1b1f');
+		.style('stroke', color.ink);
 	svg.selectAll<SVGTextElement, number>('text.tick')
 		.data(x.ticks(8), (d) => d)
 		.join('text')
@@ -80,7 +81,7 @@ export function renderTimeHistory(
 		.attr('y', size.height - 4)
 		.attr('text-anchor', 'middle')
 		.attr('font-size', 10)
-		.attr('fill', '#6a6a73')
+		.style('fill', color.muted)
 		.text((d) => `${d} s`);
 	svg.style('cursor', 'pointer').on('click', (ev: MouseEvent) => {
 		const t = x.invert(ev.offsetX);

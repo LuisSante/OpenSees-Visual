@@ -163,9 +163,9 @@
 
 <svelte:window onkeydown={(e) => e.key === 'Escape' && (viewer.editing = null)} />
 
-<div class="viewer" bind:clientWidth={width} bind:clientHeight={height}>
+<div class="relative min-h-0 flex-1 overflow-hidden bg-surface bg-[radial-gradient(circle,var(--color-grid)_1px,transparent_1px)] bg-size-[20px_20px]" bind:clientWidth={width} bind:clientHeight={height}>
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
-	<svg bind:this={svg} {width} {height} role="application" tabindex="0"
+	<svg bind:this={svg} {width} {height} role="application" tabindex="0" class="block cursor-grab touch-none focus-visible:outline-none active:cursor-grabbing"
 		aria-label="Pórtico: arrastra para mover, rueda para zoom, clic en un elemento para editarlo"
 		onclick={() => (viewer.editing = null)} onkeydown={(e) => e.key === 'Escape' && (viewer.editing = null)}>
 		<defs>
@@ -185,24 +185,24 @@
 		<g bind:this={g.hit}></g>
 	</svg>
 
-	{#if analysis.loading}<div class="progress" aria-hidden="true"></div>{/if}
+	{#if analysis.loading}<div class="absolute inset-x-0 top-0 z-4 h-[3px] overflow-hidden" aria-hidden="true"><div class="h-full w-[35%] animate-slide rounded-[3px] bg-blue"></div></div>{/if}
 	{#if title}<Legend {title} utilization={viewer.view === 'utilization'} signs={!!forceKind} />{/if}
-	{#if !r && analysis.loading}<p class="empty">Analizando…</p>{/if}
+	{#if !r && analysis.loading}<p class="absolute inset-0 grid place-items-center text-ink-muted">Analizando…</p>{/if}
 
-	<label class="scale" title="Exageración de la deformada y los diagramas">
+	<label class="absolute top-3 right-[52px] flex h-8 items-center gap-2 rounded-md border border-rule bg-surface px-2.5 eyebrow text-[10.5px] text-ink-faint" title="Exageración de la deformada y los diagramas">
 		<span>Escala</span>
-		<input type="range" min="0.2" max="3" step="0.1" bind:value={viewer.scale} />
-		<output>{viewer.scale.toFixed(1)}×</output>
+		<input type="range" min="0.2" max="3" step="0.1" bind:value={viewer.scale} class="w-[84px] accent-ink" />
+		<output class="min-w-8 font-mono text-[11.5px] font-medium tracking-normal normal-case text-ink-2">{viewer.scale.toFixed(1)}×</output>
 	</label>
-	<div class="zoom" role="group" aria-label="Zoom" title="Arrastra para mover · rueda para zoom">
-		<button onclick={() => zoomBy(1.4)} aria-label="Acercar">
-			<svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" /></svg>
+	<div class="absolute top-3 right-3 grid divide-y divide-rule overflow-hidden rounded-md border border-rule bg-surface" role="group" aria-label="Zoom" title="Arrastra para mover · rueda para zoom">
+		<button class="grid size-[30px] place-items-center enabled:hover:bg-sunken disabled:opacity-35" onclick={() => zoomBy(1.4)} aria-label="Acercar">
+			<svg class="size-[15px] fill-none stroke-ink-2 stroke-[1.8] [stroke-linecap:round]" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" /></svg>
 		</button>
-		<button onclick={() => zoomBy(1 / 1.4)} aria-label="Alejar">
-			<svg viewBox="0 0 16 16"><path d="M3 8h10" /></svg>
+		<button class="grid size-[30px] place-items-center enabled:hover:bg-sunken disabled:opacity-35" onclick={() => zoomBy(1 / 1.4)} aria-label="Alejar">
+			<svg class="size-[15px] fill-none stroke-ink-2 stroke-[1.8] [stroke-linecap:round]" viewBox="0 0 16 16"><path d="M3 8h10" /></svg>
 		</button>
-		<button onclick={resetZoom} aria-label="Encuadrar" disabled={viewer.zoom.k === 1 && !viewer.zoom.x && !viewer.zoom.y}>
-			<svg viewBox="0 0 16 16"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" /></svg>
+		<button class="grid size-[30px] place-items-center enabled:hover:bg-sunken disabled:opacity-35" onclick={resetZoom} aria-label="Encuadrar" disabled={viewer.zoom.k === 1 && !viewer.zoom.x && !viewer.zoom.y}>
+			<svg class="size-[15px] fill-none stroke-ink-2 stroke-[1.8] [stroke-linecap:round]" viewBox="0 0 16 16"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" /></svg>
 		</button>
 	</div>
 
@@ -216,35 +216,3 @@
 	{/if}
 </div>
 
-<style>
-	.viewer {
-		position: relative; flex: 1; min-height: 0; overflow: hidden; background-color: var(--canvas);
-		background-image: radial-gradient(circle, #ebe9e3 1px, transparent 1px); background-size: 20px 20px;
-	}
-	svg { display: block; touch-action: none; cursor: grab; }
-	svg:active { cursor: grabbing; }
-	svg:focus-visible { outline: none; }
-	.empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); margin: 0; }
-	.progress { position: absolute; top: 0; left: 0; right: 0; height: 3px; overflow: hidden; z-index: 4; }
-	.progress::after {
-		content: ''; position: absolute; inset: 0; width: 35%; background: var(--blue); border-radius: 3px;
-		animation: slide 1.1s ease-in-out infinite;
-	}
-	@keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
-	.zoom {
-		position: absolute; top: 12px; right: 12px; display: grid; background: var(--panel); border: 1px solid var(--line);
-		border-radius: var(--radius); overflow: hidden;
-	}
-	.scale {
-		position: absolute; top: 12px; right: 52px; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px;
-		background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius);
-		font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--subtle);
-	}
-	.scale input { width: 84px; accent-color: var(--ink); }
-	.scale output { min-width: 32px; font: 500 11.5px var(--font-mono); color: var(--ink-2); letter-spacing: 0; text-transform: none; }
-	.zoom button { width: 30px; height: 30px; display: grid; place-items: center; border: 0; background: transparent; }
-	.zoom button + button { border-top: 1px solid var(--line); }
-	.zoom button:hover:not(:disabled) { background: var(--sunken); }
-	.zoom button:disabled { opacity: 0.35; }
-	.zoom svg { width: 15px; height: 15px; fill: none; stroke: var(--ink-2); stroke-width: 1.8; stroke-linecap: round; cursor: inherit; }
-</style>

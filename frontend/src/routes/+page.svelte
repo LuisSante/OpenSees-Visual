@@ -40,11 +40,11 @@
 	});
 </script>
 
-<div class="app">
+<div class="grid h-screen grid-cols-[316px_1fr] gap-2 overflow-hidden p-2">
 	<Sidebar onanalyze={analyze} />
-	<main>
+	<main class="grid min-h-0 min-w-0 grid-rows-[auto_1fr_auto] gap-2">
 		<Toolbar />
-		<section class="stage panel">
+		<section class="panel flex min-h-0 flex-col overflow-hidden">
 			<StructureViewer onedit={() => !analysis.auto && analyze()} />
 			{#if viewer.view === 'seismic' && analysis.result?.time_history}
 				<TimeHistoryChart th={analysis.result.time_history} />
@@ -54,8 +54,3 @@
 	</main>
 </div>
 
-<style>
-	.app { display: grid; grid-template-columns: var(--sidebar) 1fr; gap: var(--gap); padding: var(--gap); height: 100vh; overflow: hidden; }
-	main { display: grid; grid-template-rows: auto 1fr auto; gap: var(--gap); min-width: 0; min-height: 0; }
-	.stage { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-</style>

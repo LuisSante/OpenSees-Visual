@@ -4,31 +4,23 @@
 	let { label, value, unit = '', detail = '', status = 'na' }: {
 		label: string; value: string; unit?: string; detail?: string; status?: CheckStatus;
 	} = $props();
+
 	const badge: Record<CheckStatus, string> = { ok: 'cumple', warn: 'cerca del límite', fail: 'no cumple', na: '' };
+	const dot: Record<CheckStatus, string> = { ok: 'bg-teal', warn: 'bg-amber', fail: 'bg-red', na: '' };
+	const tone: Record<CheckStatus, string> = { ok: '', warn: 'text-amber', fail: 'text-red', na: '' };
 </script>
 
-<div class="card panel {status}">
-	<div class="top">
-		<span class="eyebrow">{label}</span>
-		{#if badge[status]}<span class="badge"><i></i>{badge[status]}</span>{/if}
+<div class="panel min-w-0 px-3 pt-[9px] pb-2.5">
+	<div class="flex items-baseline justify-between gap-1.5">
+		<span class="eyebrow text-[10.5px] whitespace-nowrap">{label}</span>
+		{#if badge[status]}
+			<span class={['inline-flex items-center gap-[5px] text-[11px] whitespace-nowrap', status === 'fail' ? 'text-red' : 'text-ink-muted']}>
+				<i class={['size-[7px] rounded-full', dot[status]]}></i>{badge[status]}
+			</span>
+		{/if}
 	</div>
-	<div class="value mono">{value}{#if unit}<small>{unit}</small>{/if}</div>
-	<div class="detail" title={detail}>{detail}</div>
+	<div class={['mt-[3px] font-mono text-[21px] font-medium tracking-[-0.03em]', tone[status]]}>
+		{value}{#if unit}<small class="ml-[5px] font-sans text-xs font-medium tracking-normal text-ink-muted">{unit}</small>{/if}
+	</div>
+	<div class="truncate text-[11.5px] text-ink-muted" title={detail}>{detail}</div>
 </div>
-
-<style>
-	.card { padding: 9px 12px 10px; min-width: 0; }
-	.top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
-	.eyebrow { font-size: 10.5px; white-space: nowrap; }
-	.badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); white-space: nowrap; }
-	.badge i { width: 7px; height: 7px; border-radius: 50%; }
-	.ok .badge i { background: var(--ok); }
-	.warn .badge i { background: var(--warn); }
-	.fail .badge i { background: var(--fail); }
-	.fail .badge { color: var(--fail); }
-	.value { font-size: 21px; font-weight: 500; letter-spacing: -0.03em; margin-top: 3px; }
-	.fail .value { color: var(--fail); }
-	.warn .value { color: var(--warn); }
-	small { font-family: var(--font); font-size: 12px; font-weight: 500; color: var(--muted); margin-left: 5px; letter-spacing: 0; }
-	.detail { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-</style>

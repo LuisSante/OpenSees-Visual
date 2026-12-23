@@ -5,6 +5,7 @@
 	import { viewer } from '$lib/state/viewer.svelte';
 	import PlaybackControls from './PlaybackControls.svelte';
 	import { renderTimeHistory, type Series } from '$lib/viz/charts/time-history';
+	import { color } from '$lib/viz/style';
 
 	let { th }: { th: TimeHistoryOut } = $props();
 	let svg: SVGSVGElement;
@@ -12,8 +13,8 @@
 	const HEIGHT = 170;
 
 	const series = $derived<Series[]>([
-		{ key: 'ag', label: 'Aceleración del suelo [g]', color: '#c68314', values: th.ground_acceleration, decimals: 3 },
-		{ key: 'roof', label: 'Desplazamiento del techo [mm]', color: '#3f6ea3', values: th.roof_displacement_mm, decimals: 1 }
+		{ key: 'ag', label: 'Aceleración del suelo [g]', color: color.seismic, values: th.ground_acceleration, decimals: 3 },
+		{ key: 'roof', label: 'Desplazamiento del techo [mm]', color: color.roof, values: th.roof_displacement_mm, decimals: 1 }
 	]);
 
 	$effect(() => {
@@ -22,14 +23,8 @@
 	});
 </script>
 
-<div class="chart" bind:clientWidth={width}>
-	<div class="head"><PlaybackControls /><span class="hint">Clic en el gráfico para saltar a ese instante</span></div>
-	<svg bind:this={svg} {width} height={HEIGHT} aria-label="Historia en el tiempo"></svg>
+<div class="border-t border-rule bg-surface" bind:clientWidth={width}>
+	<div class="flex items-center justify-between px-3 pt-2"><PlaybackControls /><span class="text-[11.5px] text-ink-faint">Clic en el gráfico para saltar a ese instante</span></div>
+	<svg bind:this={svg} {width} height={HEIGHT} aria-label="Historia en el tiempo" class="block"></svg>
 </div>
 
-<style>
-	.chart { border-top: 1px solid var(--line); background: var(--panel); }
-	.head { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px 0; }
-	.hint { font-size: 11.5px; color: var(--subtle); }
-	svg { display: block; }
-</style>

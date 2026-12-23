@@ -42,8 +42,8 @@ export function renderFootings(g: Layer, idx: ModelIndex, p: Projection, o: Foot
 		.attr('y', 0)
 		.attr('width', w)
 		.attr('height', t)
-		.attr('fill', (d) => (o.rigid ? color.struct : bad(d.f) ? color.failFill : color.footing))
-		.attr('stroke', (d) => (o.rigid ? 'none' : bad(d.f) ? color.fail : '#6a6a73'))
+		.style('fill', (d) => (o.rigid ? color.struct : bad(d.f) ? color.failFill : color.footing))
+		.style('stroke', (d) => (o.rigid ? 'none' : bad(d.f) ? color.fail : color.muted))
 		.attr('stroke-width', 1.5);
 	const show = !o.rigid && o.labels !== 'none';
 	groups
@@ -51,13 +51,13 @@ export function renderFootings(g: Layer, idx: ModelIndex, p: Projection, o: Foot
 		.attr('y', t + 14)
 		.attr('text-anchor', 'middle')
 		.attr('font-size', 10)
-		.attr('fill', (d) => (bad(d.f) ? color.fail : color.ink))
+		.style('fill', (d) => (bad(d.f) ? color.fail : color.ink))
 		.text((d) => (show ? `${d.f.max_pressure.toFixed(0)} kPa` : ''));
 	groups
 		.select('text.s')
 		.attr('y', t + 28)
 		.attr('text-anchor', 'middle')
 		.attr('font-size', 10)
-		.attr('fill', color.muted)
+		.style('fill', color.muted)
 		.text((d) => (show && o.labels === 'full' ? `↓ ${d.f.settlement_mm.toFixed(2)} mm` : ''));
 }

@@ -22,8 +22,8 @@ export function renderDeformed(
 		.data(field ? elements : [], (e) => e.id)
 		.join('path')
 		.attr('class', 'deformed')
-		.attr('fill', 'none')
-		.attr('stroke', color.deformed)
+		.style('fill', 'none')
+		.style('stroke', color.deformed)
 		.attr('stroke-linecap', 'round')
 		.attr('stroke-width', (e) => Math.max(2, width(e) * 0.5))
 		.attr('d', (e) => {

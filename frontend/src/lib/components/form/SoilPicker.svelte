@@ -5,25 +5,15 @@
 	const detail = (s: SoilOut) => (s.allowable_bearing ? `q adm ${s.allowable_bearing} kPa` : 'sin deformación');
 </script>
 
-<div class="list" role="radiogroup" aria-label="Tipo de suelo">
+<div class="grid" role="radiogroup" aria-label="Tipo de suelo">
 	{#each soils as s (s.key)}
-		<button type="button" role="radio" aria-checked={value === s.key} class:on={value === s.key} onclick={() => (value = s.key as SoilKey)}>
-			<i style:background={s.color}></i>
-			<span class="name">{short(s.name)}</span>
-			<span class="detail">{detail(s)}</span>
+		<button
+			type="button" role="radio" aria-checked={value === s.key} onclick={() => (value = s.key as SoilKey)}
+			class="chip grid h-auto grid-cols-[10px_1fr_auto] items-center gap-[9px] px-2 py-[5px] text-left"
+		>
+			<i class="size-2.5 rounded-full shadow-[inset_0_0_0_1px_rgb(0_0_0/0.15)]" style:background={s.color}></i>
+			<span>{short(s.name)}</span>
+			<span class="font-mono text-[11px] font-normal text-ink-faint">{detail(s)}</span>
 		</button>
 	{/each}
 </div>
-
-<style>
-	.list { display: grid; }
-	button {
-		display: grid; grid-template-columns: 10px 1fr auto; align-items: center; gap: 9px; text-align: left;
-		padding: 5px 8px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--muted);
-	}
-	button:hover { color: var(--ink); }
-	button.on { background: var(--sunken); color: var(--ink); }
-	i { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15); }
-	.name { font-size: 13px; font-weight: 500; }
-	.detail { font: 11px var(--font-mono); color: var(--subtle); }
-</style>

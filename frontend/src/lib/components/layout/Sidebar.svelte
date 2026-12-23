@@ -15,13 +15,13 @@
 	);
 </script>
 
-<aside class="panel">
-	<header>
-		<h1>OpenSees Visual</h1>
-		<p class="eyebrow">Pórtico 2D · concreto · suelo</p>
+<aside class="panel grid min-h-0 grid-rows-[auto_1fr_auto] overflow-hidden">
+	<header class="border-b border-rule px-4 pt-3 pb-[11px]">
+		<h1 class="text-base font-bold tracking-[-0.02em]">OpenSees Visual</h1>
+		<p class="eyebrow mt-0.5 text-[10px] text-ink-faint">Pórtico 2D · concreto · suelo</p>
 	</header>
 
-	<form id="building" onsubmit={(e) => { e.preventDefault(); onanalyze(); }} novalidate>
+	<form id="building" onsubmit={(e) => { e.preventDefault(); onanalyze(); }} novalidate class="min-h-0 overflow-y-auto">
 		<GeometryPanel />
 		<MaterialPanel />
 		<LoadsPanel />
@@ -29,40 +29,18 @@
 		<DynamicsPanel />
 	</form>
 
-	<footer>
-		{#if analysis.error}<p class="error" role="alert">{analysis.error}</p>{/if}
-		<div class="row">
-			<label class="auto" title="Recalcular al cambiar cualquier dato">
-				<input type="checkbox" bind:checked={analysis.auto} /> Automático
+	<footer class="grid gap-2 border-t border-rule px-4 pt-2.5 pb-3">
+		{#if analysis.error}<p class="rounded bg-red-soft px-[9px] py-[7px] text-xs whitespace-pre-line text-red" role="alert">{analysis.error}</p>{/if}
+		<div class="flex items-center justify-between gap-2">
+			<label class="flex cursor-pointer items-center gap-1.5 text-[12.5px] text-ink-2" title="Recalcular al cambiar cualquier dato">
+				<input type="checkbox" bind:checked={analysis.auto} class="accent-ink" /> Automático
 			</label>
-			<span class="status" class:busy={analysis.loading}>{status}</span>
+			<span class={['font-mono text-[11px]', analysis.loading ? 'text-blue' : 'text-ink-faint']}>{status}</span>
 		</div>
-		<button class="primary" type="submit" form="building" disabled={analysis.loading}>
-			{#if analysis.loading}<span class="spinner" aria-hidden="true"></span>{/if}
+		<button class="flex h-[34px] items-center justify-center gap-2 rounded-md bg-ink text-[13px] font-semibold tracking-[0.02em] text-white hover:enabled:bg-black disabled:opacity-70" type="submit" form="building" disabled={analysis.loading}>
+			{#if analysis.loading}<span class="size-3 animate-spin-fast rounded-full border-2 border-white/35 border-t-white" aria-hidden="true"></span>{/if}
 			{analysis.loading ? 'Analizando' : 'Analizar'}
 		</button>
 	</footer>
 </aside>
 
-<style>
-	aside { display: grid; grid-template-rows: auto 1fr auto; min-height: 0; overflow: hidden; }
-	header { padding: 12px 16px 11px; border-bottom: 1px solid var(--line); }
-	h1 { font-size: 16px; font-weight: 700; margin: 0; letter-spacing: -0.02em; }
-	header .eyebrow { margin: 2px 0 0; font-size: 10px; color: var(--subtle); }
-	form { overflow-y: auto; min-height: 0; }
-	footer { padding: 10px 16px 12px; border-top: 1px solid var(--line); display: grid; gap: 8px; }
-	.row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-	.auto { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-2); cursor: pointer; }
-	.auto input { accent-color: var(--ink); }
-	.status { font: 11px var(--font-mono); color: var(--subtle); }
-	.status.busy { color: var(--blue); }
-	.primary {
-		display: flex; align-items: center; justify-content: center; gap: 8px; height: 34px; border: 0;
-		border-radius: var(--radius); background: var(--ink); color: #fff; font-weight: 600; font-size: 13px; letter-spacing: 0.02em;
-	}
-	.primary:hover:not(:disabled) { background: #000; }
-	.primary:disabled { opacity: 0.7; }
-	.spinner { width: 12px; height: 12px; border: 2px solid #ffffff55; border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; }
-	@keyframes spin { to { transform: rotate(360deg); } }
-	.error { margin: 0; padding: 7px 9px; border-radius: var(--radius-sm); background: var(--fail-soft); color: var(--fail); font-size: 12px; white-space: pre-line; }
-</style>

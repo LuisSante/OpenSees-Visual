@@ -19,7 +19,7 @@ export function renderHitTargets(g: Layer, elements: ElementGeom[], p: Projectio
 			enter
 				.append('line')
 				.attr('class', 'hit')
-				.attr('stroke', 'transparent')
+				.style('stroke', 'transparent')
 				.style('cursor', 'pointer')
 				.style('pointer-events', 'stroke')
 		)

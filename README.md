@@ -3,7 +3,7 @@
 Análisis y visualización interactiva de pórticos 2D de concreto sobre suelo, usando un **OpenSees compilado localmente** como motor de cálculo.
 
 - **Backend:** FastAPI, arquitectura hexagonal (dominio puro → puerto `StructuralSolver` → adaptador OpenSees).
-- **Frontend:** SvelteKit 2 + Svelte 5 (runes) + D3, SPA estática con tipos generados desde el OpenAPI.
+- **Frontend:** SvelteKit 2 + Svelte 5 (runes) + D3 + Tailwind CSS 4, SPA estática con tipos generados desde el OpenAPI.
 
 ## Inicio rápido
 
@@ -46,6 +46,19 @@ frontend/src/lib/
 ├── viz/             capas D3 puras: terreno, zapatas, pórtico, deformada, diagramas, cargas…
 └── components/      Svelte: layout, formularios, visor, sismo, UI
 ```
+
+### Estilos
+
+Tailwind 4 sin archivo de configuración: el tema vive en `frontend/src/app.css` (`@theme`).
+
+- **Colores:** `bg-paper`, `bg-surface`, `bg-sunken`, `text-ink`, `text-ink-muted`, `text-ink-faint`,
+  `border-rule`, `border-rule-strong` y los de datos `blue`, `teal`, `amber`, `red`, `mauve` (con `-soft`).
+- **Utilidades propias:** `panel`, `eyebrow` (título en versalitas), `field-box`, `chip`, `no-spin`.
+- **Fuentes:** `font-sans` (Avenir Next) y `font-mono` (JetBrains Mono, para cifras).
+- **D3** usa los mismos tokens: `lib/viz/style.ts` referencia `var(--color-…)` y las capas aplican color
+  con `.style()`. Cambiar un color en `@theme` cambia también el dibujo.
+- `lib/viz/` está excluido del escaneo de Tailwind (`@source not`), porque sus clases SVG
+  (`row`, `trace`…) podrían coincidir con utilidades.
 
 Reglas de dependencia: `api → services → domain ← solver`. El dominio no importa nada de fuera;
 el frontend dibuja solo a través de `viz/`, que no conoce a Svelte.

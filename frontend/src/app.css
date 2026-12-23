@@ -1,85 +1,97 @@
+@import 'tailwindcss';
+/* viz/ es D3 puro: sus clases SVG (outline, row…) no deben generar utilidades de Tailwind */
+@source not './lib/viz';
 @import './lib/styles/fonts.css';
 @import '@fontsource-variable/jetbrains-mono';
 
-/* ================= Tokens de diseño =================
-   Paleta "papel" inspirada en HopViz (VAST 2026 MC2): fondo cálido, paneles blancos con filetes finos,
-   sin sombras, títulos en versalitas y cifras en monoespaciada. */
-:root {
-	--font: 'Avenir Next', 'Avenir', system-ui, -apple-system, 'Segoe UI', sans-serif;
+/* ============================================================
+   Tema: paleta "papel" inspirada en HopViz (VAST 2026 MC2).
+   Cada token genera utilidades (bg-paper, text-ink-muted, border-rule…)
+   y una variable CSS (--color-blue…) que también usan las capas D3.
+   ============================================================ */
+@theme {
+	--font-sans: 'Avenir Next', 'Avenir', system-ui, -apple-system, 'Segoe UI', sans-serif;
 	--font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
 
 	/* superficies */
-	--bg: #f6f5f2;          /* paper */
-	--panel: #ffffff;       /* surface */
-	--sunken: #f1f0ec;      /* surface-sunken */
-	--canvas: #ffffff;
-	--hover: #f1f0ec;
+	--color-paper: #f6f5f2;
+	--color-surface: #ffffff;
+	--color-sunken: #f1f0ec;
 
 	/* tinta */
-	--ink: #1b1b1f;
-	--ink-2: #3a3a40;
-	--muted: #6a6a73;
-	--subtle: #9d9da6;
-	--baseline: #8c8c95;
+	--color-ink: #1b1b1f;
+	--color-ink-2: #3a3a40;
+	--color-ink-muted: #6a6a73;
+	--color-ink-faint: #9d9da6;
+	--color-baseline: #8c8c95;
 
 	/* filetes */
-	--line: #e5e3dd;
-	--line-strong: #cbc9c1;
-	--break: #b8b6ad;
+	--color-rule: #e5e3dd;
+	--color-rule-strong: #cbc9c1;
+	--color-break: #b8b6ad;
+	--color-grid: #ebe9e3;
 
 	/* datos */
-	--blue: #3f6ea3;        --blue-soft: #dbe6f1;
-	--teal: #2c8c82;        --teal-soft: #d3e9e5;
-	--amber: #c68314;       --amber-soft: #f5e6c9;
-	--red: #c23127;         --red-soft: #f4dbd7;
-	--mauve: #a97a72;
+	--color-blue: #3f6ea3;
+	--color-blue-soft: #dbe6f1;
+	--color-teal: #2c8c82;
+	--color-teal-soft: #d3e9e5;
+	--color-teal-light: #9cc9c3;
+	--color-amber: #c68314;
+	--color-amber-soft: #f5e6c9;
+	--color-red: #c23127;
+	--color-red-soft: #f4dbd7;
+	--color-mauve: #a97a72;
 
-	/* roles */
-	--accent: var(--ink);
-	--accent-hover: #000;
-	--accent-soft: var(--sunken);
-	--focus: var(--blue);
-	--edited: var(--mauve);
-	--ok: var(--teal);      --ok-soft: var(--teal-soft);
-	--warn: var(--amber);   --warn-soft: var(--amber-soft);
-	--fail: var(--red);     --fail-soft: var(--red-soft);
+	/* terreno (capas D3) */
+	--color-soil-line: #c9b48a;
 
-	--radius-sm: 4px;
-	--radius: 6px;
-	--radius-lg: 8px;
-	--shadow-sm: none;
-	--shadow: none;
-	--shadow-lg: 0 10px 15px -3px #0000001a, 0 4px 6px -4px #0000001a;
-
-	--gap: 8px;
-	--sidebar: 316px;
+	--animate-spin-fast: spin 0.7s linear infinite;
+	--animate-slide: slide 1.1s ease-in-out infinite;
+	@keyframes slide {
+		from { transform: translateX(-100%); }
+		to { transform: translateX(300%); }
+	}
 }
 
-/* ================= Base ================= */
-* { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; }
-body {
-	font: 400 14px/1.45 var(--font);
-	color: var(--ink);
-	background: var(--bg);
-	-webkit-font-smoothing: antialiased;
-	-moz-osx-font-smoothing: grayscale;
-	text-rendering: optimizeLegibility;
-	font-feature-settings: 'tnum' 1;
+/* ============ Base ============ */
+@layer base {
+	html, body { height: 100%; }
+	body {
+		@apply bg-paper font-sans text-sm text-ink antialiased;
+		text-rendering: optimizeLegibility;
+		font-feature-settings: 'tnum' 1;
+	}
+	button:not(:disabled) { cursor: pointer; }
+	:focus-visible { outline: 1.5px solid var(--color-blue); outline-offset: 2px; }
+	svg text { font-family: var(--font-mono); letter-spacing: -0.01em; }
+	input[type='number'] { font-family: var(--font-mono); letter-spacing: -0.01em; }
+	* { scrollbar-width: thin; scrollbar-color: var(--color-rule-strong) transparent; }
 }
-input, select, button, textarea { font: inherit; color: inherit; }
-button { cursor: pointer; }
-button:disabled { cursor: default; }
-:focus-visible { outline: 1.5px solid var(--focus); outline-offset: 2px; }
 
-/* Cifras, ejes y etiquetas del dibujo: monoespaciada */
-svg text { font-family: var(--font-mono); letter-spacing: -0.01em; }
-.mono, input[type='number'] { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
-
+/* ============ Utilidades propias (patrones repetidos) ============ */
 /* Panel: superficie blanca, filete fino, sin sombra */
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+@utility panel { @apply rounded-lg border border-rule bg-surface; }
 
-/* Título de panel en versalitas: "GEOMETRÍA  4 pisos · 3 vanos" */
-.eyebrow { font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); }
+/* Título en versalitas: "GEOMETRÍA" */
+@utility eyebrow { @apply text-[11.5px] font-semibold tracking-[0.06em] uppercase; }
 
-* { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+/* Caja de campo (número, par, select) */
+@utility field-box {
+	@apply flex h-[30px] items-center rounded border border-rule bg-surface transition-colors;
+	&:hover { @apply border-rule-strong; }
+	&:focus-within { @apply border-blue; }
+}
+
+/* Pestaña / chip plano: el activo va sobre "sunken" */
+@utility chip {
+	@apply h-[26px] rounded px-[9px] text-[13px] font-medium whitespace-nowrap text-ink-muted transition-colors;
+	&:hover { @apply text-ink; }
+	&[aria-selected='true'], &[aria-checked='true'] { @apply bg-sunken text-ink; }
+}
+
+/* Input numérico sin flechas (dentro de field-box) */
+@utility no-spin {
+	appearance: textfield;
+	&::-webkit-inner-spin-button, &::-webkit-outer-spin-button { appearance: none; margin: 0; }
+}

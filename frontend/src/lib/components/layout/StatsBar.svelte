@@ -10,7 +10,7 @@
 	const bearing = $derived(check('bearing'));
 </script>
 
-<footer class:stale={analysis.loading}>
+<footer class={['grid grid-cols-5 gap-2 transition-opacity', analysis.loading && 'opacity-60']}>
 	{#if r}
 		<StatCard label="Desplazamiento techo" value={fixed(r.summary.roof_displacement_mm, 2)} unit="mm"
 			detail="{r.static.lateral_label} · cortante basal {fixed(r.summary.base_shear, 0)} kN" />
@@ -27,7 +27,3 @@
 	{/if}
 </footer>
 
-<style>
-	footer { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--gap); transition: opacity 0.2s; }
-	.stale { opacity: 0.6; }
-</style>
