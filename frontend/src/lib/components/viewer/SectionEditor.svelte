@@ -27,13 +27,16 @@
 </div>
 
 <style>
-	.editor { position: absolute; z-index: 3; width: 260px; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px; box-shadow: 0 10px 30px #0002; }
-	h3 { margin: 0 0 8px; font-size: 14px; }
+	.editor { position: absolute; z-index: 3; width: 268px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 14px; box-shadow: var(--shadow-lg); }
+	h3 { margin: 0 0 10px; font-size: 14px; font-weight: 600; }
 	label { display: grid; grid-template-columns: 1fr 90px; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 13px; }
-	input { padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; text-align: right; }
+	input { height: 30px; padding: 0 8px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); text-align: right; font-weight: 500; }
+	input:focus { outline: 0; border-color: var(--edited); box-shadow: 0 0 0 3px #ede9fe; }
 	.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
-	button { padding: 6px; border-radius: 6px; border: 1px solid var(--line); background: #fff; cursor: pointer; font-size: 12px; }
+	button { height: 30px; border-radius: var(--radius-sm); border: 1px solid var(--line-strong); background: var(--panel); font-size: 12px; font-weight: 500; }
+	button:hover:not(:disabled) { background: var(--hover); }
 	button:disabled { opacity: 0.5; cursor: default; }
 	.pri { background: var(--edited); color: #fff; border-color: var(--edited); }
+	.pri:hover:not(:disabled) { background: #6d28d9; }
 	.wide { grid-column: span 2; }
 </style>

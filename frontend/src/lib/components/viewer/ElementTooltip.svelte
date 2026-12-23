@@ -24,7 +24,8 @@
 </div>
 
 <style>
-	.tip { position: absolute; pointer-events: none; background: #111827ee; color: #fff; padding: 8px 10px; border-radius: 6px; font-size: 12px; z-index: 2; white-space: nowrap; }
+	.tip { position: absolute; pointer-events: none; background: rgba(16, 24, 40, 0.94); color: #fff; padding: 10px 12px; border-radius: var(--radius); font-size: 12px; z-index: 2; white-space: nowrap; box-shadow: var(--shadow-lg); }
+	strong { font-weight: 600; }
 	table { border-collapse: collapse; margin: 4px 0; font-variant-numeric: tabular-nums; }
 	th { font-weight: 500; color: #cbd5e1; text-align: right; padding: 0 0 0 14px; }
 	td { text-align: right; padding: 0 0 0 14px; }

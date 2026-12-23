@@ -140,6 +140,7 @@
 		select(svg).call(zoomBehavior).on('dblclick.zoom', null);
 	});
 	const resetZoom = () => select(svg).call(zoomBehavior.transform, zoomIdentity);
+	const zoomBy = (k: number) => select(svg).call(zoomBehavior.scaleBy, k);
 
 	// ---------------- edición de secciones ----------------
 	const editing = $derived(viewer.editing && idx ? idx.elementById.get(viewer.editing.id) ?? null : null);
@@ -184,11 +185,22 @@
 		<g bind:this={g.hit}></g>
 	</svg>
 
-	{#if title}<Legend {title} utilization={viewer.view === 'utilization'} />{/if}
+	{#if analysis.loading}<div class="progress" aria-hidden="true"></div>{/if}
+	{#if title}<Legend {title} utilization={viewer.view === 'utilization'} signs={!!forceKind} />{/if}
 	{#if !r && analysis.loading}<p class="empty">Analizando…</p>{/if}
-	{#if viewer.zoom.k !== 1 || viewer.zoom.x || viewer.zoom.y}
-		<button class="reset" onclick={resetZoom}>Restablecer vista</button>
-	{/if}
+
+	<div class="zoom" role="group" aria-label="Zoom">
+		<button onclick={() => zoomBy(1.4)} aria-label="Acercar">
+			<svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" /></svg>
+		</button>
+		<button onclick={() => zoomBy(1 / 1.4)} aria-label="Alejar">
+			<svg viewBox="0 0 16 16"><path d="M3 8h10" /></svg>
+		</button>
+		<button onclick={resetZoom} aria-label="Encuadrar" disabled={viewer.zoom.k === 1 && !viewer.zoom.x && !viewer.zoom.y}>
+			<svg viewBox="0 0 16 16"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" /></svg>
+		</button>
+	</div>
+	<p class="help">Arrastra para mover · rueda para zoom · clic en un elemento para editarlo</p>
 
 	{#if hovered && idx}
 		<ElementTooltip el={hovered} member={idx.members.get(hovered.id)!} x={pointer.x} y={pointer.y} />
@@ -201,8 +213,28 @@
 </div>
 
 <style>
-	.viewer { position: relative; flex: 1; min-height: 0; overflow: hidden; }
-	svg { display: block; touch-action: none; }
+	.viewer {
+		position: relative; flex: 1; min-height: 0; overflow: hidden; background-color: var(--canvas);
+		background-image: radial-gradient(circle, #e4e7ec 1px, transparent 1px); background-size: 22px 22px;
+	}
+	svg { display: block; touch-action: none; cursor: grab; }
+	svg:active { cursor: grabbing; }
+	svg:focus-visible { outline: none; }
 	.empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); margin: 0; }
-	.reset { position: absolute; top: 10px; right: 14px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: pointer; font-size: 12px; }
+	.progress { position: absolute; top: 0; left: 0; right: 0; height: 3px; overflow: hidden; z-index: 4; }
+	.progress::after {
+		content: ''; position: absolute; inset: 0; width: 35%; background: var(--accent); border-radius: 3px;
+		animation: slide 1.1s ease-in-out infinite;
+	}
+	@keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+	.zoom {
+		position: absolute; top: 14px; right: 16px; display: grid; background: var(--panel); border: 1px solid var(--line);
+		border-radius: var(--radius); box-shadow: var(--shadow-sm); overflow: hidden;
+	}
+	.zoom button { width: 34px; height: 34px; display: grid; place-items: center; border: 0; background: transparent; }
+	.zoom button + button { border-top: 1px solid var(--line); }
+	.zoom button:hover:not(:disabled) { background: var(--hover); }
+	.zoom button:disabled { opacity: 0.35; }
+	.zoom svg { width: 15px; height: 15px; fill: none; stroke: var(--ink-2); stroke-width: 1.8; stroke-linecap: round; cursor: inherit; }
+	.help { position: absolute; right: 16px; bottom: 10px; margin: 0; font-size: 11.5px; color: var(--subtle); pointer-events: none; }
 </style>

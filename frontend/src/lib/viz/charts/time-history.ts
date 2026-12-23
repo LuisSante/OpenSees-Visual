@@ -54,7 +54,12 @@ export function renderTimeHistory(
 			.attr('x', M.left + 6)
 			.attr('y', 13)
 			.attr('font-size', 11)
-			.attr('fill', '#667085')
+			.attr('fill', '#475467')
+			.attr('font-weight', 500)
+			.attr('stroke', '#fff')
+			.attr('stroke-width', 4)
+			.attr('stroke-linejoin', 'round')
+			.attr('paint-order', 'stroke')
 			.text(`${s.label}   máx ${peak.toFixed(s.decimals)}   actual ${s.values[cursor].toFixed(s.decimals)}`);
 	});
 

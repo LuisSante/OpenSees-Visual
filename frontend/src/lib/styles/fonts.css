@@ -1,0 +1,49 @@
+/* Avenir Next (archivos en static/fonts/Avenir). woff para navegadores, ttf como respaldo. */
+@font-face {
+	font-family: 'Avenir Next';
+	src: url('/fonts/Avenir/Regular/avenirnextregular.woff') format('woff'),
+		url('/fonts/Avenir/Regular/avenirnextregular.ttf') format('truetype');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'Avenir Next';
+	src: url('/fonts/Avenir/Italic/avenirnextregularitalic.woff') format('woff'),
+		url('/fonts/Avenir/Italic/avenirnextregularitalic.ttf') format('truetype');
+	font-weight: 400;
+	font-style: italic;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'Avenir Next';
+	src: url('/fonts/Avenir/Medium/avenirnextmedium.woff') format('woff'),
+		url('/fonts/Avenir/Medium/avenirnextmedium.ttf') format('truetype');
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'Avenir Next';
+	src: url('/fonts/Avenir/DemiBold/avenirnextdemibold.woff') format('woff'),
+		url('/fonts/Avenir/DemiBold/avenirnextdemibold.ttf') format('truetype');
+	font-weight: 600;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'Avenir Next';
+	src: url('/fonts/Avenir/DemiBoldItalic/avenirnextdemibolditalic.woff') format('woff'),
+		url('/fonts/Avenir/DemiBoldItalic/avenirnextdemibolditalic.ttf') format('truetype');
+	font-weight: 600;
+	font-style: italic;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'Avenir Next';
+	src: url('/fonts/Avenir/Bold/avenirnextbold.woff') format('woff'),
+		url('/fonts/Avenir/Bold/avenirnextbold.ttf') format('truetype');
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}

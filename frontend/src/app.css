@@ -1,19 +1,58 @@
-/* Tokens de diseño */
+@import './lib/styles/fonts.css';
+
+/* ================= Tokens de diseño ================= */
 :root {
-	--bg: #f6f7f9;
+	--font: 'Avenir Next', 'Avenir', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+	--bg: #f3f4f6;
+	--canvas: #fafbfc;
 	--panel: #ffffff;
-	--ink: #1d2430;
+	--ink: #101828;
+	--ink-2: #344054;
 	--muted: #667085;
-	--line: #d9dde3;
+	--subtle: #98a2b3;
+	--line: #e4e7ec;
+	--line-strong: #d0d5dd;
+	--hover: #f2f4f7;
+
 	--accent: #0f766e;
+	--accent-hover: #115e59;
+	--accent-soft: #e6f4f2;
 	--edited: #7c3aed;
+
 	--ok: #15803d;
+	--ok-soft: #e7f6ec;
 	--warn: #b45309;
+	--warn-soft: #fef3e2;
 	--fail: #b91c1c;
-	--radius: 8px;
-	--font: system-ui, -apple-system, 'Segoe UI', sans-serif;
+	--fail-soft: #fdecec;
+
+	--radius-sm: 6px;
+	--radius: 10px;
+	--radius-lg: 14px;
+	--shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
+	--shadow: 0 4px 12px rgba(16, 24, 40, 0.08), 0 1px 3px rgba(16, 24, 40, 0.06);
+	--shadow-lg: 0 16px 40px rgba(16, 24, 40, 0.14);
+
+	--sidebar: 320px;
 }
+
+/* ================= Base ================= */
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
-body { font: 14px/1.4 var(--font); color: var(--ink); background: var(--bg); }
-input, select, button { font: inherit; color: inherit; }
+body {
+	font: 400 14px/1.45 var(--font);
+	color: var(--ink);
+	background: var(--bg);
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	font-feature-settings: 'tnum' 1;   /* cifras tabulares: los números no "bailan" */
+}
+input, select, button, textarea { font: inherit; color: inherit; }
+svg text { font-family: var(--font); }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Barras de desplazamiento discretas */
+* { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }

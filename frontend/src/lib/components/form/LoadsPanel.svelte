@@ -4,12 +4,13 @@
 	import { building } from '$lib/state/building.svelte';
 	import NumberField from './NumberField.svelte';
 	import Panel from './Panel.svelte';
+	import SegmentedField from './SegmentedField.svelte';
 	import SelectField from './SelectField.svelte';
 
 	const l = building.form.loads;
 	const lateralOptions: { value: LateralKind; label: string }[] = [
 		{ value: 'wind', label: 'Viento' },
-		{ value: 'seismic', label: 'Sismo estático' },
+		{ value: 'seismic', label: 'Sismo' },
 		{ value: 'none', label: 'Ninguna' }
 	];
 	const exposures = $derived(
@@ -17,14 +18,14 @@
 	);
 </script>
 
-<Panel title="Cargas">
-	<NumberField label="Gravitatoria w [kN/m]" bind:value={l.gravity} step={5} />
-	<SelectField label="Carga lateral" bind:value={l.lateral} options={lateralOptions} />
+<Panel title="Cargas" aside="{l.gravity} kN/m">
+	<NumberField label="Gravitatoria en vigas" unit="kN/m" bind:value={l.gravity} step={5} />
+	<SegmentedField label="Carga lateral" bind:value={l.lateral} options={lateralOptions} />
 	{#if l.lateral === 'wind'}
-		<NumberField label="Velocidad [m/s]" bind:value={l.wind.speed} step={5} />
+		<NumberField label="Velocidad del viento" unit="m/s" bind:value={l.wind.speed} step={5} />
 		<SelectField label="Terreno" bind:value={l.wind.exposure} options={exposures} />
-		<NumberField label="Ancho fachada [m]" bind:value={l.wind.facade_width} />
+		<NumberField label="Ancho de fachada" unit="m" bind:value={l.wind.facade_width} />
 	{:else if l.lateral === 'seismic'}
-		<NumberField label="Coeficiente Cs" bind:value={l.seismic.cs} step={0.05} />
+		<NumberField label="Coeficiente sísmico Cs" bind:value={l.seismic.cs} step={0.05} />
 	{/if}
 </Panel>

@@ -3,6 +3,7 @@
 	import type { TimeHistoryOut } from '$lib/api/types';
 	import { frameIndex } from '$lib/domain/displacements';
 	import { viewer } from '$lib/state/viewer.svelte';
+	import PlaybackControls from './PlaybackControls.svelte';
 	import { renderTimeHistory, type Series } from '$lib/viz/charts/time-history';
 
 	let { th }: { th: TimeHistoryOut } = $props();
@@ -22,10 +23,13 @@
 </script>
 
 <div class="chart" bind:clientWidth={width}>
+	<div class="head"><PlaybackControls /><span class="hint">Clic en el gráfico para saltar a ese instante</span></div>
 	<svg bind:this={svg} {width} height={HEIGHT} aria-label="Historia en el tiempo"></svg>
 </div>
 
 <style>
-	.chart { border-top: 1px solid var(--line); background: var(--bg); }
+	.chart { border-top: 1px solid var(--line); background: var(--panel); }
+	.head { display: flex; align-items: center; justify-content: space-between; padding: 8px 18px 2px; }
+	.hint { font-size: 11.5px; color: var(--subtle); }
 	svg { display: block; }
 </style>

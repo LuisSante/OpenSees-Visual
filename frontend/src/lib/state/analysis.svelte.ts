@@ -8,6 +8,10 @@ class AnalysisStore {
 	result = $state.raw<AnalysisResponse | null>(null);
 	catalog = $state.raw<Catalog | null>(null);
 	loading = $state(false);
+	/** recalcular automáticamente al cambiar el formulario */
+	auto = $state(true);
+	/** duración del último análisis [ms] */
+	elapsed = $state<number | null>(null);
 	error = $state<string | null>(null);
 	index = $derived(this.result ? buildIndex(this.result) : null);
 	#controller: AbortController | null = null;
@@ -25,8 +29,10 @@ class AnalysisStore {
 		const controller = (this.#controller = new AbortController());
 		this.loading = true;
 		this.error = null;
+		const t0 = performance.now();
 		try {
 			this.result = await runAnalysis(req, controller.signal);
+			this.elapsed = performance.now() - t0;
 		} catch (e) {
 			if (controller.signal.aborted) return;
 			this.error = e instanceof ApiError ? e.message : String(e);
