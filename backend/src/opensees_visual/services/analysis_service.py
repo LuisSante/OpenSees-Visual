@@ -1,4 +1,5 @@
 """Caso de uso principal: analizar un edificio de punta a punta."""
+
 from collections.abc import Sequence
 
 from opensees_visual.domain.builders import FrameBuilder
@@ -17,8 +18,13 @@ MIN_MODES_FOR_DAMPING = 2
 
 
 class AnalysisService:
-    def __init__(self, solver: StructuralSolver, records: GroundMotionRepository,
-                 builder: FrameBuilder | None = None, checks: Sequence[Check] = DEFAULT_CHECKS) -> None:
+    def __init__(
+        self,
+        solver: StructuralSolver,
+        records: GroundMotionRepository,
+        builder: FrameBuilder | None = None,
+        checks: Sequence[Check] = DEFAULT_CHECKS,
+    ) -> None:
         self.solver, self.records = solver, records
         self.builder = builder or FrameBuilder()
         self.checks = checks
@@ -41,18 +47,34 @@ class AnalysisService:
         if th_cfg.enabled:
             motion = self.records.get(th_cfg.record)
             time_history = self.solver.run_time_history(
-                frame, springs,
-                TimeHistoryRequest(motion=motion, scale=th_cfg.scale, duration=th_cfg.duration,
-                                   damping_ratio=th_cfg.damping),
+                frame,
+                springs,
+                TimeHistoryRequest(
+                    motion=motion, scale=th_cfg.scale, duration=th_cfg.duration, damping_ratio=th_cfg.damping
+                ),
                 omegas=(modal.modes[0].omega, modal.modes[1].omega),
             )
 
-        ctx = CheckContext(drifts=drifts, drift_limit=provider.drift_limit, members=members,
-                           footings=footings, soil=soil)
-        return present(AnalysisBundle(
-            frame=frame, soil=soil, footing=footing, springs=springs, provider=provider,
-            story_forces=story_forces, static=static, members=members, footings=footings, drifts=drifts,
-            modal=modal, n_modes_requested=req.dynamics.modes, time_history=time_history, motion=motion,
-            checks=[c.evaluate(ctx) for c in self.checks],
-            solver_version=getattr(self.solver, "version", "desconocida"),
-        ))
+        ctx = CheckContext(
+            drifts=drifts, drift_limit=provider.drift_limit, members=members, footings=footings, soil=soil
+        )
+        return present(
+            AnalysisBundle(
+                frame=frame,
+                soil=soil,
+                footing=footing,
+                springs=springs,
+                provider=provider,
+                story_forces=story_forces,
+                static=static,
+                members=members,
+                footings=footings,
+                drifts=drifts,
+                modal=modal,
+                n_modes_requested=req.dynamics.modes,
+                time_history=time_history,
+                motion=motion,
+                checks=[c.evaluate(ctx) for c in self.checks],
+                solver_version=getattr(self.solver, "version", "desconocida"),
+            )
+        )

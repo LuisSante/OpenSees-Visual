@@ -1,4 +1,5 @@
 """Contrato HTTP con un solver falso: no necesita OpenSees."""
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -19,8 +20,12 @@ class FakeSolver(StructuralSolver):
         )
 
     def run_modal(self, frame, springs, n_modes):
-        return ModalResult(tuple(Mode(k, 10.0 * k, {n: (0.0, 0.0, 0.0) for n in frame.structural_node_ids})
-                                 for k in range(1, n_modes + 1)))
+        return ModalResult(
+            tuple(
+                Mode(k, 10.0 * k, {n: (0.0, 0.0, 0.0) for n in frame.structural_node_ids})
+                for k in range(1, n_modes + 1)
+            )
+        )
 
     def run_time_history(self, frame, springs, request, omegas):  # pragma: no cover
         raise AssertionError("no debería llamarse en estos tests")

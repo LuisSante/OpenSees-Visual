@@ -1,4 +1,5 @@
 """Sismo estático equivalente: V = Cs·W distribuido en altura proporcional a W·h."""
+
 from opensees_visual.domain.builders.frame_builder import FALLBACK_MASS_LOAD
 from opensees_visual.domain.model import Frame2D
 from opensees_visual.errors import DomainError
@@ -21,8 +22,7 @@ class StaticSeismicProvider(LateralLoadProvider):
         levels = range(1, frame.stories + 1)
         total = sum(floor_weight * frame.elevations[j] for j in levels)
         return [
-            StoryForce(j, frame.elevations[j], base_shear * floor_weight * frame.elevations[j] / total)
-            for j in levels
+            StoryForce(j, frame.elevations[j], base_shear * floor_weight * frame.elevations[j] / total) for j in levels
         ]
 
     @property

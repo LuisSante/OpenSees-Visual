@@ -1,4 +1,5 @@
 """Derivas de entrepiso medidas en el eje de barlovento."""
+
 from opensees_visual.domain.model import Frame2D
 from opensees_visual.domain.results import StaticResult
 

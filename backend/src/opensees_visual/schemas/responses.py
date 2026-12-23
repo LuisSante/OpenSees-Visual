@@ -1,10 +1,11 @@
 """Respuestas de la API."""
+
 from typing import Literal
 
 from pydantic import BaseModel
 
-Vec3 = list[float]          # [ux, uy, rz]
-Forces6 = list[float]       # [Ni, Vi, Mi, Nj, Vj, Mj] en ejes locales
+Vec3 = list[float]  # [ux, uy, rz]
+Forces6 = list[float]  # [Ni, Vi, Mi, Nj, Vj, Mj] en ejes locales
 
 
 class NodeOut(BaseModel):

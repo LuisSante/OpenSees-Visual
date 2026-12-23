@@ -1,4 +1,5 @@
 """Registros de aceleración del suelo."""
+
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
@@ -7,8 +8,8 @@ from dataclasses import dataclass
 class GroundMotion:
     key: str
     name: str
-    dt: float                          # [s]
-    accelerations: tuple[float, ...]   # [g]
+    dt: float  # [s]
+    accelerations: tuple[float, ...]  # [g]
 
     @property
     def duration(self) -> float:

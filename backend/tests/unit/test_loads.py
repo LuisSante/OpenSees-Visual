@@ -13,7 +13,7 @@ def test_wind_grows_with_height_and_roof_takes_half_story(frame):
     forces = WindLoadProvider(35, "suburban", 6).compute(frame)
     assert [f.level for f in forces] == [1, 2, 3, 4]
     assert forces[2].pressure > forces[1].pressure
-    assert forces[-1].force < forces[-2].force       # el techo solo tributa medio entrepiso
+    assert forces[-1].force < forces[-2].force  # el techo solo tributa medio entrepiso
 
 
 def test_unknown_exposure_is_rejected():

@@ -1,4 +1,5 @@
 """Carga del módulo `opensees` compilado localmente (o el de pip como alternativa)."""
+
 import importlib
 import sys
 from functools import cache

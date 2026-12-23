@@ -19,8 +19,8 @@ def test_softer_soil_gives_softer_springs():
 def test_larger_footing_is_stiffer():
     soil = get_soil("medium")
     small, big = ElasticHalfSpace().springs(Footing(2, 2), soil), ElasticHalfSpace().springs(Footing(3, 3), soil)
-    assert big.vertical == pytest.approx(1.5 * small.vertical)       # ∝ radio
-    assert big.rocking == pytest.approx(1.5**3 * small.rocking)      # ∝ radio³
+    assert big.vertical == pytest.approx(1.5 * small.vertical)  # ∝ radio
+    assert big.rocking == pytest.approx(1.5**3 * small.rocking)  # ∝ radio³
 
 
 def test_unknown_soil():

@@ -1,4 +1,5 @@
 """OpenSees tiene un único modelo global por proceso: serializamos su uso."""
+
 import threading
 from types import ModuleType, TracebackType
 
@@ -16,8 +17,9 @@ class OpenSeesSession:
         self.ops.wipe()
         return self.ops
 
-    def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-                 tb: TracebackType | None) -> None:
+    def __exit__(
+        self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None
+    ) -> None:
         try:
             self.ops.wipe()
         finally:

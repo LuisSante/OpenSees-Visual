@@ -1,4 +1,5 @@
 """Análisis modal."""
+
 import math
 from types import ModuleType
 
@@ -16,8 +17,13 @@ def run_modal(ops: ModuleType, frame: Frame2D, springs: FoundationSprings | None
     eigenvalues = ops.eigen("-fullGenLapack", n)
     if not eigenvalues or any(v <= 0 or math.isinf(v) for v in eigenvalues):
         raise SolverError("El análisis modal no produjo valores propios válidos")
-    return ModalResult(tuple(
-        Mode(number=k, omega=math.sqrt(lam),
-             shape={nid: tuple(ops.nodeEigenvector(nid, k)) for nid in frame.structural_node_ids})
-        for k, lam in enumerate(eigenvalues, start=1)
-    ))
+    return ModalResult(
+        tuple(
+            Mode(
+                number=k,
+                omega=math.sqrt(lam),
+                shape={nid: tuple(ops.nodeEigenvector(nid, k)) for nid in frame.structural_node_ids},
+            )
+            for k, lam in enumerate(eigenvalues, start=1)
+        )
+    )

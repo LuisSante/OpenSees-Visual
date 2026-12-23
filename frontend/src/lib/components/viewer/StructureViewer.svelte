@@ -55,8 +55,10 @@
 
 	const title = $derived.by(() => {
 		if (field) return field.title;
-		if (forceKind && idx) return `${FORCE_TITLES[forceKind]}  ·  máx |${diagramMax(idx.elements, idx.members, forceKind).toFixed(1)}|`;
-		if (viewer.view === 'utilization') return "Utilización = σ máx / (0.45 f'c),  σ = N/A + M/S  (verificación simplificada)";
+		if (forceKind && idx)
+			return `${FORCE_TITLES[forceKind]}  ·  máx |${diagramMax(idx.elements, idx.members, forceKind).toFixed(1)}|`;
+		if (viewer.view === 'utilization')
+			return "Utilización = σ máx / (0.45 f'c),  σ = N/A + M/S  (verificación simplificada)";
 		return '';
 	});
 
@@ -83,11 +85,15 @@
 		const muted = !!field || !!forceKind;
 		renderFrame(select(g.frame), idx.elements, proj, {
 			stroke: (e) =>
-				e.id === hover ? color.accent
-				: v === 'utilization' ? utilizationColor(idx.members.get(e.id)!.utilization)
-				: muted ? color.faint
-				: e.overridden ? color.edited
-				: color.struct,
+				e.id === hover
+					? color.accent
+					: v === 'utilization'
+						? utilizationColor(idx.members.get(e.id)!.utilization)
+						: muted
+							? color.faint
+							: e.overridden
+								? color.edited
+								: color.struct,
 			width: (e) => (muted ? 1.5 : width_(e) + (e.id === hover ? 2 : 0))
 		});
 	});
@@ -97,7 +103,17 @@
 	});
 
 	$effect(() => {
-		if (proj && idx) renderDiagram(select(g.diagram), idx.elements, idx.members, forceKind, proj, idx.extent, viewer.scale, viewer.hoverId);
+		if (proj && idx)
+			renderDiagram(
+				select(g.diagram),
+				idx.elements,
+				idx.members,
+				forceKind,
+				proj,
+				idx.extent,
+				viewer.scale,
+				viewer.hoverId
+			);
 	});
 
 	$effect(() => {
@@ -105,7 +121,14 @@
 		const v = viewer.view;
 		const mode = v === 'model' ? 'section' : v === 'utilization' ? 'utilization' : 'none';
 		renderLabels(select(g.labels), idx.elements, idx.members, mode, proj, width_);
-		renderLoads(select(g.loads), r.static.story_forces, r.static.lateral_kind, idx.bounds.xmin, proj, v === 'model' || v === 'deformed');
+		renderLoads(
+			select(g.loads),
+			r.static.story_forces,
+			r.static.lateral_kind,
+			idx.bounds.xmin,
+			proj,
+			v === 'model' || v === 'deformed'
+		);
 	});
 
 	$effect(() => {
@@ -119,10 +142,16 @@
 	$effect(() => {
 		if (!proj || !idx) return;
 		renderHitTargets(select(g.hit), idx.elements, proj, width_, {
-			enter: (id, ev) => { viewer.hoverId = id; setPointer(ev); },
+			enter: (id, ev) => {
+				viewer.hoverId = id;
+				setPointer(ev);
+			},
 			move: setPointer,
 			leave: () => (viewer.hoverId = null),
-			click: (id, ev) => { setPointer(ev); viewer.editing = { id, x: pointer.x, y: pointer.y }; }
+			click: (id, ev) => {
+				setPointer(ev);
+				viewer.editing = { id, x: pointer.x, y: pointer.y };
+			}
 		});
 	});
 
@@ -143,8 +172,10 @@
 	const zoomBy = (k: number) => select(svg).call(zoomBehavior.scaleBy, k);
 
 	// ---------------- edición de secciones ----------------
-	const editing = $derived(viewer.editing && idx ? idx.elementById.get(viewer.editing.id) ?? null : null);
-	const hovered = $derived(viewer.hoverId !== null && idx && !viewer.editing ? idx.elementById.get(viewer.hoverId) ?? null : null);
+	const editing = $derived(viewer.editing && idx ? (idx.elementById.get(viewer.editing.id) ?? null) : null);
+	const hovered = $derived(
+		viewer.hoverId !== null && idx && !viewer.editing ? (idx.elementById.get(viewer.hoverId) ?? null) : null
+	);
 
 	function apply(scope: Scope, section: { b: number; h: number }) {
 		if (!editing || !idx) return;
@@ -158,16 +189,32 @@
 		viewer.editing = null;
 		onedit();
 	}
-	const editorPos = $derived(viewer.editing ? { x: Math.min(viewer.editing.x + 12, width - 272), y: Math.min(viewer.editing.y + 12, height - 230) } : null);
+	const editorPos = $derived(
+		viewer.editing
+			? { x: Math.min(viewer.editing.x + 12, width - 272), y: Math.min(viewer.editing.y + 12, height - 230) }
+			: null
+	);
 </script>
 
 <svelte:window onkeydown={(e) => e.key === 'Escape' && (viewer.editing = null)} />
 
-<div class="relative min-h-0 flex-1 overflow-hidden bg-surface bg-[radial-gradient(circle,var(--color-grid)_1px,transparent_1px)] bg-size-[20px_20px]" bind:clientWidth={width} bind:clientHeight={height}>
+<div
+	class="relative min-h-0 flex-1 overflow-hidden bg-surface bg-[radial-gradient(circle,var(--color-grid)_1px,transparent_1px)] bg-size-[20px_20px]"
+	bind:clientWidth={width}
+	bind:clientHeight={height}
+>
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
-	<svg bind:this={svg} {width} {height} role="application" tabindex="0" class="block cursor-grab touch-none focus-visible:outline-none active:cursor-grabbing"
+	<svg
+		bind:this={svg}
+		{width}
+		{height}
+		role="application"
+		tabindex="0"
+		class="block cursor-grab touch-none focus-visible:outline-none active:cursor-grabbing"
 		aria-label="Pórtico: arrastra para mover, rueda para zoom, clic en un elemento para editarlo"
-		onclick={() => (viewer.editing = null)} onkeydown={(e) => e.key === 'Escape' && (viewer.editing = null)}>
+		onclick={() => (viewer.editing = null)}
+		onkeydown={(e) => e.key === 'Escape' && (viewer.editing = null)}
+	>
 		<defs>
 			<pattern id="soil-dots" width="23" height="19" patternUnits="userSpaceOnUse">
 				<rect x="4" y="6" width="2" height="2" fill="currentColor" />
@@ -185,24 +232,55 @@
 		<g bind:this={g.hit}></g>
 	</svg>
 
-	{#if analysis.loading}<div class="absolute inset-x-0 top-0 z-4 h-[3px] overflow-hidden" aria-hidden="true"><div class="h-full w-[35%] animate-slide rounded-[3px] bg-blue"></div></div>{/if}
+	{#if analysis.loading}<div class="absolute inset-x-0 top-0 z-4 h-[3px] overflow-hidden" aria-hidden="true">
+			<div class="h-full w-[35%] animate-slide rounded-[3px] bg-blue"></div>
+		</div>{/if}
 	{#if title}<Legend {title} utilization={viewer.view === 'utilization'} signs={!!forceKind} />{/if}
 	{#if !r && analysis.loading}<p class="absolute inset-0 grid place-items-center text-ink-muted">Analizando…</p>{/if}
 
-	<label class="absolute top-3 right-[52px] flex h-8 items-center gap-2 rounded-md border border-rule bg-surface px-2.5 eyebrow text-[10.5px] text-ink-faint" title="Exageración de la deformada y los diagramas">
+	<label
+		class="absolute top-3 right-[52px] flex h-8 items-center gap-2 rounded-md border border-rule bg-surface px-2.5 eyebrow text-[10.5px] text-ink-faint"
+		title="Exageración de la deformada y los diagramas"
+	>
 		<span>Escala</span>
 		<input type="range" min="0.2" max="3" step="0.1" bind:value={viewer.scale} class="w-[84px] accent-ink" />
-		<output class="min-w-8 font-mono text-[11.5px] font-medium tracking-normal normal-case text-ink-2">{viewer.scale.toFixed(1)}×</output>
+		<output class="min-w-8 font-mono text-[11.5px] font-medium tracking-normal text-ink-2 normal-case">
+			{viewer.scale.toFixed(1)}×
+		</output>
 	</label>
-	<div class="absolute top-3 right-3 grid divide-y divide-rule overflow-hidden rounded-md border border-rule bg-surface" role="group" aria-label="Zoom" title="Arrastra para mover · rueda para zoom">
-		<button class="grid size-[30px] place-items-center enabled:hover:bg-sunken disabled:opacity-35" onclick={() => zoomBy(1.4)} aria-label="Acercar">
-			<svg class="size-[15px] fill-none stroke-ink-2 stroke-[1.8] [stroke-linecap:round]" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" /></svg>
+	<div
+		class="absolute top-3 right-3 grid divide-y divide-rule overflow-hidden rounded-md border border-rule bg-surface"
+		role="group"
+		aria-label="Zoom"
+		title="Arrastra para mover · rueda para zoom"
+	>
+		<button
+			class="grid size-[30px] place-items-center enabled:hover:bg-sunken disabled:opacity-35"
+			onclick={() => zoomBy(1.4)}
+			aria-label="Acercar"
+		>
+			<svg class="size-[15px] fill-none stroke-ink-2 stroke-[1.8] [stroke-linecap:round]" viewBox="0 0 16 16">
+				<path d="M8 3v10M3 8h10" />
+			</svg>
 		</button>
-		<button class="grid size-[30px] place-items-center enabled:hover:bg-sunken disabled:opacity-35" onclick={() => zoomBy(1 / 1.4)} aria-label="Alejar">
-			<svg class="size-[15px] fill-none stroke-ink-2 stroke-[1.8] [stroke-linecap:round]" viewBox="0 0 16 16"><path d="M3 8h10" /></svg>
+		<button
+			class="grid size-[30px] place-items-center enabled:hover:bg-sunken disabled:opacity-35"
+			onclick={() => zoomBy(1 / 1.4)}
+			aria-label="Alejar"
+		>
+			<svg class="size-[15px] fill-none stroke-ink-2 stroke-[1.8] [stroke-linecap:round]" viewBox="0 0 16 16">
+				<path d="M3 8h10" />
+			</svg>
 		</button>
-		<button class="grid size-[30px] place-items-center enabled:hover:bg-sunken disabled:opacity-35" onclick={resetZoom} aria-label="Encuadrar" disabled={viewer.zoom.k === 1 && !viewer.zoom.x && !viewer.zoom.y}>
-			<svg class="size-[15px] fill-none stroke-ink-2 stroke-[1.8] [stroke-linecap:round]" viewBox="0 0 16 16"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" /></svg>
+		<button
+			class="grid size-[30px] place-items-center enabled:hover:bg-sunken disabled:opacity-35"
+			onclick={resetZoom}
+			aria-label="Encuadrar"
+			disabled={viewer.zoom.k === 1 && !viewer.zoom.x && !viewer.zoom.y}
+		>
+			<svg class="size-[15px] fill-none stroke-ink-2 stroke-[1.8] [stroke-linecap:round]" viewBox="0 0 16 16">
+				<path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" />
+			</svg>
 		</button>
 	</div>
 
@@ -211,8 +289,14 @@
 	{/if}
 	{#if editing && editorPos}
 		{#key editing.id}
-			<SectionEditor el={editing} x={editorPos.x} y={editorPos.y} onapply={apply} onreset={reset} onclose={() => (viewer.editing = null)} />
+			<SectionEditor
+				el={editing}
+				x={editorPos.x}
+				y={editorPos.y}
+				onapply={apply}
+				onreset={reset}
+				onclose={() => (viewer.editing = null)}
+			/>
 		{/key}
 	{/if}
 </div>
-

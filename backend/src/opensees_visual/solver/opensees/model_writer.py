@@ -1,11 +1,12 @@
 """Traduce el dominio (Frame2D) a comandos de OpenSees."""
+
 from collections.abc import Sequence
 from types import ModuleType
 
 from opensees_visual.domain.loads import StoryForce
 from opensees_visual.domain.model import ElementKind, FoundationSprings, Frame2D
 
-SOIL_TAG_OFFSET = 10_000      # nodos de terreno y resortes zeroLength
+SOIL_TAG_OFFSET = 10_000  # nodos de terreno y resortes zeroLength
 TRANSF_TAG = 1
 MAT_KH, MAT_KV, MAT_KR = 101, 102, 103
 
@@ -26,8 +27,7 @@ class ModelWriter:
         ops.geomTransf("Linear", TRANSF_TAG)
         E = frame.material.elastic_modulus_kpa
         for e in frame.elements:
-            ops.element("elasticBeamColumn", e.id, e.node_i, e.node_j,
-                        e.section.area, E, e.section.inertia, TRANSF_TAG)
+            ops.element("elasticBeamColumn", e.id, e.node_i, e.node_j, e.section.area, E, e.section.inertia, TRANSF_TAG)
         return supports
 
     def _supports(self, frame: Frame2D, springs: FoundationSprings | None) -> dict[int, int]:

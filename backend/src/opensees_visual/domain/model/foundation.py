@@ -1,4 +1,5 @@
 """Suelo y cimentación superficial."""
+
 from dataclasses import dataclass
 
 from opensees_visual.errors import DomainError
@@ -8,7 +9,7 @@ from opensees_visual.errors import DomainError
 class SoilProfile:
     key: str
     name: str
-    shear_modulus_kpa: float | None     # None = base rígida (empotramiento ideal)
+    shear_modulus_kpa: float | None  # None = base rígida (empotramiento ideal)
     poisson: float
     allowable_bearing_kpa: float | None
     color: str

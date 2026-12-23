@@ -1,6 +1,16 @@
 <script lang="ts">
-	let { label, a = $bindable(), b = $bindable(), unit = 'm', step = 0.05 }: {
-		label: string; a: number; b: number; unit?: string; step?: number;
+	let {
+		label,
+		a = $bindable(),
+		b = $bindable(),
+		unit = 'm',
+		step = 0.05
+	}: {
+		label: string;
+		a: number;
+		b: number;
+		unit?: string;
+		step?: number;
 	} = $props();
 	const input = 'no-spin w-0 flex-1 bg-transparent text-center text-[13px] outline-none';
 </script>

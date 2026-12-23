@@ -15,9 +15,16 @@ EXPOSURE_LABELS = {"open": "Abierto (campo)", "suburban": "Suburbano", "urban": 
 @router.get("", response_model=CatalogOut, summary="Opciones disponibles (suelos, exposiciones, registros)")
 def get_catalog(records: Annotated[GroundMotionRepository, Depends(get_records)]) -> CatalogOut:
     return CatalogOut(
-        soils=[SoilOut(key=s.key, name=s.name, color=s.color, shear_modulus=s.shear_modulus_kpa,
-                       allowable_bearing=s.allowable_bearing_kpa) for s in SOILS.values()],
+        soils=[
+            SoilOut(
+                key=s.key,
+                name=s.name,
+                color=s.color,
+                shear_modulus=s.shear_modulus_kpa,
+                allowable_bearing=s.allowable_bearing_kpa,
+            )
+            for s in SOILS.values()
+        ],
         exposures=[ExposureOut(key=k, label=EXPOSURE_LABELS[k], alpha=a) for k, a in EXPOSURE_ALPHA.items()],
-        records=[RecordOut(key=m.key, name=m.name, dt=m.dt, duration=m.duration, pga=m.pga)
-                 for m in records.list()],
+        records=[RecordOut(key=m.key, name=m.name, dt=m.dt, duration=m.duration, pga=m.pga) for m in records.list()],
     )

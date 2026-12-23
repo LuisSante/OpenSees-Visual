@@ -1,4 +1,5 @@
 """Inyección de dependencias: aquí se elige la implementación concreta de cada puerto."""
+
 from functools import lru_cache
 from typing import Annotated
 

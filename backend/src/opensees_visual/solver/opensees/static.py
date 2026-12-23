@@ -1,4 +1,5 @@
 """Análisis estático lineal."""
+
 from collections.abc import Sequence
 from types import ModuleType
 
@@ -12,8 +13,9 @@ from .model_writer import ModelWriter
 PATTERN_TAG = 1
 
 
-def run_static(ops: ModuleType, frame: Frame2D, springs: FoundationSprings | None,
-               lateral: Sequence[StoryForce]) -> StaticResult:
+def run_static(
+    ops: ModuleType, frame: Frame2D, springs: FoundationSprings | None, lateral: Sequence[StoryForce]
+) -> StaticResult:
     writer = ModelWriter(ops)
     supports = writer.write(frame, springs)
     writer.gravity_pattern(frame, PATTERN_TAG, lateral)

@@ -1,4 +1,5 @@
 """Punto de entrada: `uvicorn opensees_visual.main:app --app-dir src`."""
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -15,8 +16,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         version=__version__,
         description="Análisis de pórticos 2D de concreto sobre suelo con OpenSees: estático, modal y sísmico.",
     )
-    app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["*"],
-                       allow_headers=["*"])
+    app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["*"], allow_headers=["*"])
     register_error_handlers(app)
     app.include_router(v1_router)
     return app

@@ -1,4 +1,5 @@
 """Secciones transversales."""
+
 from dataclasses import dataclass
 
 from opensees_visual.errors import DomainError

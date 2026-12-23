@@ -1,4 +1,5 @@
 """Construcción del pórtico a partir de una especificación paramétrica."""
+
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
@@ -13,8 +14,8 @@ from opensees_visual.domain.model import (
 )
 from opensees_visual.errors import DomainError
 
-GRAVITY = 9.81                  # m/s²
-FALLBACK_MASS_LOAD = 20.0       # kN/m usado para la masa si no hay carga gravitatoria
+GRAVITY = 9.81  # m/s²
+FALLBACK_MASS_LOAD = 20.0  # kN/m usado para la masa si no hay carga gravitatoria
 
 
 @dataclass(frozen=True)
@@ -52,8 +53,14 @@ class FrameBuilder:
         if unknown:
             raise DomainError(f"Secciones para elementos inexistentes: {sorted(unknown)}")
         return Frame2D(
-            nodes=nodes, elements=elements, masses=self._masses(spec), material=spec.concrete,
-            elevations=elevations, bays=spec.bays, span=spec.span, gravity_load=spec.gravity_load,
+            nodes=nodes,
+            elements=elements,
+            masses=self._masses(spec),
+            material=spec.concrete,
+            elevations=elevations,
+            bays=spec.bays,
+            span=spec.span,
+            gravity_load=spec.gravity_load,
         )
 
     @staticmethod
@@ -73,19 +80,39 @@ class FrameBuilder:
         def add(kind: ElementKind, ni: int, nj: int, story: int, default: RectangularSection, w: float) -> None:
             eid = len(elements) + 1
             override = spec.section_overrides.get(eid)
-            elements.append(Element(
-                id=eid, kind=kind, node_i=ni, node_j=nj, story=story,
-                section=override or default, distributed_load=w, overridden=override is not None,
-            ))
+            elements.append(
+                Element(
+                    id=eid,
+                    kind=kind,
+                    node_i=ni,
+                    node_j=nj,
+                    story=story,
+                    section=override or default,
+                    distributed_load=w,
+                    overridden=override is not None,
+                )
+            )
 
         for level in range(spec.stories):
             for axis in range(spec.bays + 1):
-                add(ElementKind.COLUMN, self._node_id(spec, axis, level), self._node_id(spec, axis, level + 1),
-                    level + 1, spec.column_section, 0.0)
+                add(
+                    ElementKind.COLUMN,
+                    self._node_id(spec, axis, level),
+                    self._node_id(spec, axis, level + 1),
+                    level + 1,
+                    spec.column_section,
+                    0.0,
+                )
         for level in range(1, spec.stories + 1):
             for axis in range(spec.bays):
-                add(ElementKind.BEAM, self._node_id(spec, axis, level), self._node_id(spec, axis + 1, level),
-                    level, spec.beam_section, -spec.gravity_load)
+                add(
+                    ElementKind.BEAM,
+                    self._node_id(spec, axis, level),
+                    self._node_id(spec, axis + 1, level),
+                    level,
+                    spec.beam_section,
+                    -spec.gravity_load,
+                )
         return tuple(elements)
 
     def _masses(self, spec: BuildingSpec) -> tuple[NodalMass, ...]:

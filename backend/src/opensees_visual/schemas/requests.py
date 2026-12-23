@@ -1,4 +1,5 @@
 """Cuerpo de POST /api/v1/analyses. Todos los campos tienen valores por defecto razonables."""
+
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field

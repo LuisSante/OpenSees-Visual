@@ -22,7 +22,9 @@ export function renderLabels(
 		.attr('class', 'label')
 		.attr('font-size', 10)
 		.attr('text-anchor', 'middle')
-		.style('fill', (e) => (mode === 'section' && e.overridden ? color.edited : mode === 'section' ? color.muted : color.ink))
+		.style('fill', (e) =>
+			mode === 'section' && e.overridden ? color.edited : mode === 'section' ? color.muted : color.ink
+		)
 		.attr('transform', (e) => {
 			const x = p.x((e.xi + e.xj) / 2);
 			const y = p.y((e.yi + e.yj) / 2);

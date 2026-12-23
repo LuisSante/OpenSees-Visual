@@ -1,4 +1,5 @@
 """Historia en el tiempo: gravedad constante + aceleración uniforme en la base."""
+
 from types import ModuleType
 
 from opensees_visual.domain.model import FoundationSprings, Frame2D
@@ -12,8 +13,13 @@ GRAVITY_TAG, MOTION_SERIES_TAG, MOTION_PATTERN_TAG = 1, 2, 2
 G = 9.81
 
 
-def run_time_history(ops: ModuleType, frame: Frame2D, springs: FoundationSprings | None,
-                     req: TimeHistoryRequest, omegas: tuple[float, float]) -> TimeHistoryResult:
+def run_time_history(
+    ops: ModuleType,
+    frame: Frame2D,
+    springs: FoundationSprings | None,
+    req: TimeHistoryRequest,
+    omegas: tuple[float, float],
+) -> TimeHistoryResult:
     writer = ModelWriter(ops)
     supports = writer.write(frame, springs)
 
@@ -32,8 +38,9 @@ def run_time_history(ops: ModuleType, frame: Frame2D, springs: FoundationSprings
     # 3) Excitación sísmica
     m = req.motion
     steps = min(len(m.accelerations), int(round(req.duration / m.dt)))
-    ops.timeSeries("Path", MOTION_SERIES_TAG, "-dt", m.dt, "-values", *m.accelerations[:steps],
-                   "-factor", G * req.scale)
+    ops.timeSeries(
+        "Path", MOTION_SERIES_TAG, "-dt", m.dt, "-values", *m.accelerations[:steps], "-factor", G * req.scale
+    )
     ops.pattern("UniformExcitation", MOTION_PATTERN_TAG, 1, "-accel", MOTION_SERIES_TAG)
     ops.system("BandGeneral")
     ops.numberer("RCM")

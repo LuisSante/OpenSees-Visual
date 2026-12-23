@@ -1,4 +1,5 @@
 """Materiales estructurales."""
+
 import math
 from dataclasses import dataclass
 

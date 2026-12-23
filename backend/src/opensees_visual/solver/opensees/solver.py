@@ -1,4 +1,5 @@
 """Adaptador: implementa StructuralSolver con OpenSees."""
+
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -20,8 +21,9 @@ class OpenSeesSolver(StructuralSolver):
     def version(self) -> str:
         return getattr(self._ops, "version", lambda: "desconocida")()
 
-    def run_static(self, frame: Frame2D, springs: FoundationSprings | None,
-                   lateral: Sequence[StoryForce]) -> StaticResult:
+    def run_static(
+        self, frame: Frame2D, springs: FoundationSprings | None, lateral: Sequence[StoryForce]
+    ) -> StaticResult:
         with OpenSeesSession(self._ops) as ops:
             return static.run_static(ops, frame, springs, lateral)
 
@@ -29,7 +31,12 @@ class OpenSeesSolver(StructuralSolver):
         with OpenSeesSession(self._ops) as ops:
             return modal.run_modal(ops, frame, springs, n_modes)
 
-    def run_time_history(self, frame: Frame2D, springs: FoundationSprings | None,
-                         request: TimeHistoryRequest, omegas: tuple[float, float]) -> TimeHistoryResult:
+    def run_time_history(
+        self,
+        frame: Frame2D,
+        springs: FoundationSprings | None,
+        request: TimeHistoryRequest,
+        omegas: tuple[float, float],
+    ) -> TimeHistoryResult:
         with OpenSeesSession(self._ops) as ops:
             return transient.run_time_history(ops, frame, springs, request, omegas)

@@ -1,7 +1,9 @@
 /** Estado del formulario del edificio y de las secciones editadas por elemento. */
 import type { AnalysisRequest, SectionIn } from '$lib/api/types';
 
-type Required<T> = { [K in keyof T]-?: NonNullable<T[K]> extends object ? Required<NonNullable<T[K]>> : NonNullable<T[K]> };
+type Required<T> = {
+	[K in keyof T]-?: NonNullable<T[K]> extends object ? Required<NonNullable<T[K]>> : NonNullable<T[K]>;
+};
 export type BuildingForm = Omit<Required<AnalysisRequest>, 'sections'> & {
 	sections: { column: SectionIn; beam: SectionIn };
 };

@@ -1,13 +1,14 @@
 """Viento: presión dinámica con perfil de potencia y coeficiente de forma global."""
+
 from opensees_visual.domain.model import Frame2D
 from opensees_visual.errors import DomainError
 
 from .base import LateralLoadProvider, StoryForce
 
 EXPOSURE_ALPHA: dict[str, float] = {"open": 0.14, "suburban": 0.22, "urban": 0.33}
-AIR_DENSITY_FACTOR = 0.613      # ½ρ [kg/m³] → q [Pa] = 0.613 V²
-REFERENCE_HEIGHT = 10.0         # m
-MIN_HEIGHT = 5.0                # m, por debajo la presión se mantiene constante
+AIR_DENSITY_FACTOR = 0.613  # ½ρ [kg/m³] → q [Pa] = 0.613 V²
+REFERENCE_HEIGHT = 10.0  # m
+MIN_HEIGHT = 5.0  # m, por debajo la presión se mantiene constante
 
 
 class WindLoadProvider(LateralLoadProvider):

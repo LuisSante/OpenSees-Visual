@@ -1,4 +1,5 @@
 """DTO de entrada → objetos de dominio."""
+
 from opensees_visual.domain.builders import BuildingSpec
 from opensees_visual.domain.loads import (
     LateralLoadProvider,
@@ -17,9 +18,14 @@ def to_section(s: SectionIn) -> RectangularSection:
 def to_building_spec(req: AnalysisRequest) -> BuildingSpec:
     g = req.geometry
     return BuildingSpec(
-        stories=g.stories, bays=g.bays, span=g.span, story_height=g.story_height,
-        first_story_height=g.first_story_height, concrete=Concrete(req.material.fc),
-        column_section=to_section(req.sections.column), beam_section=to_section(req.sections.beam),
+        stories=g.stories,
+        bays=g.bays,
+        span=g.span,
+        story_height=g.story_height,
+        first_story_height=g.first_story_height,
+        concrete=Concrete(req.material.fc),
+        column_section=to_section(req.sections.column),
+        beam_section=to_section(req.sections.beam),
         gravity_load=req.loads.gravity,
         section_overrides={eid: to_section(s) for eid, s in req.sections.overrides.items()},
     )

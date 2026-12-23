@@ -1,9 +1,11 @@
 """Perfiles de suelo típicos: G = ρ·Vs² [kPa], capacidad admisible q_adm [kPa]."""
+
 from opensees_visual.domain.model import SoilProfile
 from opensees_visual.errors import NotFoundError
 
 SOILS: dict[str, SoilProfile] = {
-    s.key: s for s in (
+    s.key: s
+    for s in (
         SoilProfile("rigid", "Empotrado (sin suelo)", None, 0.30, None, "#d0d5dd"),
         SoilProfile("rock", "Roca (Vs≈760 m/s)", 1.2e6, 0.25, 1000.0, "#98a2b3"),
         SoilProfile("stiff", "Suelo firme / grava densa (Vs≈400 m/s)", 3.2e5, 0.30, 300.0, "#c4a77d"),

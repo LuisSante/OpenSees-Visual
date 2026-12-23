@@ -1,4 +1,5 @@
 """Traducción de errores de la aplicación a respuestas HTTP."""
+
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 

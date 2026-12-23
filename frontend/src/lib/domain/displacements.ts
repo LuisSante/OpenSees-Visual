@@ -36,8 +36,7 @@ export function frameIndex(th: TimeHistoryOut, time: number): number {
 	return Math.min(th.times.length - 1, Math.max(0, Math.floor(time / th.frame_dt)));
 }
 
-const toMap = (rec: Record<string, number[]>) =>
-	new Map(Object.entries(rec).map(([k, v]) => [Number(k), v as Vec3]));
+const toMap = (rec: Record<string, number[]>) => new Map(Object.entries(rec).map(([k, v]) => [Number(k), v as Vec3]));
 
 export function fieldForView(
 	view: string,
@@ -50,7 +49,12 @@ export function fieldForView(
 		const U = toMap(r.static.displacements);
 		const um = maxAbs(U.values());
 		const factor = ((TARGET.deformed * idx.extent) / um) * userScale;
-		return { U, factor, withLoad: true, title: `Deformada × ${factor.toFixed(0)}  ·  u máx = ${(um * 1000).toFixed(2)} mm` };
+		return {
+			U,
+			factor,
+			withLoad: true,
+			title: `Deformada × ${factor.toFixed(0)}  ·  u máx = ${(um * 1000).toFixed(2)} mm`
+		};
 	}
 	if (view.startsWith('mode-')) {
 		const mode = r.modes.find((m) => `mode-${m.number}` === view);
@@ -71,7 +75,12 @@ export function fieldForView(
 		const k = frameIndex(th, time);
 		const U = new Map(th.node_ids.map((id, n) => [id, th.frames[k][n] as Vec3]));
 		const factor = ((TARGET.seismic * idx.extent) / seismicPeak(th)) * userScale;
-		return { U, factor, withLoad: true, title: `${th.record_name}  ·  PGA ${th.pga.toFixed(2)} g  ·  deformada × ${factor.toFixed(0)}` };
+		return {
+			U,
+			factor,
+			withLoad: true,
+			title: `${th.record_name}  ·  PGA ${th.pga.toFixed(2)} g  ·  deformada × ${factor.toFixed(0)}`
+		};
 	}
 	return null;
 }

@@ -35,7 +35,9 @@
 		const r = analysis.result;
 		if (!r) return;
 		const v = untrack(() => viewer.view);
-		const exists = v.startsWith('mode-') ? r.modes.some((m) => `mode-${m.number}` === v) : v !== 'seismic' || !!r.time_history;
+		const exists = v.startsWith('mode-')
+			? r.modes.some((m) => `mode-${m.number}` === v)
+			: v !== 'seismic' || !!r.time_history;
 		if (!exists) viewer.select('model');
 	});
 </script>
@@ -44,7 +46,7 @@
 	<Sidebar onanalyze={analyze} />
 	<main class="grid min-h-0 min-w-0 grid-rows-[auto_1fr_auto] gap-2">
 		<Toolbar />
-		<section class="panel flex min-h-0 flex-col overflow-hidden">
+		<section class="flex min-h-0 flex-col overflow-hidden panel">
 			<StructureViewer onedit={() => !analysis.auto && analyze()} />
 			{#if viewer.view === 'seismic' && analysis.result?.time_history}
 				<TimeHistoryChart th={analysis.result.time_history} />
@@ -53,4 +55,3 @@
 		<StatsBar />
 	</main>
 </div>
-

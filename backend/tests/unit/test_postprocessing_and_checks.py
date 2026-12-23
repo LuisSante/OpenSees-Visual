@@ -15,9 +15,14 @@ def test_max_moment_without_load_is_at_an_end():
     assert max_moment((0, 5, 10, 0, -5, 20), 0, 6) == pytest.approx(20)
 
 
-@pytest.mark.parametrize(("value", "limit", "expected"), [
-    (0.5, 1.0, CheckStatus.OK), (0.9, 1.0, CheckStatus.WARN), (1.1, 1.0, CheckStatus.FAIL),
-    (5.0, None, CheckStatus.NOT_APPLICABLE),
-])
+@pytest.mark.parametrize(
+    ("value", "limit", "expected"),
+    [
+        (0.5, 1.0, CheckStatus.OK),
+        (0.9, 1.0, CheckStatus.WARN),
+        (1.1, 1.0, CheckStatus.FAIL),
+        (5.0, None, CheckStatus.NOT_APPLICABLE),
+    ],
+)
 def test_status_thresholds(value, limit, expected):
     assert status_for(value, limit) is expected

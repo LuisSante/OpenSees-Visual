@@ -1,4 +1,5 @@
 """Entidades geométricas del pórtico 2D. Inmutables y sin dependencia del motor de análisis."""
+
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from enum import StrEnum
@@ -18,8 +19,8 @@ class Node:
     id: int
     x: float
     y: float
-    level: int          # 0 = base
-    axis: int           # eje de columnas (0 = barlovento / izquierda)
+    level: int  # 0 = base
+    axis: int  # eje de columnas (0 = barlovento / izquierda)
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,16 +29,16 @@ class Element:
     kind: ElementKind
     node_i: int
     node_j: int
-    story: int                        # columnas: entrepiso; vigas: nivel
+    story: int  # columnas: entrepiso; vigas: nivel
     section: RectangularSection
-    distributed_load: float = 0.0     # carga uniforme en eje local y [kN/m] (negativa = hacia abajo en vigas)
-    overridden: bool = False          # la sección fue editada por el usuario
+    distributed_load: float = 0.0  # carga uniforme en eje local y [kN/m] (negativa = hacia abajo en vigas)
+    overridden: bool = False  # la sección fue editada por el usuario
 
 
 @dataclass(frozen=True, slots=True)
 class NodalMass:
     node_id: int
-    mass: float         # [t] en ambas traslaciones
+    mass: float  # [t] en ambas traslaciones
 
 
 @dataclass(frozen=True)
@@ -48,10 +49,10 @@ class Frame2D:
     elements: tuple[Element, ...]
     masses: tuple[NodalMass, ...]
     material: Concrete
-    elevations: tuple[float, ...]     # cota de cada nivel, elevations[0] = 0
+    elevations: tuple[float, ...]  # cota de cada nivel, elevations[0] = 0
     bays: int
     span: float
-    gravity_load: float               # [kN/m] sobre vigas
+    gravity_load: float  # [kN/m] sobre vigas
     _by_id: Mapping[int, Node] = field(init=False, repr=False)
 
     def __post_init__(self) -> None:

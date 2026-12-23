@@ -94,7 +94,5 @@ export function distanceToSegment(px: number, py: number, ax: number, ay: number
 /** Elementos del mismo grupo de edición. */
 export function elementsInScope(all: ElementGeom[], target: ElementGeom, scope: 'one' | 'story' | 'kind'): number[] {
 	if (scope === 'one') return [target.id];
-	return all
-		.filter((e) => e.kind === target.kind && (scope === 'kind' || e.story === target.story))
-		.map((e) => e.id);
+	return all.filter((e) => e.kind === target.kind && (scope === 'kind' || e.story === target.story)).map((e) => e.id);
 }

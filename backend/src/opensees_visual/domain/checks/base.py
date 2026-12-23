@@ -1,4 +1,5 @@
 """Contrato de las verificaciones de diseño (semáforo ok / warn / fail)."""
+
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from enum import StrEnum

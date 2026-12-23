@@ -1,4 +1,5 @@
 """Repositorio de registros en archivos de texto (una aceleración en g por valor)."""
+
 from functools import cache
 from pathlib import Path
 

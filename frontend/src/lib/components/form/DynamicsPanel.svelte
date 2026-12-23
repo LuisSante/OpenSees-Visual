@@ -8,11 +8,18 @@
 
 	const d = building.form.dynamics;
 	const records = $derived(
-		(analysis.catalog?.records ?? [{ key: 'tabas_fn', name: 'Tabas 1978' }]).map((r) => ({ value: r.key, label: r.name.split(' (')[0] }))
+		(analysis.catalog?.records ?? [{ key: 'tabas_fn', name: 'Tabas 1978' }]).map((r) => ({
+			value: r.key,
+			label: r.name.split(' (')[0]
+		}))
 	);
 </script>
 
-<Panel title="Dinámica y sismo" open={false} aside={d.time_history.enabled ? `${d.time_history.scale}× registro` : 'sin sismo'}>
+<Panel
+	title="Dinámica y sismo"
+	open={false}
+	aside={d.time_history.enabled ? `${d.time_history.scale}× registro` : 'sin sismo'}
+>
 	<NumberField label="Modos a mostrar" bind:value={d.modes} min={0} max={10} />
 	<Switch label="Análisis sísmico en el tiempo" bind:checked={d.time_history.enabled} />
 	{#if d.time_history.enabled}
@@ -22,4 +29,3 @@
 		<NumberField label="Amortiguamiento ξ" bind:value={d.time_history.damping} step={0.01} />
 	{/if}
 </Panel>
-

@@ -1,4 +1,5 @@
 """Contrato de los generadores de carga lateral estática."""
+
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
@@ -9,7 +10,7 @@ from opensees_visual.domain.model import Frame2D
 class StoryForce:
     level: int
     elevation: float
-    force: float                  # [kN], aplicada en el nudo de barlovento del nivel
+    force: float  # [kN], aplicada en el nudo de barlovento del nivel
     pressure: float | None = None  # [kPa] (solo viento)
 
 

@@ -12,7 +12,14 @@ interface Arrow {
 }
 
 /** Flechas de carga lateral por nivel, con longitud proporcional a la fuerza. */
-export function renderLoads(g: Layer, forces: StoryForceOut[], kind: LateralKind, xLeft: number, p: Projection, visible: boolean): void {
+export function renderLoads(
+	g: Layer,
+	forces: StoryForceOut[],
+	kind: LateralKind,
+	xLeft: number,
+	p: Projection,
+	visible: boolean
+): void {
 	const fmax = Math.max(...forces.map((f) => f.force), 1e-9);
 	const tip = p.x(xLeft) - 12;
 	const arrows: Arrow[] = visible

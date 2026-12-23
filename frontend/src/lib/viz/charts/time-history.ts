@@ -24,7 +24,9 @@ export function renderTimeHistory(
 	onSeek: (time: number) => void
 ): void {
 	const rowH = (size.height - M.top - M.bottom - GAP * (series.length - 1)) / series.length;
-	const x = scaleLinear().domain([0, times.at(-1) ?? 1]).range([M.left, size.width - M.right]);
+	const x = scaleLinear()
+		.domain([0, times.at(-1) ?? 1])
+		.range([M.left, size.width - M.right]);
 	const rows = svg
 		.selectAll<SVGGElement, Series>('g.row')
 		.data(series, (s) => s.key)
@@ -41,17 +43,43 @@ export function renderTimeHistory(
 
 	rows.each(function (s) {
 		const peak = Math.max(...s.values.map(Math.abs)) || 1;
-		const y = scaleLinear().domain([-peak, peak]).range([rowH - 4, 4]);
+		const y = scaleLinear()
+			.domain([-peak, peak])
+			.range([rowH - 4, 4]);
 		const row = svg.select<SVGGElement>(() => this as SVGGElement);
-		row.select('rect.bg').attr('x', M.left).attr('width', x.range()[1] - M.left).attr('height', rowH).style('fill', color.surface).style('stroke', color.rule);
-		row.select('line.zero').attr('x1', M.left).attr('x2', x.range()[1]).attr('y1', y(0)).attr('y2', y(0)).style('stroke', color.rule);
-		row.select('path.trace')
+		row
+			.select('rect.bg')
+			.attr('x', M.left)
+			.attr('width', x.range()[1] - M.left)
+			.attr('height', rowH)
+			.style('fill', color.surface)
+			.style('stroke', color.rule);
+		row
+			.select('line.zero')
+			.attr('x1', M.left)
+			.attr('x2', x.range()[1])
+			.attr('y1', y(0))
+			.attr('y2', y(0))
+			.style('stroke', color.rule);
+		row
+			.select('path.trace')
 			.style('fill', 'none')
 			.style('stroke', s.color)
 			.attr('stroke-width', 1.2)
-			.attr('d', line<number>().x((_, i) => x(times[i])).y((v) => y(v))(s.values));
-		row.select('circle.dot').attr('r', 4).style('fill', s.color).attr('cx', x(times[cursor])).attr('cy', y(s.values[cursor]));
-		row.select('text.caption')
+			.attr(
+				'd',
+				line<number>()
+					.x((_, i) => x(times[i]))
+					.y((v) => y(v))(s.values)
+			);
+		row
+			.select('circle.dot')
+			.attr('r', 4)
+			.style('fill', s.color)
+			.attr('cx', x(times[cursor]))
+			.attr('cy', y(s.values[cursor]));
+		row
+			.select('text.caption')
 			.attr('x', M.left + 6)
 			.attr('y', 13)
 			.attr('font-size', 10)
@@ -64,7 +92,8 @@ export function renderTimeHistory(
 			.text(`${s.label}   máx ${peak.toFixed(s.decimals)}   actual ${s.values[cursor].toFixed(s.decimals)}`);
 	});
 
-	svg.selectAll('line.cursor')
+	svg
+		.selectAll('line.cursor')
 		.data([cursor])
 		.join('line')
 		.attr('class', 'cursor')
@@ -73,7 +102,8 @@ export function renderTimeHistory(
 		.attr('y1', M.top)
 		.attr('y2', size.height - M.bottom)
 		.style('stroke', color.ink);
-	svg.selectAll<SVGTextElement, number>('text.tick')
+	svg
+		.selectAll<SVGTextElement, number>('text.tick')
 		.data(x.ticks(8), (d) => d)
 		.join('text')
 		.attr('class', 'tick')

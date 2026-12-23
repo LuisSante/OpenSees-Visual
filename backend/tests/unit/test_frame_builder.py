@@ -25,6 +25,7 @@ def test_masses_use_tributary_length(frame):
 
 def test_section_override(spec):
     from dataclasses import replace
+
     frame = FrameBuilder().build(replace(spec, section_overrides={1: RectangularSection(0.6, 0.6)}))
     assert frame.elements[0].section.b == 0.6 and frame.elements[0].overridden
     assert not frame.elements[1].overridden
@@ -32,5 +33,6 @@ def test_section_override(spec):
 
 def test_override_of_unknown_element_is_rejected(spec):
     from dataclasses import replace
+
     with pytest.raises(DomainError):
         FrameBuilder().build(replace(spec, section_overrides={999: RectangularSection(0.6, 0.6)}))

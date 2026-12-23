@@ -1,4 +1,5 @@
 """Configuración por variables de entorno (prefijo OSV_) o archivo backend/.env."""
+
 from functools import lru_cache
 from pathlib import Path
 

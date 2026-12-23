@@ -1,4 +1,5 @@
 """Contrato de los modelos de interacción suelo-cimentación."""
+
 from abc import ABC, abstractmethod
 
 from opensees_visual.domain.model import Footing, FoundationSprings, SoilProfile

@@ -12,18 +12,42 @@
 
 <footer class={['grid grid-cols-5 gap-2 transition-opacity', analysis.loading && 'opacity-60']}>
 	{#if r}
-		<StatCard label="Desplazamiento techo" value={fixed(r.summary.roof_displacement_mm, 2)} unit="mm"
-			detail="{r.static.lateral_label} · cortante basal {fixed(r.summary.base_shear, 0)} kN" />
-		<StatCard label="Deriva máxima" value={fixed(r.summary.max_drift * 100, 3)} unit="%" status={drift?.status}
-			detail={drift?.limit ? `límite ${fixed(drift.limit * 100, 2)} %` : 'sin carga lateral'} />
-		<StatCard label="Utilización máxima" value={fixed(r.summary.max_utilization * 100, 0)} unit="%" status={stress?.status}
-			detail="σ / 0.45 f'c · {stress?.detail}" />
-		<StatCard label="Presión en el suelo" value={fixed(r.summary.max_bearing_pressure, 0)} unit="kPa" status={bearing?.status}
-			detail={bearing?.limit ? `admisible ${bearing.limit} kPa · ${bearing.detail}` : 'base empotrada'} />
-		<StatCard label="Periodo fundamental" value={fixed(r.summary.fundamental_period ?? NaN, 3)} unit="s"
-			detail={r.time_history ? `sismo: techo máx ${fixed(r.time_history.max_roof_displacement_mm)} mm` : `peso ${fixed(r.summary.total_weight, 0)} kN`} />
+		<StatCard
+			label="Desplazamiento techo"
+			value={fixed(r.summary.roof_displacement_mm, 2)}
+			unit="mm"
+			detail="{r.static.lateral_label} · cortante basal {fixed(r.summary.base_shear, 0)} kN"
+		/>
+		<StatCard
+			label="Deriva máxima"
+			value={fixed(r.summary.max_drift * 100, 3)}
+			unit="%"
+			status={drift?.status}
+			detail={drift?.limit ? `límite ${fixed(drift.limit * 100, 2)} %` : 'sin carga lateral'}
+		/>
+		<StatCard
+			label="Utilización máxima"
+			value={fixed(r.summary.max_utilization * 100, 0)}
+			unit="%"
+			status={stress?.status}
+			detail="σ / 0.45 f'c · {stress?.detail}"
+		/>
+		<StatCard
+			label="Presión en el suelo"
+			value={fixed(r.summary.max_bearing_pressure, 0)}
+			unit="kPa"
+			status={bearing?.status}
+			detail={bearing?.limit ? `admisible ${bearing.limit} kPa · ${bearing.detail}` : 'base empotrada'}
+		/>
+		<StatCard
+			label="Periodo fundamental"
+			value={fixed(r.summary.fundamental_period ?? NaN, 3)}
+			unit="s"
+			detail={r.time_history
+				? `sismo: techo máx ${fixed(r.time_history.max_roof_displacement_mm)} mm`
+				: `peso ${fixed(r.summary.total_weight, 0)} kN`}
+		/>
 	{:else}
 		<StatCard label="Estado" value={analysis.loading ? 'Analizando…' : '—'} />
 	{/if}
 </footer>
-

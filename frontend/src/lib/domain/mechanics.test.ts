@@ -3,8 +3,23 @@ import type { ElementGeom } from './geometry';
 import { deflection, internalForce } from './mechanics';
 
 const beam: ElementGeom = {
-	id: 1, kind: 'beam', story: 1, i: 1, j: 2, xi: 0, yi: 0, xj: 6, yj: 0,
-	length: 6, c: 1, s: 0, w: -10, ei: 1e4, b: 0.3, h: 0.5, overridden: false
+	id: 1,
+	kind: 'beam',
+	story: 1,
+	i: 1,
+	j: 2,
+	xi: 0,
+	yi: 0,
+	xj: 6,
+	yj: 0,
+	length: 6,
+	c: 1,
+	s: 0,
+	w: -10,
+	ei: 1e4,
+	b: 0.3,
+	h: 0.5,
+	overridden: false
 };
 
 describe('internalForce', () => {

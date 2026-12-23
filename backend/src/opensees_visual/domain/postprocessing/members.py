@@ -1,4 +1,5 @@
 """Esfuerzos internos a lo largo de los elementos y utilización."""
+
 from dataclasses import dataclass
 
 from opensees_visual.domain.model import Frame2D
@@ -25,8 +26,8 @@ class MemberResponse:
     element_id: int
     forces: LocalForces
     max_moment: float
-    stress: float           # σ = |N|/A + |M|max/S [kPa]
-    utilization: float      # σ / σ_adm
+    stress: float  # σ = |N|/A + |M|max/S [kPa]
+    utilization: float  # σ / σ_adm
 
 
 def member_responses(frame: Frame2D, static: StaticResult) -> list[MemberResponse]:

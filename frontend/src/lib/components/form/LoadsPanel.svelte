@@ -14,7 +14,10 @@
 		{ value: 'none', label: 'Ninguna' }
 	];
 	const exposures = $derived(
-		(analysis.catalog?.exposures ?? [{ key: 'suburban', label: 'Suburbano' }]).map((e) => ({ value: e.key as ExposureKey, label: e.label }))
+		(analysis.catalog?.exposures ?? [{ key: 'suburban', label: 'Suburbano' }]).map((e) => ({
+			value: e.key as ExposureKey,
+			label: e.label
+		}))
 	);
 </script>
 

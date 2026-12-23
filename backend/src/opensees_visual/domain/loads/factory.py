@@ -1,4 +1,5 @@
 """Proveedor nulo (sin carga lateral)."""
+
 from opensees_visual.domain.model import Frame2D
 
 from .base import LateralLoadProvider, StoryForce

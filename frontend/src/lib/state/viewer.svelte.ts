@@ -1,7 +1,8 @@
 /** Estado de la visualización: vista activa, escala, zoom, reproducción y selección. */
 import { zoomIdentity, type ZoomTransform } from 'd3-zoom';
 
-export type ViewKey = 'model' | 'deformed' | 'moment' | 'shear' | 'axial' | 'utilization' | 'seismic' | `mode-${number}`;
+export type ViewKey =
+	'model' | 'deformed' | 'moment' | 'shear' | 'axial' | 'utilization' | 'seismic' | `mode-${number}`;
 
 export interface Editing {
 	id: number;

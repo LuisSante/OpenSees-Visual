@@ -12,7 +12,13 @@ export interface HitHandlers {
 const HIT_WIDTH = 16;
 
 /** Líneas transparentes y anchas sobre cada elemento para hover/clic, en todas las vistas. */
-export function renderHitTargets(g: Layer, elements: ElementGeom[], p: Projection, width: (e: ElementGeom) => number, h: HitHandlers): void {
+export function renderHitTargets(
+	g: Layer,
+	elements: ElementGeom[],
+	p: Projection,
+	width: (e: ElementGeom) => number,
+	h: HitHandlers
+): void {
 	g.selectAll<SVGLineElement, ElementGeom>('line.hit')
 		.data(elements, (e) => e.id)
 		.join((enter) =>
