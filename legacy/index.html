@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Visualizador OpenSees — piloto v2</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --ink: #1d2430; --muted: #667085; --line: #d9dde3;
+    --struct: #344054; --defo: #2563eb; --neg: #dc2626; --accent: #0f766e; --edit: #7c3aed;
+    --ok: #15803d; --warn: #b45309; --bad: #b91c1c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg);
+         display: grid; grid-template-columns: 300px 1fr; height: 100vh; overflow: hidden; }
+  aside { background: var(--panel); border-right: 1px solid var(--line); padding: 14px; overflow-y: auto; }
+  h1 { font-size: 16px; margin: 0 0 2px; }
+  .sub { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
+  details { border: 1px solid var(--line); border-radius: 8px; margin: 0 0 10px; padding: 0 10px; }
+  details[open] { padding-bottom: 6px; }
+  summary { cursor: pointer; font-size: 12px; font-weight: 600; color: var(--muted); padding: 8px 0; text-transform: uppercase; letter-spacing: .03em; }
+  label { display: grid; grid-template-columns: 1fr 104px; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 13px; }
+  label.dos { grid-template-columns: 1fr 60px 60px; gap: 6px; }
+  input, select { width: 100%; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; font: inherit; background: #fff; }
+  input[type=number] { text-align: right; }
+  .hint { font-size: 11.5px; color: var(--muted); margin: -2px 0 8px; }
+  .btn { width: 100%; padding: 9px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; cursor: pointer; font: inherit; font-weight: 600; }
+  .btn:disabled { opacity: .6; cursor: wait; }
+  .btn.sec { background: #fff; color: var(--ink); border: 1px solid var(--line); font-weight: 500; margin-top: 6px; }
+  main { display: grid; grid-template-rows: auto 1fr auto; min-width: 0; min-height: 0; }
+  .toolbar { display: flex; gap: 6px; padding: 10px 14px; background: var(--panel); border-bottom: 1px solid var(--line); flex-wrap: wrap; align-items: center; }
+  .tab { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: #fff; cursor: pointer; font: inherit; font-size: 13px; color: var(--ink); }
+  .tab.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .sep { flex: 1; }
+  .toolbar label { display: flex; gap: 6px; margin: 0; color: var(--muted); }
+  .toolbar input[type=range] { width: 110px; }
+  #wrap { position: relative; min-height: 0; }
+  canvas { width: 100%; height: 100%; display: block; }
+  #tip { position: absolute; pointer-events: none; background: #111827ee; color: #fff; padding: 8px 10px; border-radius: 6px; font-size: 12px;
+         font-variant-numeric: tabular-nums; display: none; white-space: pre; z-index: 2; }
+  #editor { position: absolute; display: none; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px; width: 250px;
+            box-shadow: 0 10px 30px #0002; z-index: 3; }
+  #editor h3 { margin: 0 0 8px; font-size: 14px; }
+  #editor label { grid-template-columns: 1fr 80px; }
+  #editor .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+  #editor button { padding: 6px; border-radius: 6px; border: 1px solid var(--line); background: #fff; cursor: pointer; font: inherit; font-size: 12px; }
+  #editor button.pri { background: var(--edit); color: #fff; border-color: var(--edit); }
+  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--line); border-top: 1px solid var(--line); }
+  .stat { background: var(--panel); padding: 9px 14px; }
+  .stat .k { color: var(--muted); font-size: 12px; }
+  .stat .v { font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .stat .d { font-size: 11.5px; color: var(--muted); }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+  #err { color: var(--neg); font-size: 13px; margin-top: 8px; white-space: pre-line; }
+  .solo-viento, .solo-sismo { display: none; }
+  body.viento .solo-viento, body.sismo .solo-sismo { display: grid; }
+</style>
+</head>
+<body class="viento">
+<aside>
+  <h1>Visualizador OpenSees</h1>
+  <div class="sub">Piloto v2 · pórtico 2D de concreto sobre suelo</div>
+  <form id="f" novalidate>
+    <details open><summary>Geometría</summary>
+      <label>Pisos <input name="pisos" type="number" value="4" min="1" max="20"></label>
+      <label>Vanos <input name="vanos" type="number" value="3" min="1" max="10"></label>
+      <label>Luz de vano [m] <input name="L" type="number" value="6" step="0.5"></label>
+      <label>Altura 1er piso [m] <input name="H1" type="number" value="3.5" step="0.1"></label>
+      <label>Altura pisos [m] <input name="H" type="number" value="3" step="0.1"></label>
+    </details>
+    <details open><summary>Concreto y secciones</summary>
+      <label>f'c [MPa] <input name="fc" type="number" value="28" step="1"></label>
+      <label class="dos">Columnas b × h [m] <input name="col.b" type="number" value="0.40" step="0.05"><input name="col.h" type="number" value="0.40" step="0.05"></label>
+      <label class="dos">Vigas b × h [m] <input name="vig.b" type="number" value="0.30" step="0.05"><input name="vig.h" type="number" value="0.50" step="0.05"></label>
+      <div class="hint">Haz <b>clic en una viga o columna</b> del dibujo para cambiar solo esa, su piso o todas las de su tipo.</div>
+      <button type="button" class="btn sec" id="limpiar">Quitar secciones editadas (<span id="nEdit">0</span>)</button>
+    </details>
+    <details open><summary>Cargas</summary>
+      <label>Gravitatoria w [kN/m] <input name="w" type="number" value="25" step="5"></label>
+      <label>Carga lateral
+        <select name="lateral" id="lateral">
+          <option value="viento" selected>Viento</option>
+          <option value="sismo">Sismo estático</option>
+          <option value="ninguna">Ninguna</option>
+        </select></label>
+      <label class="solo-viento">Velocidad [m/s] <input name="viento_v" type="number" value="35" step="5"></label>
+      <label class="solo-viento">Terreno
+        <select name="terreno">
+          <option value="abierto">Abierto (campo)</option>
+          <option value="suburbano" selected>Suburbano</option>
+          <option value="urbano">Urbano denso</option>
+        </select></label>
+      <label class="solo-viento">Ancho fachada [m] <input name="ancho" type="number" value="6" step="1"></label>
+      <label class="solo-sismo">Coeficiente Cs <input name="cs" type="number" value="0.15" step="0.05"></label>
+    </details>
+    <details open><summary>Suelo y cimientos</summary>
+      <label>Tipo de suelo
+        <select name="suelo">
+          <option value="rigido">Empotrado (ideal)</option>
+          <option value="roca">Roca</option>
+          <option value="firme">Firme / grava</option>
+          <option value="medio" selected>Medio</option>
+          <option value="blando">Blando (arcilla)</option>
+        </select></label>
+      <label class="dos">Zapata B × L [m] <input name="zap_B" type="number" value="2" step="0.25"><input name="zap_L" type="number" value="2" step="0.25"></label>
+      <div class="hint">B es el ancho en el plano del pórtico (el que se dibuja); L es perpendicular.</div>
+    </details>
+    <details><summary>Sismo dinámico (Tabas 1978)</summary>
+      <label>Analizar sismo <input name="sismo" type="checkbox" checked style="width:auto;justify-self:end"></label>
+      <label>Factor escala <input name="sismo_factor" type="number" value="0.3" step="0.1"></label>
+      <label>Duración [s] <input name="sismo_dur" type="number" value="20" step="1"></label>
+      <label>Amortig. ξ <input name="amort" type="number" value="0.05" step="0.01"></label>
+      <label>Modos <input name="modos" type="number" value="3" min="0" max="10"></label>
+    </details>
+    <button class="btn" id="run" type="submit">Analizar</button>
+    <div id="err"></div>
+  </form>
+</aside>
+
+<main>
+  <div class="toolbar" id="tabs">
+    <button class="tab on" data-v="modelo">Modelo</button>
+    <button class="tab" data-v="defo">Deformada</button>
+    <button class="tab" data-v="M">Momento</button>
+    <button class="tab" data-v="V">Cortante</button>
+    <button class="tab" data-v="N">Axial</button>
+    <button class="tab" data-v="util">Utilización</button>
+    <span id="modeTabs"></span>
+    <button class="tab" data-v="sismo" id="tabSismo" style="display:none">▶ Sismo</button>
+    <span class="sep"></span>
+    <span id="player" style="display:none; align-items:center; gap:8px">
+      <button id="play" class="tab" style="min-width:84px">⏸ Pausa</button>
+      <select id="vel" style="width:auto">
+        <option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+      </select>
+      <span id="reloj" style="font-variant-numeric:tabular-nums;color:var(--muted);min-width:64px"></span>
+    </span>
+    <label>Escala <input id="escala" type="range" min="0.2" max="3" step="0.1" value="1"></label>
+  </div>
+  <div id="wrap">
+    <canvas id="c"></canvas><div id="tip"></div>
+    <div id="editor">
+      <h3 id="edTit"></h3>
+      <label>b [m] <input id="edB" type="number" step="0.05"></label>
+      <label>h [m] <input id="edH" type="number" step="0.05"></label>
+      <div class="fila">
+        <button class="pri" data-a="uno">Solo este</button>
+        <button class="pri" data-a="piso" id="edPiso">Todo el piso</button>
+        <button data-a="tipo" id="edTipo">Todas</button>
+        <button data-a="quitar">Restaurar</button>
+      </div>
+      <div class="fila"><button data-a="cerrar" style="grid-column: span 2">Cerrar</button></div>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="k">Desplazamiento techo</div><div class="v" id="s1">—</div><div class="d" id="d1"></div></div>
+    <div class="stat"><div class="k">Deriva máxima</div><div class="v" id="s2">—</div><div class="d" id="d2"></div></div>
+    <div class="stat"><div class="k">Utilización máx. elementos</div><div class="v" id="s3">—</div><div class="d" id="d3"></div></div>
+    <div class="stat"><div class="k">Presión en el suelo</div><div class="v" id="s4">—</div><div class="d" id="d4"></div></div>
+    <div class="stat"><div class="k">Periodo T₁</div><div class="v" id="s5">—</div><div class="d" id="d5"></div></div>
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const cv = $('c'), ctx = cv.getContext('2d'), tip = $('tip'), form = $('f');
+let R = null, vista = location.hash.slice(1) || 'modelo', escala = 1, hover = null, T = null;
+let tAnim = 0, jugando = true, ultimo = null, vel = 1;
+let secciones = {}, geom = '';            // secciones editadas por id de elemento; se borran si cambia la malla
+const animada = () => vista.startsWith('modo') || vista === 'sismo';
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+// ================= Formulario y backend =================
+function leeForm() {
+  const body = {};
+  for (const el of form.querySelectorAll('input[name], select[name]')) {
+    const v = el.type === 'checkbox' ? el.checked : el.tagName === 'SELECT' ? el.value : Number(el.value);
+    const [a, b] = el.name.split('.');
+    if (b) (body[a] ??= {})[b] = v; else body[a] = v;
+  }
+  const g = `${body.pisos}x${body.vanos}`;
+  if (geom && g !== geom) secciones = {};           // cambió la malla: los ids ya no corresponden
+  geom = g;
+  body.secciones = secciones;
+  return body;
+}
+
+async function analizar() {
+  const btn = $('run'), err = $('err');
+  btn.disabled = true; btn.textContent = 'Analizando…'; err.textContent = '';
+  try {
+    const r = await fetch('/api/analizar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(leeForm()) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(typeof j.detail === 'string' ? j.detail : j.detail.map(d => `${d.loc.at(-1)}: ${d.msg}`).join('\n'));
+    R = j; prepara(); pintaModos(); stats(); dibuja();
+  } catch (e) { err.textContent = e.message; }
+  $('nEdit').textContent = Object.keys(secciones).length;
+  btn.disabled = false; btn.textContent = 'Analizar';
+}
+form.addEventListener('submit', ev => { ev.preventDefault(); analizar(); });
+$('lateral').addEventListener('change', ev => { document.body.className = ev.target.value; });
+$('limpiar').addEventListener('click', () => { secciones = {}; analizar(); });
+
+function prepara() {
+  R.N = Object.fromEntries(R.nodos.map(n => [n.id, n]));
+  for (const e of R.elementos) {
+    const a = R.N[e.i], b = R.N[e.j];
+    e.L = Math.hypot(b.x - a.x, b.y - a.y); e.c = (b.x - a.x) / e.L; e.s = (b.y - a.y) / e.L;
+  }
+}
+
+const clase = (v, lim, warn = 0.8) => lim == null ? '' : v > lim ? 'bad' : v > warn * lim ? 'warn' : 'ok';
+function stat(i, valor, detalle, cls = '') { $('s' + i).textContent = valor; $('s' + i).className = 'v ' + cls; $('d' + i).textContent = detalle; }
+function stats() {
+  const s = R.resumen, lat = { viento: 'viento', sismo: 'sismo estático', ninguna: 'sin carga lateral' }[R.lateral];
+  stat(1, s.desp_techo_mm.toFixed(2) + ' mm', `por ${lat} · cortante basal ${s.corte_basal.toFixed(0)} kN`);
+  stat(2, (s.deriva_max * 100).toFixed(3) + ' %', s.deriva_lim ? `límite ${(s.deriva_lim * 100).toFixed(2)} % (${R.lateral})` : '—',
+       clase(s.deriva_max, s.deriva_lim));
+  stat(3, (s.util_max * 100).toFixed(0) + ' %', `σ / (0.45 f'c) · E = ${(s.E_MPa / 1000).toFixed(1)} GPa`, clase(s.util_max, 1));
+  stat(4, s.q_max.toFixed(0) + ' kPa', s.q_adm ? `admisible ${s.q_adm} kPa · ${R.suelo.nombre.split('(')[0]}` : 'base empotrada (sin verificación)',
+       clase(s.q_max, s.q_adm));
+  stat(5, s.T1.toFixed(3) + ' s', R.sismo ? `sismo: techo máx ${R.sismo.max_u_techo_mm.toFixed(1)} mm` : `peso ${s.peso.toFixed(0)} kN`);
+}
+
+function pintaModos() {
+  $('modeTabs').innerHTML = R.modos.map(m => `<button class="tab" data-v="modo${m.n}">Modo ${m.n}</button>`).join(' ');
+  if (vista.startsWith('modo') && !R.modos.find(m => 'modo' + m.n === vista)) vista = 'modelo';
+  $('tabSismo').style.display = R.sismo ? '' : 'none';
+  if (vista === 'sismo' && !R.sismo) vista = 'modelo';
+  marcaTabs();
+}
+
+// ================= Pestañas y animación =================
+$('tabs').addEventListener('click', ev => {
+  const b = ev.target.closest('.tab'); if (!b) return;
+  if (b.id === 'play') { jugando = !jugando; b.textContent = jugando ? '⏸ Pausa' : '▶ Play'; return; }
+  if (!b.dataset.v) return;
+  vista = b.dataset.v; tAnim = 0; cierraEditor(); marcaTabs(); dibuja();
+});
+function marcaTabs() {
+  document.querySelectorAll('.tab[data-v]').forEach(t => t.classList.toggle('on', t.dataset.v === vista));
+  $('player').style.display = animada() ? 'flex' : 'none';
+}
+$('vel').addEventListener('change', ev => vel = +ev.target.value);
+$('escala').addEventListener('input', ev => { escala = +ev.target.value; dibuja(); });
+function bucle(ts) {
+  if (ultimo !== null && jugando && animada() && R) {
+    tAnim += (ts - ultimo) / 1000 * vel;
+    if (vista === 'sismo' && tAnim > R.sismo.t.at(-1)) tAnim = 0;
+    dibuja();
+  }
+  ultimo = ts; requestAnimationFrame(bucle);
+}
+requestAnimationFrame(bucle);
+
+// ================= Mecánica a lo largo del elemento =================
+// localForce = [Ni, Vi, Mi, Nj, Vj, Mj]
+const esfuerzo = (e, x, tipo) => {
+  const [Ni, Vi, Mi] = e.f, w = e.w;
+  if (tipo === 'M') return -Mi + Vi * x + w * x * x / 2;
+  if (tipo === 'V') return Vi + w * x;
+  return -Ni;
+};
+function deformada(e, x, U, conCarga = true) {
+  const a = U[e.i], b = U[e.j], c = e.c, s = e.s, L = e.L, xi = x / L;
+  const ua = a[0] * c + a[1] * s, va = -a[0] * s + a[1] * c;
+  const ub = b[0] * c + b[1] * s, vb = -b[0] * s + b[1] * c;
+  const u = ua * (1 - xi) + ub * xi;
+  const h1 = 1 - 3 * xi * xi + 2 * xi ** 3, h2 = x * (1 - xi) ** 2, h3 = 3 * xi * xi - 2 * xi ** 3, h4 = x * (xi * xi - xi);
+  let v = h1 * va + h2 * (a[2] || 0) + h3 * vb + h4 * (b[2] || 0);
+  if (conCarga && e.w && e.EI) v += e.w * x * x * (L - x) ** 2 / (24 * e.EI);
+  return [u * c - v * s, u * s + v * c];
+}
+const anchoLinea = e => Math.max(2, Math.min(16, e.h * 16));          // el grosor refleja el peralte
+const colorUtil = u => u > 1 ? '#dc2626' : u > 0.8 ? '#f59e0b' : u > 0.5 ? '#84cc16' : '#22c55e';
+
+// ================= Dibujo =================
+function ajusta() {
+  const r = cv.parentElement.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  cv.width = r.width * dpr; cv.height = r.height * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return r;
+}
+
+function dibuja() {
+  const r = ajusta(); ctx.clearRect(0, 0, r.width, r.height);
+  if (!R) { ctx.fillStyle = css('--muted'); ctx.font = '15px system-ui'; ctx.textAlign = 'center';
+            ctx.fillText('Configura el edificio y presiona «Analizar»', r.width / 2, r.height / 2); return; }
+  const xs = R.nodos.map(n => n.x), ys = R.nodos.map(n => n.y);
+  const W = Math.max(...xs) - Math.min(...xs) || 1, H = Math.max(...ys) || 1;
+  const graf = vista === 'sismo' ? 170 : 0, alto = r.height - graf, suelo = 1.6;   // m de suelo visibles
+  const padX = 110, padT = 78;
+  const k = Math.min((r.width - 2 * padX) / W, (alto - padT - 30) / (H + suelo));
+  const ox = (r.width - W * k) / 2 - Math.min(...xs) * k, oy = padT + H * k;
+  T = { k, P: (x, y) => [ox + x * k, oy - y * k] };
+  const P = T.P, ref = Math.max(W, H);
+
+  terreno(P, k, r, suelo, alto);
+
+  // Desplazamientos a usar en esta vista (para mover también las zapatas)
+  let U = null, f = 0, conCarga = true, titulo = '';
+  if (vista === 'defo') {
+    U = Object.fromEntries(R.nodos.map(n => [n.id, n.u]));
+    let um = 0; for (const u of Object.values(U)) um = Math.max(um, Math.abs(u[0]), Math.abs(u[1]));
+    f = 0.06 * ref / um * escala;
+    titulo = `Deformada × ${f.toFixed(0)}   (u máx = ${(um * 1000).toFixed(2)} mm)`;
+  } else if (vista.startsWith('modo')) {
+    const m = R.modos.find(m => 'modo' + m.n === vista), amp = Math.sin(2 * Math.PI * tAnim / Math.max(m.T, 0.4) * 0.5);
+    U = Object.fromEntries(Object.entries(m.forma).map(([id, v]) => [id, v.map(c => c * amp)]));
+    let um = 0; for (const v of Object.values(m.forma)) um = Math.max(um, Math.abs(v[0]), Math.abs(v[1]));
+    f = 0.1 * ref / um * escala; conCarga = false;
+    titulo = `Modo ${m.n} · T = ${m.T.toFixed(3)} s · f = ${(1 / m.T).toFixed(2)} Hz  (animación a velocidad reducida)`;
+  } else if (vista === 'sismo') {
+    const S = R.sismo, i = Math.min(S.t.length - 1, Math.floor(tAnim / S.dt));
+    if (!S.umax) { S.umax = 0; for (const c of S.cuadros) for (const u of c) S.umax = Math.max(S.umax, Math.abs(u[0])); }
+    U = Object.fromEntries(S.nodos.map((id, kk) => [id, S.cuadros[i][kk]]));
+    f = 0.12 * ref / S.umax * escala; S.i = i;
+    titulo = `${S.registro} · PGA = ${S.pga_g.toFixed(2)} g · deformada × ${f.toFixed(0)}`;
+  }
+
+  zapatas(P, k, U, f);
+  estructura(P, U !== null || ['M', 'V', 'N'].includes(vista));
+
+  if (vista === 'modelo') { etiquetas(P); flechas(P); }
+  else if (U) { formaDeformada(U, P, f, conCarga); if (vista === 'defo') flechas(P); }
+  if (vista === 'util') utilizacion(P);
+  if (['M', 'V', 'N'].includes(vista)) diagrama(vista, ref, P);
+  if (vista === 'sismo') panelSismo(P, r, graf);
+  else $('reloj').textContent = '';
+  if (titulo) { ctx.fillStyle = css('--ink'); ctx.font = '13px system-ui'; ctx.textAlign = 'left'; ctx.fillText(titulo, 14, 22); }
+}
+
+function terreno(P, k, r, prof, alto) {
+  const [, yg] = P(0, 0), s = R.suelo, rig = s.clave === 'rigido';
+  ctx.fillStyle = rig ? '#e4e7ec' : s.color + '66';
+  ctx.fillRect(0, yg, r.width, alto - yg);
+  ctx.strokeStyle = rig ? '#98a2b3' : s.color; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, yg); ctx.lineTo(r.width, yg); ctx.stroke();
+  ctx.fillStyle = rig ? '#c0c6d0' : s.color;                 // textura de suelo
+  for (let x = 8, n = 0; x < r.width; x += 23, n++) for (let y = yg + 14; y < alto - 4; y += 19)
+    ctx.fillRect(x + (n * 7 + y) % 11, y, 2, 2);
+  ctx.fillStyle = css('--muted'); ctx.font = '12px system-ui'; ctx.textAlign = 'left';
+  ctx.fillText(s.nombre, 14, alto - 10);
+}
+
+function zapatas(P, k, U, f) {
+  if (R.suelo.clave === 'rigido') {
+    for (const n of R.nodos.filter(n => n.apoyo)) {
+      const [x, y] = P(n.x, n.y); ctx.fillStyle = css('--struct'); ctx.fillRect(x - 10, y, 20, 6);
+    }
+    return;
+  }
+  const B = R.zap.B, e = 0.6;                       // espesor dibujado de la zapata [m]
+  for (const z of R.zapatas) {
+    const n = R.N[z.nodo], u = U ? U[n.id] : [0, 0, 0];
+    const [cx, cy] = P(n.x + f * u[0], n.y + f * u[1]);
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(-f * (u[2] || 0));
+    const mal = !z.cumple;
+    ctx.fillStyle = mal ? '#fecaca' : '#d0d5dd'; ctx.strokeStyle = mal ? '#b91c1c' : '#475467'; ctx.lineWidth = 1.5;
+    ctx.fillRect(-B / 2 * k, 0, B * k, e * k); ctx.strokeRect(-B / 2 * k, 0, B * k, e * k);
+    ctx.restore();
+    if (vista === 'modelo' || vista === 'defo') {   // presión bajo la zapata
+      ctx.fillStyle = mal ? '#b91c1c' : css('--ink'); ctx.font = '11px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText(`${z.qmax.toFixed(0)} kPa`, cx, cy + e * k + 14);
+      if (vista === 'defo') ctx.fillText(`↓ ${z.asentamiento_mm.toFixed(2)} mm`, cx, cy + e * k + 28);
+    }
+  }
+}
+
+function estructura(P, tenue) {
+  ctx.lineCap = 'butt';
+  for (const e of R.elementos) {
+    const [x1, y1] = P(R.N[e.i].x, R.N[e.i].y), [x2, y2] = P(R.N[e.j].x, R.N[e.j].y);
+    ctx.strokeStyle = e === hover ? css('--accent') : tenue ? '#d0d5dd' : e.editado ? css('--edit') : css('--struct');
+    ctx.lineWidth = tenue ? 1.5 : anchoLinea(e) + (e === hover ? 2 : 0);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  }
+}
+
+function etiquetas(P) {
+  ctx.font = '11px system-ui'; ctx.textAlign = 'center';
+  for (const e of R.elementos) {
+    const a = R.N[e.i], b = R.N[e.j], [x, y] = P((a.x + b.x) / 2, (a.y + b.y) / 2);
+    ctx.fillStyle = e.editado ? css('--edit') : css('--muted');
+    const txt = `${(e.b * 100).toFixed(0)}×${(e.h * 100).toFixed(0)}`;
+    if (e.tipo === 'viga') ctx.fillText(txt, x, y - anchoLinea(e) / 2 - 4);
+    else { ctx.save(); ctx.translate(x - anchoLinea(e) / 2 - 6, y); ctx.rotate(-Math.PI / 2); ctx.fillText(txt, 0, 0); ctx.restore(); }
+  }
+}
+
+function flechas(P) {
+  if (!R.cargas.length) return;
+  const Fmax = Math.max(...R.cargas.map(c => c.F)), viento = R.lateral === 'viento';
+  const col = viento ? '#0284c7' : '#b54708';
+  ctx.strokeStyle = ctx.fillStyle = col; ctx.lineWidth = 2.5; ctx.font = '11px system-ui'; ctx.textAlign = 'right';
+  for (const c of R.cargas) {
+    const [x, y] = P(0, c.y), largo = 25 + 60 * c.F / Fmax, x0 = x - 12 - largo, x1 = x - 12;
+    ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x1 + 2, y); ctx.lineTo(x1 - 8, y - 5); ctx.lineTo(x1 - 8, y + 5); ctx.fill();
+    ctx.fillText(`${c.F.toFixed(1)} kN`, x0 - 4, y + 4);
+  }
+  const [x, y] = P(0, R.cargas.at(-1).y);
+  ctx.textAlign = 'right'; ctx.font = '12px system-ui';
+  ctx.fillText(viento ? '≋ Viento →' : 'Sismo estático →', x - 12, y - 16);
+}
+
+function formaDeformada(U, P, f, conCarga) {
+  ctx.strokeStyle = css('--defo'); ctx.lineCap = 'round';
+  for (const e of R.elementos) {
+    ctx.lineWidth = Math.max(2, anchoLinea(e) * 0.5);
+    ctx.beginPath();
+    for (let i = 0; i <= 24; i++) {
+      const x = e.L * i / 24, d = deformada(e, x, U, conCarga), a = R.N[e.i];
+      const [px, py] = P(a.x + e.c * x + f * d[0], a.y + e.s * x + f * d[1]);
+      i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+    }
+    ctx.stroke();
+  }
+}
+
+function utilizacion(P) {
+  ctx.lineCap = 'butt';
+  for (const e of R.elementos) {
+    const [x1, y1] = P(R.N[e.i].x, R.N[e.i].y), [x2, y2] = P(R.N[e.j].x, R.N[e.j].y);
+    ctx.strokeStyle = colorUtil(e.util); ctx.lineWidth = anchoLinea(e) + (e === hover ? 3 : 0);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    ctx.fillStyle = css('--ink'); ctx.font = '11px system-ui'; ctx.textAlign = 'center';
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+    ctx.fillText(`${(e.util * 100).toFixed(0)}%`, mx + (e.tipo === 'columna' ? anchoLinea(e) / 2 + 14 : 0), my - (e.tipo === 'viga' ? anchoLinea(e) / 2 + 4 : 0));
+  }
+  const ley = [['< 50 %', '#22c55e'], ['50–80 %', '#84cc16'], ['80–100 %', '#f59e0b'], ['> 100 %', '#dc2626']];
+  ctx.font = '12px system-ui'; ctx.textAlign = 'left';
+  ctx.fillStyle = css('--ink'); ctx.fillText("Utilización = σ máx / (0.45 f'c)   (σ = N/A + M/S, verificación simplificada)", 14, 22);
+  ley.forEach(([t, c], i) => { ctx.fillStyle = c; ctx.fillRect(14 + i * 90, 32, 12, 12); ctx.fillStyle = css('--ink'); ctx.fillText(t, 30 + i * 90, 42); });
+}
+
+function diagrama(tipo, ref, P) {
+  let vmax = 0;
+  for (const e of R.elementos) for (let i = 0; i <= 20; i++) vmax = Math.max(vmax, Math.abs(esfuerzo(e, e.L * i / 20, tipo)));
+  const f = vmax ? 0.07 * ref / vmax * escala : 1, uni = tipo === 'M' ? 'kN·m' : 'kN';
+  for (const e of R.elementos) {
+    const a = R.N[e.i], nx = -e.s, ny = e.c, n = 30, pts = [];
+    for (let i = 0; i <= n; i++) {
+      const x = e.L * i / n, v = esfuerzo(e, x, tipo), d = (tipo === 'M' ? -v : v) * f;
+      pts.push([a.x + e.c * x + nx * d, a.y + e.s * x + ny * d, v, a.x + e.c * x, a.y + e.s * x]);
+    }
+    for (let i = 0; i < n; i++) {
+      const p = pts[i], q = pts[i + 1];
+      ctx.fillStyle = (p[2] + q[2]) / 2 >= 0 ? 'rgba(37,99,235,.22)' : 'rgba(220,38,38,.22)';
+      ctx.beginPath(); ctx.moveTo(...P(p[3], p[4])); ctx.lineTo(...P(p[0], p[1])); ctx.lineTo(...P(q[0], q[1])); ctx.lineTo(...P(q[3], q[4])); ctx.fill();
+    }
+    ctx.strokeStyle = e === hover ? css('--accent') : '#475467'; ctx.lineWidth = 1.3;
+    ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(...P(p[0], p[1])) : ctx.moveTo(...P(p[0], p[1]))); ctx.stroke();
+    if (e === hover || R.elementos.length <= 30) {
+      ctx.font = '10.5px system-ui'; ctx.fillStyle = css('--ink'); ctx.textAlign = 'center';
+      for (const p of [pts[0], pts[n]]) if (Math.abs(p[2]) > 0.05 * vmax) {
+        const [x, y] = P(p[0], p[1]); ctx.fillText(p[2].toFixed(0), x + nx * 10, y - ny * 10);
+      }
+    }
+  }
+  const nom = { M: 'Momento flector', V: 'Fuerza cortante', N: 'Fuerza axial (+ tracción)' }[tipo];
+  ctx.fillStyle = css('--ink'); ctx.font = '13px system-ui'; ctx.textAlign = 'left';
+  ctx.fillText(`${nom} [${uni}] · máx |${tipo}| = ${vmax.toFixed(1)}`, 14, 22);
+}
+
+function panelSismo(P, r, graf) {
+  const S = R.sismo, i = S.i, a = S.acc_g[i];
+  const apoyos = R.nodos.filter(n => n.apoyo), [bx, by] = P(apoyos.reduce((s, n) => s + n.x, 0) / apoyos.length, 0);
+  ctx.strokeStyle = ctx.fillStyle = '#b54708'; ctx.lineWidth = 3;
+  const largo = a / S.pga_g * 90, yy = by + 1.1 * T.k;
+  ctx.beginPath(); ctx.moveTo(bx, yy); ctx.lineTo(bx + largo, yy); ctx.stroke();
+  if (Math.abs(largo) > 6) { ctx.beginPath(); ctx.moveTo(bx + largo, yy); ctx.lineTo(bx + largo - Math.sign(largo) * 9, yy - 6);
+                             ctx.lineTo(bx + largo - Math.sign(largo) * 9, yy + 6); ctx.fill(); }
+  ctx.font = '12px system-ui'; ctx.textAlign = 'center'; ctx.fillText(`suelo: ${a.toFixed(3)} g`, bx, yy - 8);
+  $('reloj').textContent = `t = ${S.t[i].toFixed(2)} s`;
+
+  const x0 = 60, x1 = r.width - 20, y0 = r.height - graf + 10;
+  const series = [
+    { nom: 'Aceleración suelo [g]', d: S.acc_g, col: '#b54708', dec: 3 },
+    { nom: 'Desplaz. techo [mm]', d: S.u_techo_mm, col: '#2563eb', dec: 1 },
+  ];
+  const h = (graf - 30) / 2, tx = t => x0 + (x1 - x0) * t / S.t.at(-1);
+  ctx.fillStyle = css('--bg'); ctx.fillRect(0, y0 - 10, r.width, graf);
+  series.forEach((sr, kk) => {
+    const top = y0 + kk * (h + 8), mid = top + h / 2, m = Math.max(...sr.d.map(Math.abs)) || 1, ty = v => mid - v / m * (h / 2 - 4);
+    ctx.fillStyle = '#fff'; ctx.fillRect(x0, top, x1 - x0, h);
+    ctx.strokeStyle = '#e4e7ec'; ctx.lineWidth = 1; ctx.strokeRect(x0, top, x1 - x0, h);
+    ctx.beginPath(); ctx.moveTo(x0, mid); ctx.lineTo(x1, mid); ctx.stroke();
+    ctx.strokeStyle = sr.col; ctx.lineWidth = 1.2; ctx.beginPath();
+    sr.d.forEach((v, j) => j ? ctx.lineTo(tx(S.t[j]), ty(v)) : ctx.moveTo(tx(S.t[j]), ty(v))); ctx.stroke();
+    ctx.fillStyle = sr.col; ctx.beginPath(); ctx.arc(tx(S.t[i]), ty(sr.d[i]), 4, 0, 7); ctx.fill();
+    ctx.fillStyle = css('--muted'); ctx.font = '11px system-ui'; ctx.textAlign = 'left';
+    ctx.fillText(`${sr.nom}   máx ${m.toFixed(sr.dec)}   actual ${sr.d[i].toFixed(sr.dec)}`, x0 + 6, top + 13);
+  });
+  ctx.strokeStyle = '#111827'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(tx(S.t[i]), y0); ctx.lineTo(tx(S.t[i]), y0 + 2 * h + 8); ctx.stroke();
+  ctx.fillStyle = css('--muted'); ctx.textAlign = 'center';
+  for (let s = 0; s <= S.t.at(-1); s += 5) ctx.fillText(s + ' s', tx(s), r.height - 4);
+  S.zona = { x0, x1, y0, y1: y0 + 2 * h + 8 };
+}
+
+// ================= Interacción: hover, clic y editor de secciones =================
+function elementoEn(mx, my) {
+  let best = null, dmin = 8;
+  for (const e of R.elementos) {
+    const [x1, y1] = T.P(R.N[e.i].x, R.N[e.i].y), [x2, y2] = T.P(R.N[e.j].x, R.N[e.j].y);
+    const dx = x2 - x1, dy = y2 - y1, t = Math.max(0, Math.min(1, ((mx - x1) * dx + (my - y1) * dy) / (dx * dx + dy * dy)));
+    const d = Math.hypot(mx - x1 - t * dx, my - y1 - t * dy) - anchoLinea(e) / 2;
+    if (d < dmin) { dmin = d; best = e; }
+  }
+  return best;
+}
+
+cv.addEventListener('mousemove', ev => {
+  if (!R || !T) return;
+  const r = cv.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top;
+  const best = elementoEn(mx, my);
+  cv.style.cursor = best ? 'pointer' : 'default';
+  if (best !== hover) { hover = best; if (!animada()) dibuja(); }
+  if (best && !editando) {
+    const [Ni, Vi, Mi, Nj, Vj, Mj] = best.f;
+    tip.textContent = `${best.tipo === 'viga' ? 'Viga' : 'Columna'} ${best.id} · piso ${best.piso} · ${(best.b * 100).toFixed(0)}×${(best.h * 100).toFixed(0)} cm${best.editado ? ' (editada)' : ''}\n` +
+      `           nudo i     nudo j\n` +
+      `N [kN]   ${(-Ni).toFixed(1).padStart(9)} ${Nj.toFixed(1).padStart(9)}\n` +
+      `V [kN]   ${Vi.toFixed(1).padStart(9)} ${(-Vj).toFixed(1).padStart(9)}\n` +
+      `M [kN·m] ${(-Mi).toFixed(1).padStart(9)} ${Mj.toFixed(1).padStart(9)}\n` +
+      `Utilización ${(best.util * 100).toFixed(0)} %   ·   clic para editar`;
+    tip.style.display = 'block'; tip.style.left = (mx + 14) + 'px'; tip.style.top = (my + 14) + 'px';
+  } else tip.style.display = 'none';
+});
+cv.addEventListener('mouseleave', () => { tip.style.display = 'none'; hover = null; if (R && !animada()) dibuja(); });
+
+let editando = null;
+cv.addEventListener('click', ev => {
+  if (!R) return;
+  const r = cv.getBoundingClientRect(), mx = ev.clientX - r.left, my = ev.clientY - r.top;
+  if (vista === 'sismo' && R.sismo.zona) {
+    const z = R.sismo.zona;
+    if (mx >= z.x0 && mx <= z.x1 && my >= z.y0 && my <= z.y1) { tAnim = (mx - z.x0) / (z.x1 - z.x0) * R.sismo.t.at(-1); dibuja(); return; }
+  }
+  const e = elementoEn(mx, my);
+  if (!e) return cierraEditor();
+  editando = e; tip.style.display = 'none';
+  $('edTit').textContent = `${e.tipo === 'viga' ? 'Viga' : 'Columna'} ${e.id} · piso ${e.piso}`;
+  $('edB').value = e.b; $('edH').value = e.h;
+  $('edPiso').textContent = e.tipo === 'viga' ? 'Vigas del piso' : 'Columnas del piso';
+  $('edTipo').textContent = e.tipo === 'viga' ? 'Todas las vigas' : 'Todas las columnas';
+  const ed = $('editor'); ed.style.display = 'block';
+  ed.style.left = Math.min(mx + 12, r.width - 262) + 'px'; ed.style.top = Math.min(my + 12, r.height - 190) + 'px';
+});
+function cierraEditor() { $('editor').style.display = 'none'; editando = null; }
+$('editor').addEventListener('click', ev => {
+  const a = ev.target.dataset.a; if (!a || !editando) return;
+  if (a === 'cerrar') return cierraEditor();
+  const sec = { b: +$('edB').value, h: +$('edH').value }, e = editando;
+  const grupo = a === 'uno' || a === 'quitar' ? [e]
+    : R.elementos.filter(x => x.tipo === e.tipo && (a === 'tipo' || x.piso === e.piso));
+  for (const x of grupo) { if (a === 'quitar') delete secciones[x.id]; else secciones[x.id] = sec; }
+  cierraEditor(); analizar();
+});
+
+addEventListener('resize', () => R && dibuja());
+dibuja();
+analizar();
+</script>
+</body>
+</html>
