@@ -1,0 +1,8 @@
+# generados
+build/
+.svelte-kit/
+src/lib/api/schema.d.ts
+src/lib/api/openapi.json
+pnpm-lock.yaml
+# binarios y recursos
+static/

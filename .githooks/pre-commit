@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# Revisión antes de cada commit: solo los archivos preparados (staged).
+#   backend  (*.py)                         → ruff check + ruff format --check
+#   frontend (*.ts, *.js, *.svelte, *.css…) → prettier --check + eslint
+# Para corregir el formato automáticamente:  make format
+# Para saltarla en un caso excepcional:      git commit --no-verify
+set -uo pipefail
+
+export PATH="$HOME/.local/bin:$PATH"   # uv instalado por usuario
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+
+red=$'\e[31m'; green=$'\e[32m'; dim=$'\e[2m'; reset=$'\e[0m'
+failed=0
+run() {  # run <título> <dir> <comando…>
+	local title=$1 dir=$2; shift 2
+	printf '%s→ %s%s\n' "$dim" "$title" "$reset"
+	if ! (cd "$dir" && "$@"); then failed=1; printf '%s✗ %s%s\n' "$red" "$title" "$reset"; fi
+}
+
+mapfile -t staged < <(git diff --cached --name-only --diff-filter=ACMR)
+py=(); fe=(); fe_lint=()
+for f in "${staged[@]}"; do
+	case "$f" in
+		backend/*.py) py+=("${f#backend/}") ;;
+		frontend/*)
+			rel=${f#frontend/}
+			case "$rel" in
+				src/lib/api/schema.d.ts | src/lib/api/openapi.json | pnpm-lock.yaml | static/*) ;;
+				*.ts | *.js | *.svelte) fe+=("$rel"); fe_lint+=("$rel") ;;
+				*.css | *.json | *.md | *.html) fe+=("$rel") ;;
+			esac ;;
+	esac
+done
+
+if ((${#py[@]})); then
+	run "ruff check (${#py[@]} archivos)" backend uv run --quiet ruff check "${py[@]}"
+	run "ruff format --check" backend uv run --quiet ruff format --check "${py[@]}"
+fi
+if ((${#fe[@]})); then
+	run "prettier --check (${#fe[@]} archivos)" frontend pnpm exec prettier --check "${fe[@]}"
+fi
+if ((${#fe_lint[@]})); then
+	run "eslint" frontend pnpm exec eslint --max-warnings 0 "${fe_lint[@]}"
+fi
+
+if ((failed)); then
+	printf '\n%sCommit detenido:%s el código no cumple el estándar.\n' "$red" "$reset"
+	printf 'Corrige el formato con %smake format%s, revisa los errores de lint y vuelve a hacer git add.\n' "$green" "$reset"
+	exit 1
+fi
+((${#py[@]} + ${#fe[@]})) && printf '%s✓ lint y formato correctos%s\n' "$green" "$reset"
+exit 0

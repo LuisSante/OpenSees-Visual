@@ -17,6 +17,26 @@ make types     # regenera los tipos TypeScript si cambian los esquemas del backe
 Requisitos: [uv](https://docs.astral.sh/uv/) (gestiona Python 3.12 y las dependencias del backend,
 fijadas en `backend/uv.lock`); Node ≥ 22 con pnpm; el módulo `opensees` en `~/opensees-install/bin` (configurable con `OSV_OPENSEES_DIR`).
 
+## Estándar de código
+
+Antes de cada commit, el hook `.githooks/pre-commit` revisa **solo los archivos preparados**:
+
+| Parte | Linter | Formato |
+|---|---|---|
+| backend (`*.py`) | `ruff check` (pycodestyle, pyflakes, isort, bugbear, pyupgrade, simplify, pep8-naming) | `ruff format` |
+| frontend (`*.ts`, `*.svelte`, `*.css`…) | ESLint 9 (JS + TypeScript + Svelte) | Prettier + plugins de Svelte y Tailwind (ordena clases) |
+
+Si falla, el commit se detiene. Corrige con `make format` y vuelve a hacer `git add`.
+
+```bash
+make hooks    # activa el hook (make install ya lo hace)
+make lint     # verifica todo el repo sin modificar (incluye svelte-check)
+make format   # corrige formato y lo que el linter puede arreglar solo
+git commit --no-verify   # saltar la revisión, solo en casos excepcionales
+```
+
+ESLint está fijado en 9.x porque la 10 requiere Node ≥ 22.18.
+
 Comandos útiles del backend con uv:
 
 ```bash
