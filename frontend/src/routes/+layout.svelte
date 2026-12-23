@@ -1,6 +1,10 @@
 <script lang="ts">
 	import '../app.css';
+	import * as Tooltip from '$lib/components/ui/tooltip';
+
 	let { children } = $props();
 </script>
 
-{@render children()}
+<Tooltip.Provider delayDuration={300}>
+	{@render children()}
+</Tooltip.Provider>

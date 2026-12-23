@@ -5,7 +5,7 @@
 	const g = building.form.geometry;
 </script>
 
-<Panel title="Geometría" aside="{g.stories} pisos · {g.bays} vanos">
+<Panel value="geometry" title="Geometría" aside="{g.stories} pisos · {g.bays} vanos">
 	<NumberField label="Pisos" bind:value={g.stories} min={1} max={20} />
 	<NumberField label="Vanos" bind:value={g.bays} min={1} max={10} />
 	<NumberField label="Luz de vano" unit="m" bind:value={g.span} step={0.5} />

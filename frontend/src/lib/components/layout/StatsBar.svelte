@@ -1,5 +1,7 @@
 <script lang="ts">
-	import StatCard from '$lib/components/ui/StatCard.svelte';
+	import * as Card from '$lib/components/ui/card';
+	import { Skeleton } from '$lib/components/ui/skeleton';
+	import StatCard from './StatCard.svelte';
 	import { fixed } from '$lib/domain/format';
 	import { analysis } from '$lib/state/analysis.svelte';
 
@@ -48,6 +50,12 @@
 				: `peso ${fixed(r.summary.total_weight, 0)} kN`}
 		/>
 	{:else}
-		<StatCard label="Estado" value={analysis.loading ? 'Analizando…' : '—'} />
+		{#each { length: 5 }, i (i)}
+			<Card.Root size="sm" class="gap-2 px-3 py-2.5">
+				<Skeleton class="h-3 w-24" />
+				<Skeleton class="h-6 w-16" />
+				<Skeleton class="h-3 w-32" />
+			</Card.Root>
+		{/each}
 	{/if}
 </footer>

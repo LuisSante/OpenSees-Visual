@@ -3,7 +3,7 @@
 Análisis y visualización interactiva de pórticos 2D de concreto sobre suelo, usando un **OpenSees compilado localmente** como motor de cálculo.
 
 - **Backend:** FastAPI, arquitectura hexagonal (dominio puro → puerto `StructuralSolver` → adaptador OpenSees).
-- **Frontend:** SvelteKit 2 + Svelte 5 (runes) + D3 + Tailwind CSS 4, SPA estática con tipos generados desde el OpenAPI.
+- **Frontend:** SvelteKit 2 + Svelte 5 (runes) + D3 + Tailwind CSS 4 + shadcn-svelte, SPA estática con tipos generados desde el OpenAPI.
 
 ## Inicio rápido
 
@@ -79,6 +79,20 @@ Tailwind 4 sin archivo de configuración: el tema vive en `frontend/src/app.css`
   con `.style()`. Cambiar un color en `@theme` cambia también el dibujo.
 - `lib/viz/` está excluido del escaneo de Tailwind (`@source not`), porque sus clases SVG
   (`row`, `trace`…) podrían coincidir con utilidades.
+
+### Componentes (shadcn-svelte)
+
+`frontend/src/lib/components/ui/` contiene las primitivas de [shadcn-svelte](https://www.shadcn-svelte.com)
+(estilo *vega*, sobre bits-ui). Son código propio del proyecto: se pueden modificar. La Card, por ejemplo,
+usa borde fino en lugar de sombra.
+
+- Los nombres semánticos de shadcn (`primary`, `border`, `ring`, `muted`…) apuntan a la paleta HopViz
+  en el bloque `:root` de `app.css`.
+- Para agregar más: `pnpm dlx shadcn-svelte@latest add <componente>` y luego `make format`.
+- Están en uso: accordion, alert, badge, button, button-group, card, checkbox, field, input, input-group,
+  kbd, label, radio-group, select, separator, skeleton, slider, spinner, switch, table, toggle-group y tooltip.
+
+Los componentes de la app (`form/`, `layout/`, `viewer/`, `seismic/`) se construyen sobre esas primitivas.
 
 Reglas de dependencia: `api → services → domain ← solver`. El dominio no importa nada de fuera;
 el frontend dibuja solo a través de `viz/`, que no conoce a Svelte.

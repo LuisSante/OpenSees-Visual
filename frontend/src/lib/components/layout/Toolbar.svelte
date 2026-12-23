@@ -1,5 +1,7 @@
 <script lang="ts">
-	import Tabs from '$lib/components/ui/Tabs.svelte';
+	import * as Card from '$lib/components/ui/card';
+	import { Separator } from '$lib/components/ui/separator';
+	import ViewTabs from './ViewTabs.svelte';
 	import { analysis } from '$lib/state/analysis.svelte';
 	import { viewer, type ViewKey } from '$lib/state/viewer.svelte';
 
@@ -21,8 +23,12 @@
 	const select = (k: ViewKey) => viewer.select(k);
 </script>
 
-<div class="flex flex-wrap items-center gap-[22px] panel px-3 py-[7px]">
-	<Tabs label="Modelo" items={model} active={viewer.view} onselect={select} />
-	<Tabs label="Esfuerzos" items={forces} active={viewer.view} onselect={select} />
-	{#if dynamics.length}<Tabs label="Dinámica" items={dynamics} active={viewer.view} onselect={select} />{/if}
-</div>
+<Card.Root class="flex-row flex-wrap items-center gap-4 px-3 py-[7px]">
+	<ViewTabs label="Modelo" items={model} active={viewer.view} onselect={select} />
+	<Separator orientation="vertical" class="h-5 self-center" />
+	<ViewTabs label="Esfuerzos" items={forces} active={viewer.view} onselect={select} />
+	{#if dynamics.length}
+		<Separator orientation="vertical" class="h-5 self-center" />
+		<ViewTabs label="Dinámica" items={dynamics} active={viewer.view} onselect={select} />
+	{/if}
+</Card.Root>

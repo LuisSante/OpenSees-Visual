@@ -1,4 +1,14 @@
 <script lang="ts">
+	import Maximize from '@lucide/svelte/icons/maximize';
+	import Minus from '@lucide/svelte/icons/minus';
+	import Plus from '@lucide/svelte/icons/plus';
+	import { Button } from '$lib/components/ui/button';
+	import { ButtonGroup } from '$lib/components/ui/button-group';
+	import { Kbd } from '$lib/components/ui/kbd';
+	import { Label } from '$lib/components/ui/label';
+	import { Slider } from '$lib/components/ui/slider';
+	import { Spinner } from '$lib/components/ui/spinner';
+	import * as Tooltip from '$lib/components/ui/tooltip';
 	/**
 	 * Lienzo SVG del edificio. Cada capa es un <g> que dibuja una función pura de $lib/viz;
 	 * cada $effect re-dibuja solo la capa cuyos datos cambiaron.
@@ -170,6 +180,12 @@
 	});
 	const resetZoom = () => select(svg).call(zoomBehavior.transform, zoomIdentity);
 	const zoomBy = (k: number) => select(svg).call(zoomBehavior.scaleBy, k);
+	const isFramed = $derived(viewer.zoom.k === 1 && !viewer.zoom.x && !viewer.zoom.y);
+	const zoomActions = $derived([
+		{ label: 'Acercar', hint: 'rueda', icon: Plus, run: () => zoomBy(1.4), disabled: false },
+		{ label: 'Alejar', hint: 'rueda', icon: Minus, run: () => zoomBy(1 / 1.4), disabled: false },
+		{ label: 'Encuadrar', hint: '', icon: Maximize, run: resetZoom, disabled: isFramed }
+	]);
 
 	// ---------------- edición de secciones ----------------
 	const editing = $derived(viewer.editing && idx ? (idx.elementById.get(viewer.editing.id) ?? null) : null);
@@ -232,57 +248,60 @@
 		<g bind:this={g.hit}></g>
 	</svg>
 
-	{#if analysis.loading}<div class="absolute inset-x-0 top-0 z-4 h-[3px] overflow-hidden" aria-hidden="true">
+	{#if analysis.loading}
+		<div class="absolute inset-x-0 top-0 z-4 h-[3px] overflow-hidden" aria-hidden="true">
 			<div class="h-full w-[35%] animate-slide rounded-[3px] bg-blue"></div>
-		</div>{/if}
+		</div>
+	{/if}
 	{#if title}<Legend {title} utilization={viewer.view === 'utilization'} signs={!!forceKind} />{/if}
-	{#if !r && analysis.loading}<p class="absolute inset-0 grid place-items-center text-ink-muted">Analizando…</p>{/if}
+	{#if !r && analysis.loading}
+		<p class="absolute inset-0 flex items-center justify-center gap-2 text-muted-foreground">
+			<Spinner /> Analizando…
+		</p>
+	{/if}
 
-	<label
-		class="absolute top-3 right-[52px] flex h-8 items-center gap-2 rounded-md border border-rule bg-surface px-2.5 eyebrow text-[10.5px] text-ink-faint"
-		title="Exageración de la deformada y los diagramas"
-	>
-		<span>Escala</span>
-		<input type="range" min="0.2" max="3" step="0.1" bind:value={viewer.scale} class="w-[84px] accent-ink" />
-		<output class="min-w-8 font-mono text-[11.5px] font-medium tracking-normal text-ink-2 normal-case">
-			{viewer.scale.toFixed(1)}×
-		</output>
-	</label>
-	<div
-		class="absolute top-3 right-3 grid divide-y divide-rule overflow-hidden rounded-md border border-rule bg-surface"
-		role="group"
-		aria-label="Zoom"
-		title="Arrastra para mover · rueda para zoom"
-	>
-		<button
-			class="grid size-[30px] place-items-center enabled:hover:bg-sunken disabled:opacity-35"
-			onclick={() => zoomBy(1.4)}
-			aria-label="Acercar"
-		>
-			<svg class="size-[15px] fill-none stroke-ink-2 stroke-[1.8] [stroke-linecap:round]" viewBox="0 0 16 16">
-				<path d="M8 3v10M3 8h10" />
-			</svg>
-		</button>
-		<button
-			class="grid size-[30px] place-items-center enabled:hover:bg-sunken disabled:opacity-35"
-			onclick={() => zoomBy(1 / 1.4)}
-			aria-label="Alejar"
-		>
-			<svg class="size-[15px] fill-none stroke-ink-2 stroke-[1.8] [stroke-linecap:round]" viewBox="0 0 16 16">
-				<path d="M3 8h10" />
-			</svg>
-		</button>
-		<button
-			class="grid size-[30px] place-items-center enabled:hover:bg-sunken disabled:opacity-35"
-			onclick={resetZoom}
-			aria-label="Encuadrar"
-			disabled={viewer.zoom.k === 1 && !viewer.zoom.x && !viewer.zoom.y}
-		>
-			<svg class="size-[15px] fill-none stroke-ink-2 stroke-[1.8] [stroke-linecap:round]" viewBox="0 0 16 16">
-				<path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" />
-			</svg>
-		</button>
-	</div>
+	<Tooltip.Root>
+		<Tooltip.Trigger>
+			{#snippet child({ props })}
+				<div
+					{...props}
+					class="absolute top-3 right-[52px] flex h-8 items-center gap-2.5 rounded-md border bg-card px-2.5"
+				>
+					<Label for="scale" class="eyebrow text-[10.5px] text-ink-faint">Escala</Label>
+					<Slider id="scale" type="single" bind:value={viewer.scale} min={0.2} max={3} step={0.1} class="w-[84px]" />
+					<output for="scale" class="min-w-8 font-mono text-[11.5px] font-medium text-ink-2">
+						{viewer.scale.toFixed(1)}×
+					</output>
+				</div>
+			{/snippet}
+		</Tooltip.Trigger>
+		<Tooltip.Content side="bottom">Exageración de la deformada y los diagramas</Tooltip.Content>
+	</Tooltip.Root>
+
+	<ButtonGroup orientation="vertical" aria-label="Zoom" class="absolute top-3 right-3 bg-card">
+		{#each zoomActions as a (a.label)}
+			<Tooltip.Root>
+				<Tooltip.Trigger>
+					{#snippet child({ props })}
+						<Button
+							{...props}
+							variant="outline"
+							size="icon-sm"
+							aria-label={a.label}
+							onclick={a.run}
+							disabled={a.disabled}
+						>
+							<a.icon />
+						</Button>
+					{/snippet}
+				</Tooltip.Trigger>
+				<Tooltip.Content side="left">
+					{a.label}
+					{#if a.hint}<Kbd>{a.hint}</Kbd>{/if}
+				</Tooltip.Content>
+			</Tooltip.Root>
+		{/each}
+	</ButtonGroup>
 
 	{#if hovered && idx}
 		<ElementTooltip el={hovered} member={idx.members.get(hovered.id)!} x={pointer.x} y={pointer.y} />

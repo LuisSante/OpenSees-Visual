@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
+	import * as Card from '$lib/components/ui/card';
 	import Sidebar from '$lib/components/layout/Sidebar.svelte';
 	import StatsBar from '$lib/components/layout/StatsBar.svelte';
 	import Toolbar from '$lib/components/layout/Toolbar.svelte';
@@ -46,12 +47,12 @@
 	<Sidebar onanalyze={analyze} />
 	<main class="grid min-h-0 min-w-0 grid-rows-[auto_1fr_auto] gap-2">
 		<Toolbar />
-		<section class="flex min-h-0 flex-col overflow-hidden panel">
+		<Card.Root class="min-h-0 gap-0 overflow-hidden py-0">
 			<StructureViewer onedit={() => !analysis.auto && analyze()} />
 			{#if viewer.view === 'seismic' && analysis.result?.time_history}
 				<TimeHistoryChart th={analysis.result.time_history} />
 			{/if}
-		</section>
+		</Card.Root>
 		<StatsBar />
 	</main>
 </div>

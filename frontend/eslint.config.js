@@ -22,6 +22,11 @@ export default ts.config(
 		}
 	},
 	{
+		// Primitivas de shadcn-svelte: reciben href ya resuelto de quien las usa
+		files: ['src/lib/components/ui/**'],
+		rules: { 'svelte/no-navigation-without-resolve': 'off' }
+	},
+	{
 		files: ['**/*.svelte', '**/*.svelte.ts'],
 		languageOptions: {
 			parserOptions: { projectService: true, extraFileExtensions: ['.svelte'], parser: ts.parser, svelteConfig }

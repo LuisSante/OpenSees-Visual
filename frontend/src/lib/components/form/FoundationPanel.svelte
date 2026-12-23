@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { analysis } from '$lib/state/analysis.svelte';
 	import { building } from '$lib/state/building.svelte';
+	import * as Field from '$lib/components/ui/field';
 	import Panel from './Panel.svelte';
 	import PairField from './PairField.svelte';
 	import SoilPicker from './SoilPicker.svelte';
@@ -10,8 +11,10 @@
 	const current = $derived(soils.find((s) => s.key === fd.soil)?.name.split(' (')[0] ?? '');
 </script>
 
-<Panel title="Suelo y cimientos" aside={current}>
+<Panel value="foundation" title="Suelo y cimientos" aside={current}>
 	<SoilPicker bind:value={fd.soil} {soils} />
 	<PairField label="Zapata B × L" bind:a={fd.footing_width} bind:b={fd.footing_length} step={0.25} />
-	<p class="text-xs text-ink-muted">B se mide en el plano del pórtico (el que se dibuja) y L en perpendicular.</p>
+	<Field.Description class="text-xs">
+		B se mide en el plano del pórtico (el que se dibuja) y L en perpendicular.
+	</Field.Description>
 </Panel>

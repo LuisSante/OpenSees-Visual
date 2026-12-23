@@ -1,4 +1,9 @@
 <script lang="ts">
+	import Pause from '@lucide/svelte/icons/pause';
+	import Play from '@lucide/svelte/icons/play';
+	import { Badge } from '$lib/components/ui/badge';
+	import { Button } from '$lib/components/ui/button';
+	import * as ToggleGroup from '$lib/components/ui/toggle-group';
 	import { frameIndex } from '$lib/domain/displacements';
 	import { analysis } from '$lib/state/analysis.svelte';
 	import { viewer } from '$lib/state/viewer.svelte';
@@ -11,30 +16,31 @@
 </script>
 
 <div class="flex items-center gap-2.5">
-	<button
-		class="grid size-7 place-items-center rounded-full bg-ink"
+	<Button
+		size="icon-sm"
+		class="size-7 rounded-full"
 		onclick={() => (viewer.playing = !viewer.playing)}
 		aria-label={viewer.playing ? 'Pausar' : 'Reproducir'}
 	>
-		{#if viewer.playing}
-			<svg class="size-3 fill-white" viewBox="0 0 16 16">
-				<rect x="4" y="3" width="3" height="10" rx="1" /><rect x="9" y="3" width="3" height="10" rx="1" />
-			</svg>
-		{:else}
-			<svg class="size-3 fill-white" viewBox="0 0 16 16"><path d="M5 3l8 5-8 5z" /></svg>
-		{/if}
-	</button>
-	<div class="flex gap-0.5" role="radiogroup" aria-label="Velocidad">
+		{#if viewer.playing}<Pause class="size-3 fill-current" />{:else}<Play class="size-3 fill-current" />{/if}
+	</Button>
+	<ToggleGroup.Root
+		type="single"
+		size="sm"
+		spacing={1}
+		aria-label="Velocidad"
+		bind:value={() => String(viewer.speed), (v) => v && (viewer.speed = Number(v))}
+	>
 		{#each speeds as s (s)}
-			<button
-				role="radio"
-				aria-checked={viewer.speed === s}
-				class="chip h-6 px-[7px] font-mono text-[11.5px]"
-				onclick={() => (viewer.speed = s)}
+			<ToggleGroup.Item
+				value={String(s)}
+				class="h-6 min-w-0 px-[7px] font-mono text-[11.5px] text-ink-muted data-[state=on]:text-ink"
 			>
 				{s}×
-			</button>
+			</ToggleGroup.Item>
 		{/each}
-	</div>
-	{#if clock}<span class="min-w-[62px] font-mono text-[12.5px] font-semibold">{clock}</span>{/if}
+	</ToggleGroup.Root>
+	{#if clock}
+		<Badge variant="outline" class="min-w-[62px] justify-center font-mono text-[12px] font-semibold">{clock}</Badge>
+	{/if}
 </div>

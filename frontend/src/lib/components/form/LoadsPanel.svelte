@@ -21,7 +21,7 @@
 	);
 </script>
 
-<Panel title="Cargas" aside="{l.gravity} kN/m">
+<Panel value="loads" title="Cargas" aside="{l.gravity} kN/m">
 	<NumberField label="Gravitatoria en vigas" unit="kN/m" bind:value={l.gravity} step={5} />
 	<SegmentedField label="Carga lateral" bind:value={l.lateral} options={lateralOptions} />
 	{#if l.lateral === 'wind'}

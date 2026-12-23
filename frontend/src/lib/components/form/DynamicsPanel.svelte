@@ -1,10 +1,10 @@
 <script lang="ts">
-	import Switch from '$lib/components/ui/Switch.svelte';
 	import { analysis } from '$lib/state/analysis.svelte';
 	import { building } from '$lib/state/building.svelte';
 	import NumberField from './NumberField.svelte';
 	import Panel from './Panel.svelte';
 	import SelectField from './SelectField.svelte';
+	import SwitchField from './SwitchField.svelte';
 
 	const d = building.form.dynamics;
 	const records = $derived(
@@ -16,12 +16,12 @@
 </script>
 
 <Panel
+	value="dynamics"
 	title="Dinámica y sismo"
-	open={false}
 	aside={d.time_history.enabled ? `${d.time_history.scale}× registro` : 'sin sismo'}
 >
 	<NumberField label="Modos a mostrar" bind:value={d.modes} min={0} max={10} />
-	<Switch label="Análisis sísmico en el tiempo" bind:checked={d.time_history.enabled} />
+	<SwitchField label="Análisis sísmico en el tiempo" bind:checked={d.time_history.enabled} />
 	{#if d.time_history.enabled}
 		<SelectField label="Registro" bind:value={d.time_history.record} options={records} />
 		<NumberField label="Factor de escala" unit="×" bind:value={d.time_history.scale} step={0.1} />

@@ -1,4 +1,7 @@
 <script lang="ts">
+	import * as Field from '$lib/components/ui/field';
+	import * as InputGroup from '$lib/components/ui/input-group';
+
 	let {
 		label,
 		value = $bindable(),
@@ -19,18 +22,22 @@
 	const id = `f-${Math.random().toString(36).slice(2, 9)}`;
 </script>
 
-<div class="grid grid-cols-[1fr_128px] items-center gap-2.5">
-	<label for={id} title={hint} class="text-[13px] text-ink-2">{label}</label>
-	<div class="group field-box">
-		<input
+<Field.Field orientation="horizontal" class="gap-2.5">
+	<Field.Label for={id} title={hint} class="text-[13px] font-normal text-ink-2">{label}</Field.Label>
+	<InputGroup.Root class="h-8 w-32 flex-none shadow-none">
+		<InputGroup.Input
 			{id}
 			type="number"
 			bind:value
 			{step}
 			{min}
 			{max}
-			class="min-w-0 flex-1 bg-transparent px-2 text-right text-[13px] outline-none [&::-webkit-inner-spin-button]:opacity-0 group-hover:[&::-webkit-inner-spin-button]:opacity-50"
+			class="px-2 text-right text-[13px] md:text-[13px] [&::-webkit-inner-spin-button]:opacity-0 hover:[&::-webkit-inner-spin-button]:opacity-50"
 		/>
-		{#if unit}<span class="pr-2 pl-0.5 text-[11.5px] whitespace-nowrap text-ink-faint">{unit}</span>{/if}
-	</div>
-</div>
+		{#if unit}
+			<InputGroup.Addon align="inline-end">
+				<InputGroup.Text class="text-[11.5px] font-normal text-ink-faint">{unit}</InputGroup.Text>
+			</InputGroup.Addon>
+		{/if}
+	</InputGroup.Root>
+</Field.Field>

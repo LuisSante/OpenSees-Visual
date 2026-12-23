@@ -1,26 +1,19 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	let {
-		title,
-		open = true,
-		aside,
-		children
-	}: { title: string; open?: boolean; aside?: string; children: Snippet } = $props();
+	import * as Accordion from '$lib/components/ui/accordion';
+
+	/** Sección plegable de la barra lateral. Debe ir dentro de un Accordion.Root (ver Sidebar). */
+	let { value, title, aside, children }: { value: string; title: string; aside?: string; children: Snippet } = $props();
 </script>
 
-<details {open} class="group border-b border-rule last:border-b-0">
-	<summary
-		class="flex cursor-pointer list-none items-baseline gap-2.5 px-4 pt-3 pb-2.5 select-none [&::-webkit-details-marker]:hidden"
-	>
-		<span class="eyebrow">{title}</span>
-		<span class="flex-1 truncate text-xs text-ink-muted">{aside ?? ''}</span>
-		<svg
-			class="size-3 self-center fill-none stroke-ink-faint stroke-[1.8] transition-transform group-open:rotate-180 group-hover:stroke-ink"
-			viewBox="0 0 16 16"
-			aria-hidden="true"
-		>
-			<path d="M4 6l4 4 4-4" />
-		</svg>
-	</summary>
-	<div class="grid gap-[7px] px-4 pb-3.5">{@render children()}</div>
-</details>
+<Accordion.Item {value} class="border-b border-border last:border-b-0">
+	<Accordion.Trigger class="items-baseline gap-2.5 rounded-none px-4 pt-3 pb-2.5 hover:no-underline">
+		<span class="flex min-w-0 flex-1 items-baseline gap-2.5">
+			<span class="eyebrow whitespace-nowrap">{title}</span>
+			<span class="truncate text-xs font-normal text-muted-foreground">{aside ?? ''}</span>
+		</span>
+	</Accordion.Trigger>
+	<Accordion.Content class="grid gap-2 px-4 pb-3.5">
+		{@render children()}
+	</Accordion.Content>
+</Accordion.Item>
