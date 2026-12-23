@@ -2,7 +2,7 @@
 name = "opensees-visual"
 version = "0.1.0"
 description = "Backend de análisis estructural sobre OpenSees: pórticos 2D, suelo, viento y sismo."
-requires-python = ">=3.11"
+requires-python = ">=3.12,<3.13"  # opensees.so se compiló contra CPython 3.12
 dependencies = [
     "fastapi>=0.110",
     "uvicorn[standard]>=0.29",
@@ -10,7 +10,7 @@ dependencies = [
     "pydantic-settings>=2.2",
 ]
 
-[project.optional-dependencies]
+[dependency-groups]
 dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.4"]
 
 [build-system]

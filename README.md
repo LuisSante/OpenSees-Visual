@@ -8,14 +8,25 @@ Análisis y visualización interactiva de pórticos 2D de concreto sobre suelo, 
 ## Inicio rápido
 
 ```bash
-make install   # dependencias del frontend (pnpm)
+make install   # backend con uv (crea backend/.venv) + frontend con pnpm
 make dev       # API en :8000 + interfaz en http://localhost:5173
 make test      # pytest + vitest
 make types     # regenera los tipos TypeScript si cambian los esquemas del backend
 ```
 
-Requisitos: Python ≥ 3.11 con `fastapi`, `uvicorn`, `pydantic-settings` (y `pytest` para tests);
-Node ≥ 22 con pnpm; el módulo `opensees` en `~/opensees-install/bin` (configurable con `OSV_OPENSEES_DIR`).
+Requisitos: [uv](https://docs.astral.sh/uv/) (gestiona Python 3.12 y las dependencias del backend,
+fijadas en `backend/uv.lock`); Node ≥ 22 con pnpm; el módulo `opensees` en `~/opensees-install/bin` (configurable con `OSV_OPENSEES_DIR`).
+
+Comandos útiles del backend con uv:
+
+```bash
+cd backend
+uv sync                      # crea/actualiza .venv según uv.lock
+uv add <paquete>             # nueva dependencia (actualiza pyproject.toml y uv.lock)
+uv add --dev <paquete>       # dependencia de desarrollo
+uv run pytest                # tests
+uv run uvicorn opensees_visual.main:app --reload
+```
 
 ## Arquitectura
 
