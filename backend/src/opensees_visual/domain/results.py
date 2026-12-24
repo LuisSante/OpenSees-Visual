@@ -66,3 +66,16 @@ class Mode3D:
 @dataclass(frozen=True)
 class Modal3DResult:
     modes: tuple[Mode3D, ...]
+
+
+@dataclass(frozen=True)
+class TimeHistory3DResult:
+    """Movimiento de cada losa (ux, uy, rz en su centro de masa): con diafragma rígido basta para
+    reconstruir el desplazamiento horizontal de todos sus nudos."""
+
+    levels: tuple[int, ...]
+    times: list[float]
+    floors: list[list[tuple[float, float, float]]]  # floors[k][i] = (ux, uy, rz) del nivel levels[i]
+    base_shear: list[float]  # [kN] en la dirección del sismo
+    ground_acceleration: list[float]  # [g]
+    pga: float

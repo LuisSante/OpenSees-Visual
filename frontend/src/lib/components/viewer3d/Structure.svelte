@@ -1,7 +1,7 @@
 <script lang="ts">
 	/**
 	 * Barras (cajas con su sección real, instanciadas), losas, zapatas y modelo sin deformar.
-	 * Las posiciones se recalculan en cada cuadro solo cuando hay animación (modos).
+	 * Las posiciones se recalculan en cada cuadro solo cuando hay animación (modos o sismo).
 	 */
 	import { T, useTask, useThrelte } from '@threlte/core';
 	import type { IntersectionEvent } from '@threlte/extras';
@@ -22,6 +22,8 @@
 		displacementField,
 		indexFrame,
 		memberMatrix,
+		seismicField,
+		seismicPeak,
 		slabGrid,
 		toThree,
 		type Vec3
@@ -35,10 +37,18 @@
 	const FOOTING_DEPTH = 0.6;
 
 	const index = $derived(indexFrame(result));
+	const SEISMIC_FRACTION = 0.06; // el mayor desplazamiento del registro se dibuja como 6 % de la altura
+
+	const th = $derived(result.time_history);
 	const field = $derived(displacementField(result, viewer3d.mode));
-	const amplification = $derived(
-		viewer3d.view === 'model' ? 0 : autoAmplification(field, index.height) * viewer3d.scale
-	);
+	const amplification = $derived.by(() => {
+		if (viewer3d.view === 'model') return 0;
+		if (viewer3d.seismic && th) {
+			const peak = seismicPeak(result, th);
+			return peak > 0 ? ((SEISMIC_FRACTION * index.height) / peak) * viewer3d.scale : 0;
+		}
+		return autoAmplification(field, index.height) * viewer3d.scale;
+	});
 	const grid = $derived(slabGrid(result));
 	const utilization = $derived(new Map(result.static.members.map((m) => [m.id, m.utilization])));
 
@@ -61,7 +71,8 @@
 
 	function update() {
 		const factor = viewer3d.mode === null ? amplification : amplification * Math.sin((2 * Math.PI * phase) / PERIOD_S);
-		const pos = (id: number): Vec3 => displaced(index, field, id, factor);
+		const current = viewer3d.seismic && th ? seismicField(result, th, viewer3d.time) : field;
+		const pos = (id: number): Vec3 => displaced(index, current, id, factor);
 		if (members) {
 			index.elements.forEach((e, k) => members!.setMatrixAt(k, memberMatrix(e, pos(e.node_i), pos(e.node_j), matrix)));
 			members.instanceMatrix.needsUpdate = true;
@@ -86,9 +97,19 @@
 		{ running: () => viewer3d.mode !== null && viewer3d.playing }
 	);
 
-	// estática o cambio de datos: un solo recálculo
+	// sismo: el reloj avanza y vuelve a empezar al final; el $effect de abajo redibuja
+	useTask(
+		(delta) => {
+			const end = th?.times.at(-1) ?? 0;
+			const t = viewer3d.time + delta * viewer3d.speed;
+			viewer3d.time = t > end ? 0 : t;
+		},
+		{ running: () => viewer3d.seismic && viewer3d.playing && !!th }
+	);
+
+	// estática, cambio de datos o nuevo instante del sismo (también al saltar desde el gráfico)
 	$effect(() => {
-		void [index, field, amplification, members, slabMeshes.length];
+		void [index, field, amplification, members, slabMeshes.length, viewer3d.seismic && viewer3d.time];
 		update();
 	});
 

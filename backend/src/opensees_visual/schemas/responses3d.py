@@ -96,6 +96,23 @@ class Mode3DOut(BaseModel):
     shape: dict[int, list[float]]  # traslaciones [ux, uy, uz] normalizadas a 1
 
 
+class TimeHistory3DOut(BaseModel):
+    record_key: str
+    record_name: str
+    pga: float
+    direction: Literal["x", "y"]
+    levels: list[int]
+    times: list[float]
+    floors: list[list[list[float]]]  # [cuadro][nivel] = [ux, uy, rz] en el centro de masa
+    roof_displacement_mm: list[float]  # en la dirección del sismo
+    roof_rotation_mrad: list[float]
+    base_shear: list[float]
+    ground_acceleration: list[float]
+    max_roof_displacement_mm: float
+    max_roof_rotation_mrad: float
+    max_base_shear: float
+
+
 class Summary3DOut(BaseModel):
     roof_displacement_mm: float
     max_drift: float
@@ -112,5 +129,6 @@ class Analysis3DResponse(BaseModel):
     model: Model3DOut
     static: Static3DOut
     modes: list[Mode3DOut]
+    time_history: TimeHistory3DOut | None
     checks: list[CheckOut]
     summary: Summary3DOut

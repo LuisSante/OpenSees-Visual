@@ -116,14 +116,18 @@ Pórtico espacial con ejes en X e Y. Se cambia entre 2D y 3D con el selector de 
 - **Paridad con el 2D** (`tests/integration/test_frame3d_solver.py`): dos pórticos de 3 vanos dan el
   mismo periodo en X que el pórtico plano, y el desplazamiento difiere menos de 1 %, porque el
   diafragma elimina el acortamiento de las vigas.
-- **Pendiente:** sismo en el tiempo en dos direcciones.
+- **Sismo en el tiempo:** el registro se aplica en la base en X o en Y (Newmark lineal, Rayleigh en los
+  modos 1 y 2). Se guarda el movimiento de cada losa (ux, uy, rz) y el visor reconstruye cada nudo como
+  cuerpo rígido. Con excentricidad de masa se ve el giro del edificio; el gráfico muestra la
+  aceleración del suelo, el desplazamiento y el giro del techo.
+- **Pendiente:** registros con dos componentes simultáneas y cortes 2D enlazados.
 
 ## API
 
 | Método | Ruta | Descripción |
 |---|---|---|
 | POST | `/api/v1/analyses` | Analiza un edificio (estático, modal, sismo en el tiempo y verificaciones) |
-| POST | `/api/v1/analyses3d` | Prototipo 3D: estático y modal del pórtico espacial, con torsión |
+| POST | `/api/v1/analyses3d` | Prototipo 3D: estático, modal y sismo en el tiempo del pórtico espacial, con torsión |
 | GET | `/api/v1/catalog` | Suelos, exposiciones al viento y registros disponibles |
 | GET | `/api/v1/health` | Estado y versión de OpenSees |
 

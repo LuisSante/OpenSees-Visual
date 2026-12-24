@@ -4,9 +4,16 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from opensees_visual.domain.loads import StoryForce
-from opensees_visual.domain.loads.lateral3d import LateralCase3D
+from opensees_visual.domain.loads.lateral3d import Direction, LateralCase3D
 from opensees_visual.domain.model import FoundationSprings, Frame2D, Frame3D
-from opensees_visual.domain.results import Modal3DResult, ModalResult, Static3DResult, StaticResult, TimeHistoryResult
+from opensees_visual.domain.results import (
+    Modal3DResult,
+    ModalResult,
+    Static3DResult,
+    StaticResult,
+    TimeHistory3DResult,
+    TimeHistoryResult,
+)
 from opensees_visual.domain.soil.springs3d import FoundationSprings3D
 from opensees_visual.solver.ports import Frame3DSolver, StructuralSolver, TimeHistoryRequest
 
@@ -52,3 +59,14 @@ class OpenSeesSolver(StructuralSolver, Frame3DSolver):
     def run_modal_3d(self, frame: Frame3D, springs: FoundationSprings3D | None, n_modes: int) -> Modal3DResult:
         with OpenSeesSession(self._ops) as ops:
             return frame3d.run_modal(ops, frame, springs, n_modes)
+
+    def run_time_history_3d(
+        self,
+        frame: Frame3D,
+        springs: FoundationSprings3D | None,
+        request: TimeHistoryRequest,
+        omegas: tuple[float, float],
+        direction: Direction,
+    ) -> TimeHistory3DResult:
+        with OpenSeesSession(self._ops) as ops:
+            return frame3d.run_time_history(ops, frame, springs, request, omegas, direction)

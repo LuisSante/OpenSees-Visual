@@ -4,6 +4,7 @@
 	import Sidebar3D from '$lib/components/layout/Sidebar3D.svelte';
 	import StatsBar3D from '$lib/components/layout/StatsBar3D.svelte';
 	import Toolbar3D from '$lib/components/layout/Toolbar3D.svelte';
+	import TimeHistoryChart3D from '$lib/components/viewer3d/TimeHistoryChart3D.svelte';
 	import Viewer3D from '$lib/components/viewer3d/Viewer3D.svelte';
 	import { analysis } from '$lib/state/analysis.svelte';
 	import { analysis3d } from '$lib/state/analysis3d.svelte';
@@ -26,12 +27,13 @@
 		return () => clearTimeout(id);
 	});
 
-	// si el resultado nuevo ya no tiene el modo activo, volver a la deformada
+	// si el resultado nuevo ya no tiene el modo o el sismo activo, volver a la deformada
 	$effect(() => {
 		const r = analysis3d.result;
 		if (!r) return;
 		const m = untrack(() => viewer3d.mode);
-		if (m !== null && !r.modes.some((x) => x.number === m)) viewer3d.view = 'static';
+		const lost = m !== null ? !r.modes.some((x) => x.number === m) : untrack(() => viewer3d.seismic) && !r.time_history;
+		if (lost) viewer3d.select('static');
 	});
 </script>
 
@@ -41,8 +43,11 @@
 	<Sidebar3D onanalyze={analyze} />
 	<main class="grid min-h-0 min-w-0 grid-rows-[auto_1fr_auto] gap-2">
 		<Toolbar3D />
-		<Card.Root class="min-h-0 gap-0 overflow-hidden py-0">
+		<Card.Root class="grid min-h-0 grid-rows-[1fr_auto] gap-0 overflow-hidden py-0">
 			<Viewer3D />
+			{#if viewer3d.seismic && analysis3d.result?.time_history}
+				<TimeHistoryChart3D th={analysis3d.result.time_history} />
+			{/if}
 		</Card.Root>
 		<StatsBar3D />
 	</main>

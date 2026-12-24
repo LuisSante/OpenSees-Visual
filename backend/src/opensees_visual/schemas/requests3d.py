@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import Field
 
-from .requests import ExposureKey, FoundationIn, LateralKind, MaterialIn, SectionIn, _In
+from .requests import ExposureKey, FoundationIn, LateralKind, MaterialIn, SectionIn, TimeHistoryIn, _In
 
 
 class Geometry3DIn(_In):
@@ -32,10 +32,15 @@ class Loads3DIn(_In):
     cs: float = Field(0.12, ge=0, le=1.5, description="coeficiente sísmico")
 
 
+class TimeHistory3DIn(TimeHistoryIn):
+    direction: Literal["x", "y"] = "y"
+
+
 class Analysis3DRequest(_In):
     geometry: Geometry3DIn = Geometry3DIn()
     material: MaterialIn = MaterialIn()
     sections: Sections3DIn = Sections3DIn()
     loads: Loads3DIn = Loads3DIn()
     foundation: FoundationIn = FoundationIn(soil="stiff", footing_width=2.5, footing_length=2.5)
-    modes: int = Field(6, ge=1, le=12)
+    modes: int = Field(6, ge=2, le=12)
+    time_history: TimeHistory3DIn = TimeHistory3DIn()

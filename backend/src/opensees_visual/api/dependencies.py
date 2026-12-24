@@ -29,5 +29,8 @@ def get_analysis_service(
     return AnalysisService(solver, records)
 
 
-def get_analysis3d_service(solver: Annotated[StructuralSolver, Depends(get_solver)]) -> Analysis3DService:
-    return Analysis3DService(solver)  # type: ignore[arg-type]  # OpenSeesSolver implementa ambos puertos
+def get_analysis3d_service(
+    solver: Annotated[StructuralSolver, Depends(get_solver)],
+    records: Annotated[GroundMotionRepository, Depends(get_records)],
+) -> Analysis3DService:
+    return Analysis3DService(solver, records)  # type: ignore[arg-type]  # OpenSeesSolver implementa ambos puertos

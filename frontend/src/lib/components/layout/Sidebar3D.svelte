@@ -7,6 +7,7 @@
 	import SegmentedField from '$lib/components/form/SegmentedField.svelte';
 	import SelectField from '$lib/components/form/SelectField.svelte';
 	import SoilPicker from '$lib/components/form/SoilPicker.svelte';
+	import SwitchField from '$lib/components/form/SwitchField.svelte';
 	import * as Accordion from '$lib/components/ui/accordion';
 	import * as Alert from '$lib/components/ui/alert';
 	import { Button } from '$lib/components/ui/button';
@@ -26,7 +27,7 @@
 	const f = building3d.form;
 	const g = f.geometry;
 	const l = f.loads;
-	let openPanels = $state(['geometry', 'loads', 'foundation']);
+	let openPanels = $state(['geometry', 'loads', 'dynamics']);
 
 	const lateralOptions: { value: LateralKind; label: string }[] = [
 		{ value: 'seismic', label: 'Sismo' },
@@ -137,8 +138,26 @@
 				<Field.Description class="text-xs">B en X y L en Y. Seis resortes por zapata.</Field.Description>
 			</Panel>
 
-			<Panel value="dynamics" title="Dinámica" aside="{f.modes} modos">
-				<NumberField label="Modos" bind:value={f.modes} min={1} max={12} />
+			<Panel
+				value="dynamics"
+				title="Dinámica"
+				aside="{f.modes} modos{f.time_history.enabled ? ` · sismo en ${f.time_history.direction.toUpperCase()}` : ''}"
+			>
+				<NumberField label="Modos" bind:value={f.modes} min={2} max={12} />
+				<SwitchField label="Sismo en el tiempo" bind:checked={f.time_history.enabled} />
+				{#if f.time_history.enabled}
+					<SegmentedField
+						label="Dirección del sismo"
+						bind:value={f.time_history.direction}
+						options={directionOptions}
+					/>
+					<NumberField label="Escala del registro" bind:value={f.time_history.scale} step={0.1} />
+					<NumberField label="Duración" unit="s" bind:value={f.time_history.duration} step={5} />
+					<NumberField label="Amortiguamiento ξ" bind:value={f.time_history.damping} step={0.01} />
+					<Field.Description class="text-xs">
+						Registro de Tabas en la base. Con excentricidad de masa, el edificio también gira.
+					</Field.Description>
+				{/if}
 			</Panel>
 		</Accordion.Root>
 	</form>

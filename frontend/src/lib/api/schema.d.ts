@@ -124,6 +124,15 @@ export interface components {
              * @default 6
              */
             modes: number;
+            /** @default {
+             *       "enabled": true,
+             *       "record": "tabas_fn",
+             *       "scale": 0.3,
+             *       "duration": 20,
+             *       "damping": 0.05,
+             *       "direction": "y"
+             *     } */
+            time_history: components["schemas"]["TimeHistory3DIn"];
         };
         /** Analysis3DResponse */
         Analysis3DResponse: {
@@ -131,6 +140,7 @@ export interface components {
             static: components["schemas"]["Static3DOut"];
             /** Modes */
             modes: components["schemas"]["Mode3DOut"][];
+            time_history: components["schemas"]["TimeHistory3DOut"] | null;
             /** Checks */
             checks: components["schemas"]["CheckOut"][];
             summary: components["schemas"]["Summary3DOut"];
@@ -893,6 +903,76 @@ export interface components {
             fundamental_period: number | null;
             /** Solver Version */
             solver_version: string;
+        };
+        /** TimeHistory3DIn */
+        TimeHistory3DIn: {
+            /**
+             * Enabled
+             * @default true
+             */
+            enabled: boolean;
+            /**
+             * Record
+             * @default tabas_fn
+             */
+            record: string;
+            /**
+             * Scale
+             * @default 0.3
+             */
+            scale: number;
+            /**
+             * Duration
+             * @description [s]
+             * @default 20
+             */
+            duration: number;
+            /**
+             * Damping
+             * @description ξ de Rayleigh
+             * @default 0.05
+             */
+            damping: number;
+            /**
+             * Direction
+             * @default y
+             * @enum {string}
+             */
+            direction: "x" | "y";
+        };
+        /** TimeHistory3DOut */
+        TimeHistory3DOut: {
+            /** Record Key */
+            record_key: string;
+            /** Record Name */
+            record_name: string;
+            /** Pga */
+            pga: number;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "x" | "y";
+            /** Levels */
+            levels: number[];
+            /** Times */
+            times: number[];
+            /** Floors */
+            floors: number[][][];
+            /** Roof Displacement Mm */
+            roof_displacement_mm: number[];
+            /** Roof Rotation Mrad */
+            roof_rotation_mrad: number[];
+            /** Base Shear */
+            base_shear: number[];
+            /** Ground Acceleration */
+            ground_acceleration: number[];
+            /** Max Roof Displacement Mm */
+            max_roof_displacement_mm: number;
+            /** Max Roof Rotation Mrad */
+            max_roof_rotation_mrad: number;
+            /** Max Base Shear */
+            max_base_shear: number;
         };
         /** TimeHistoryIn */
         TimeHistoryIn: {

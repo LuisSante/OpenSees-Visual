@@ -124,3 +124,47 @@ export function slabGrid(r: Analysis3DResponse): { levels: number[][]; indices: 
 	// los nudos llegan ordenados por eje Y y luego por eje X, igual que la cuadrícula
 	return { levels: [...byLevel.entries()].sort((p, q) => p[0] - q[0]).map(([, ids]) => ids), indices };
 }
+
+export type TimeHistory3D = NonNullable<Analysis3DResponse['time_history']>;
+
+/** Movimiento de cada losa [ux, uy, rz] en el instante t, interpolado entre los cuadros guardados. */
+export function floorMotionAt(th: TimeHistory3D, time: number): number[][] {
+	const n = th.times.length;
+	if (n === 0) return [];
+	const dt = n > 1 ? th.times[1] - th.times[0] : 1;
+	const s = Math.min(n - 1, Math.max(0, (time - th.times[0]) / dt));
+	const k = Math.min(n - 2, Math.floor(s));
+	if (k < 0) return th.floors[0];
+	const a = s - k;
+	return th.floors[k].map((u, i) => u.map((v, c) => v + a * (th.floors[k + 1][i][c] - v)));
+}
+
+/**
+ * Desplazamiento horizontal de todos los nudos a partir del movimiento de las losas: con diafragma
+ * rígido, u = u_cm + rz × (r − r_cm). La base (nivel 0) queda fija en el dibujo.
+ */
+export function seismicField(r: Analysis3DResponse, th: TimeHistory3D, time: number): Map<number, Vec3> {
+	const motion = floorMotionAt(th, time);
+	const byLevel = new Map(th.levels.map((level, i) => [level, i]));
+	const centers = new Map(r.model.diaphragms.map((d) => [d.level, d]));
+	const out = new Map<number, Vec3>();
+	for (const n of r.model.nodes) {
+		const i = byLevel.get(n.level);
+		const d = centers.get(n.level);
+		if (i === undefined || !d) continue;
+		const [ux, uy, rz] = motion[i];
+		out.set(n.id, toThree(ux - rz * (n.y - d.y), uy + rz * (n.x - d.x), 0));
+	}
+	return out;
+}
+
+/** Mayor desplazamiento horizontal de cualquier nudo durante todo el registro (para amplificar). */
+export function seismicPeak(r: Analysis3DResponse, th: TimeHistory3D): number {
+	const lx = r.model.bays_x * r.model.span_x;
+	const ly = r.model.bays_y * r.model.span_y;
+	const reach = Math.hypot(lx, ly); // brazo máximo desde el centro de masa (cota superior)
+	let peak = 0;
+	for (const frame of th.floors)
+		for (const [ux, uy, rz] of frame) peak = Math.max(peak, Math.hypot(ux, uy) + Math.abs(rz) * reach);
+	return peak;
+}

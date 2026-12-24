@@ -5,9 +5,16 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from opensees_visual.domain.loads import StoryForce
-from opensees_visual.domain.loads.lateral3d import LateralCase3D
+from opensees_visual.domain.loads.lateral3d import Direction, LateralCase3D
 from opensees_visual.domain.model import FoundationSprings, Frame2D, Frame3D
-from opensees_visual.domain.results import Modal3DResult, ModalResult, Static3DResult, StaticResult, TimeHistoryResult
+from opensees_visual.domain.results import (
+    Modal3DResult,
+    ModalResult,
+    Static3DResult,
+    StaticResult,
+    TimeHistory3DResult,
+    TimeHistoryResult,
+)
 from opensees_visual.domain.soil.springs3d import FoundationSprings3D
 from opensees_visual.records import GroundMotion
 
@@ -57,3 +64,14 @@ class Frame3DSolver(ABC):
     @abstractmethod
     def run_modal_3d(self, frame: Frame3D, springs: FoundationSprings3D | None, n_modes: int) -> Modal3DResult:
         """Modos con masas traslacionales y rotacional en el centro de masa de cada losa."""
+
+    @abstractmethod
+    def run_time_history_3d(
+        self,
+        frame: Frame3D,
+        springs: FoundationSprings3D | None,
+        request: TimeHistoryRequest,
+        omegas: tuple[float, float],
+        direction: Direction,
+    ) -> TimeHistory3DResult:
+        """Gravedad constante + registro sísmico aplicado en la base en una dirección de planta."""

@@ -73,7 +73,7 @@
 				<Button variant="outline" size="sm" class="flex-1" onclick={() => frameNonce++}>
 					<Maximize /> Encuadrar
 				</Button>
-				{#if viewer3d.mode !== null}
+				{#if viewer3d.mode !== null || viewer3d.seismic}
 					<Button
 						variant="outline"
 						size="icon-sm"
@@ -88,7 +88,14 @@
 
 		<!-- leyenda -->
 		<Card.Root size="sm" class="absolute bottom-3 left-3 gap-1.5 bg-card/90 px-3 py-2 backdrop-blur">
-			{#if mode}
+			{#if viewer3d.seismic && r.time_history}
+				<Card.Title class="eyebrow text-[10px]">
+					Sismo en {r.time_history.direction.toUpperCase()} · {r.time_history.record_name}
+				</Card.Title>
+				<p class="font-mono text-xs text-ink-2">
+					deformada ×{fixed(viewer3d.scale, 1)} sobre la escala automática · colores: utilización estática
+				</p>
+			{:else if mode}
 				<Card.Title class="eyebrow text-[10px]">Modo {mode.number} · {DOMINANT[mode.dominant]}</Card.Title>
 				<p class="font-mono text-xs text-ink-2">
 					T = {fixed(mode.period, 3)} s · masa X {fixed(mode.participation[0] * 100, 0)} % · Y {fixed(

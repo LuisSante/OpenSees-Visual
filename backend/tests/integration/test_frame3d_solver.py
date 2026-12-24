@@ -2,7 +2,7 @@
 
 import pytest
 
-from opensees_visual.api.dependencies import get_solver
+from opensees_visual.api.dependencies import get_records, get_solver
 from opensees_visual.domain.builders import Building3DSpec, BuildingSpec, Frame3DBuilder, FrameBuilder
 from opensees_visual.domain.loads import StoryForce, WindLoadProvider
 from opensees_visual.domain.loads.lateral3d import LateralCase3D, seismic_case
@@ -61,7 +61,7 @@ def test_equilibrium_with_soil_and_eccentricity():
 
 
 def test_service_defaults_pass_checks_and_eccentricity_adds_torsion():
-    service = Analysis3DService(SOLVER)
+    service = Analysis3DService(SOLVER, get_records())
     base = service.analyze(Analysis3DRequest())
     assert all(c.status in ("ok", "warn") for c in base.checks)
     assert base.summary.torsion_ratio == pytest.approx(1.0, abs=0.01)
@@ -88,6 +88,28 @@ def test_http_contract():
 def test_modal_on_low_buildings(stories, modes):
     """Pocos pisos: se piden casi tantos modos como GDL con masa (3 por losa)."""
     req = Analysis3DRequest.model_validate({"geometry": {"stories": stories, "bays_x": 2, "bays_y": 2}, "modes": modes})
-    res = Analysis3DService(SOLVER).analyze(req)
+    res = Analysis3DService(SOLVER, get_records()).analyze(req)
     assert len(res.modes) == min(modes, 3 * stories)
     assert all(m.period > 0 for m in res.modes)
+
+
+def test_time_history_3d_and_dynamic_torsion():
+    service = Analysis3DService(SOLVER, get_records())
+    base = service.analyze(Analysis3DRequest.model_validate({"time_history": {"duration": 8}})).time_history
+    assert base is not None and base.direction == "y"
+    assert len(base.floors[0]) == len(base.levels) == 5
+    assert base.max_roof_displacement_mm > 1
+    assert base.max_roof_rotation_mrad < 1e-6  # simétrico: no gira
+    assert base.max_base_shear > 100
+
+    eccentric = service.analyze(
+        Analysis3DRequest.model_validate({"loads": {"mass_eccentricity": 0.2}, "time_history": {"duration": 8}})
+    ).time_history
+    assert (
+        eccentric.max_roof_rotation_mrad > 0.1
+    )  # con el centro de masa desplazado, el sismo en Y hace girar el edificio
+
+
+def test_time_history_can_be_disabled():
+    req = Analysis3DRequest.model_validate({"time_history": {"enabled": False}})
+    assert Analysis3DService(SOLVER, get_records()).analyze(req).time_history is None

@@ -24,7 +24,15 @@ export function default3DForm() {
 			cs: 0.12
 		},
 		foundation: { soil: 'stiff' as SoilKey, footing_width: 2.5, footing_length: 2.5 },
-		modes: 6
+		modes: 6,
+		time_history: {
+			enabled: true,
+			record: 'tabas_fn',
+			scale: 0.3,
+			duration: 20,
+			damping: 0.05,
+			direction: 'y' as Direction
+		}
 	};
 }
 

@@ -3,11 +3,12 @@
 import math
 from types import ModuleType
 
-from opensees_visual.domain.loads.lateral3d import LateralCase3D
+from opensees_visual.domain.loads.lateral3d import Direction, LateralCase3D, no_lateral
 from opensees_visual.domain.model import ElementKind3D, Frame3D
-from opensees_visual.domain.results import Modal3DResult, Mode3D, Static3DResult
+from opensees_visual.domain.results import Modal3DResult, Mode3D, Static3DResult, TimeHistory3DResult
 from opensees_visual.domain.soil.springs3d import FoundationSprings3D
 from opensees_visual.errors import SolverError
+from opensees_visual.solver.ports import TimeHistoryRequest
 
 SOIL_TAG_OFFSET = 10_000
 PATTERN_TAG = 1
@@ -19,6 +20,8 @@ TRANSF = {
     ElementKind3D.BEAM_Y: (3, (1, 0, 0)),
 }
 SPRING_MATS = range(201, 207)
+MOTION_SERIES_TAG, MOTION_PATTERN_TAG = 2, 2
+G = 9.81
 
 
 class Frame3DWriter:
@@ -178,3 +181,59 @@ def _eigen(ops: ModuleType, n: int) -> list[float]:
         return ops.eigen("-fullGenLapack", n)
     except Exception as exc:  # pragma: no cover
         raise SolverError("El análisis modal 3D falló") from exc
+
+
+def run_time_history(
+    ops: ModuleType,
+    frame: Frame3D,
+    springs: FoundationSprings3D | None,
+    req: TimeHistoryRequest,
+    omegas: tuple[float, float],
+    direction: Direction,
+) -> TimeHistory3DResult:
+    """Gravedad constante + aceleración uniforme en la base en X o en Y (Newmark, Rayleigh en modos 1 y 2)."""
+    writer = Frame3DWriter(ops)
+    supports = writer.write(frame, springs)
+    writer.loads(frame, no_lateral(direction))
+    writer.configure()
+    ops.integrator("LoadControl", 1.0)
+    ops.algorithm("Linear")
+    ops.analysis("Static")
+    if ops.analyze(1) != 0:
+        raise SolverError("Falló la aplicación de la gravedad")
+    ops.loadConst("-time", 0.0)
+    ops.wipeAnalysis()
+
+    w1, w2 = omegas
+    ops.rayleigh(req.damping_ratio * 2 * w1 * w2 / (w1 + w2), 0.0, 0.0, req.damping_ratio * 2 / (w1 + w2))
+    m = req.motion
+    steps = min(len(m.accelerations), int(round(req.duration / m.dt)))
+    ops.timeSeries(
+        "Path", MOTION_SERIES_TAG, "-dt", m.dt, "-values", *m.accelerations[:steps], "-factor", G * req.scale
+    )
+    dof = 1 if direction == "x" else 2
+    ops.pattern("UniformExcitation", MOTION_PATTERN_TAG, dof, "-accel", MOTION_SERIES_TAG)
+    writer.configure()
+    ops.integrator("Newmark", 0.5, 0.25)
+    ops.algorithm("Linear", "-factorOnce")  # lineal: la matriz efectiva no cambia, se factoriza una vez
+    ops.analysis("Transient")
+
+    every = max(1, round(1 / (req.frames_per_second * m.dt)))
+    pga = max(abs(a) for a in m.accelerations[:steps]) * req.scale
+    out = TimeHistory3DResult(tuple(d.level for d in frame.diaphragms), [], [], [], [], pga)
+    for k in range(steps):
+        if ops.analyze(1, m.dt) != 0:
+            raise SolverError(f"El análisis dinámico 3D falló en t = {k * m.dt:.2f} s")
+        if k % every:
+            continue
+        ops.reactions("-dynamic")
+        out.times.append(round(ops.getTime(), 4))
+        out.floors.append(
+            [
+                (round(u[0], 7), round(u[1], 7), round(u[5], 9))
+                for u in (ops.nodeDisp(d.node_id) for d in frame.diaphragms)
+            ]
+        )
+        out.base_shear.append(-sum(ops.nodeReaction(r, dof) for r in supports.values()))
+        out.ground_acceleration.append(m.accelerations[k] * req.scale)
+    return out

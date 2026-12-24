@@ -13,10 +13,11 @@ from opensees_visual.domain.postprocessing.response3d import (
 from opensees_visual.domain.results import Mode3D
 from opensees_visual.domain.soil import get_soil
 from opensees_visual.domain.soil.springs3d import springs_3d
+from opensees_visual.records import GroundMotionRepository
 from opensees_visual.schemas import responses3d as r
 from opensees_visual.schemas.requests3d import Analysis3DRequest
 from opensees_visual.schemas.responses import CheckOut, FootingGeometryOut, SoilOut
-from opensees_visual.solver import Frame3DSolver
+from opensees_visual.solver import Frame3DSolver, TimeHistoryRequest
 
 from .mappers import to_section
 
@@ -24,8 +25,10 @@ TORSION_LIMIT = 1.4  # Δmáx/Δcentro: irregularidad torsional extrema (ASCE 7,
 
 
 class Analysis3DService:
-    def __init__(self, solver: Frame3DSolver, builder: Frame3DBuilder | None = None) -> None:
-        self.solver = solver
+    def __init__(
+        self, solver: Frame3DSolver, records: GroundMotionRepository, builder: Frame3DBuilder | None = None
+    ) -> None:
+        self.solver, self.records = solver, records
         self.builder = builder or Frame3DBuilder()
 
     def analyze(self, req: Analysis3DRequest) -> r.Analysis3DResponse:
@@ -53,6 +56,37 @@ class Analysis3DService:
 
         static = self.solver.run_static_3d(frame, springs, case)
         modal = self.solver.run_modal_3d(frame, springs, req.modes)
+        th_cfg, time_history = req.time_history, None
+        if th_cfg.enabled:
+            motion = self.records.get(th_cfg.record)
+            th = self.solver.run_time_history_3d(
+                frame,
+                springs,
+                TimeHistoryRequest(
+                    motion=motion, scale=th_cfg.scale, duration=th_cfg.duration, damping_ratio=th_cfg.damping
+                ),
+                omegas=(modal.modes[0].omega, modal.modes[1].omega),
+                direction=th_cfg.direction,
+            )
+            comp = 0 if th_cfg.direction == "x" else 1
+            roof = [1000 * f[-1][comp] for f in th.floors]
+            rotation = [1000 * f[-1][2] for f in th.floors]
+            time_history = r.TimeHistory3DOut(
+                record_key=motion.key,
+                record_name=motion.name,
+                pga=th.pga,
+                direction=th_cfg.direction,
+                levels=list(th.levels),
+                times=th.times,
+                floors=[[list(u) for u in f] for f in th.floors],
+                roof_displacement_mm=roof,
+                roof_rotation_mrad=rotation,
+                base_shear=th.base_shear,
+                ground_acceleration=th.ground_acceleration,
+                max_roof_displacement_mm=max(map(abs, roof), default=0.0),
+                max_roof_rotation_mrad=max(map(abs, rotation), default=0.0),
+                max_base_shear=max(map(abs, th.base_shear), default=0.0),
+            )
         members = member_responses_3d(frame, static)
         footings = footing_responses_3d(frame, static, footing, soil)
         drifts = story_drifts_3d(frame, static, case.direction)
@@ -120,6 +154,7 @@ class Analysis3DService:
                 ],
             ),
             modes=[self._mode(m) for m in modal.modes],
+            time_history=time_history,
             checks=[
                 CheckOut(
                     key=c.key,

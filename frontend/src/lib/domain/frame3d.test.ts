@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { Vector3 } from 'three';
 import type { Analysis3DResponse, Element3DOut } from '$lib/api/types';
-import { autoAmplification, memberMatrix, slabGrid, toThree, type Vec3 } from './frame3d';
+import {
+	autoAmplification,
+	floorMotionAt,
+	memberMatrix,
+	seismicField,
+	slabGrid,
+	toThree,
+	type TimeHistory3D,
+	type Vec3
+} from './frame3d';
 
 const element = (kind: Element3DOut['kind'], b = 0.3, h = 0.6): Element3DOut => ({
 	id: 1,
@@ -80,5 +89,42 @@ describe('slabGrid', () => {
 		expect(levels[0]).toEqual([7, 8, 9, 10, 11, 12]);
 		expect(indices).toHaveLength(2 * 2 * 3);
 		expect(Math.max(...indices)).toBe(5);
+	});
+});
+
+describe('sismo 3D', () => {
+	const th = {
+		levels: [1],
+		times: [0, 0.04],
+		floors: [[[0, 0, 0]], [[0.01, 0, 0.001]]]
+	} as unknown as TimeHistory3D;
+	const r = {
+		model: {
+			nodes: [
+				{ id: 1, x: 0, y: 0, z: 0, level: 0, is_support: true },
+				{ id: 2, x: 0, y: 0, z: 3, level: 1, is_support: false },
+				{ id: 3, x: 4, y: 2, z: 3, level: 1, is_support: false }
+			],
+			diaphragms: [{ level: 1, x: 2, y: 1, z: 3, mass: 1 }],
+			bays_x: 1,
+			bays_y: 1,
+			span_x: 4,
+			span_y: 2
+		}
+	} as unknown as Analysis3DResponse;
+
+	it('interpola el movimiento de la losa entre cuadros', () => {
+		expect(floorMotionAt(th, 0.02)[0]).toEqual([0.005, 0, 0.0005]);
+		expect(floorMotionAt(th, 9)[0]).toEqual([0.01, 0, 0.001]);
+	});
+
+	it('mueve los nudos como cuerpo rígido: u = u_cm + rz × (r − r_cm)', () => {
+		const f = seismicField(r, th, 0.04);
+		expect(f.has(1)).toBe(false); // la base no se mueve
+		// nudo 3 a (+2, +1) del centro: ux = 0.01 − 0.001·1, uy = 0 + 0.001·2 → Three (x, 0, −y)
+		const [x, y, z] = f.get(3)!;
+		expect(x).toBeCloseTo(0.009);
+		expect(y).toBe(0);
+		expect(z).toBeCloseTo(-0.002);
 	});
 });
