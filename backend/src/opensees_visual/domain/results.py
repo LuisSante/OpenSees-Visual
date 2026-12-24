@@ -38,3 +38,31 @@ class TimeHistoryResult:
     base_shear: list[float]  # [kN]
     ground_acceleration: list[float]  # [g]
     pga: float = 0.0  # [g] del registro escalado, en todo el tramo analizado
+
+
+Vector6 = tuple[float, float, float, float, float, float]  # ux, uy, uz, rx, ry, rz
+
+
+@dataclass(frozen=True)
+class Static3DResult:
+    displacements: dict[int, Vector6]
+    element_forces: dict[int, tuple[float, ...]]  # 12 fuerzas locales: N Vy Vz T My Mz en i y en j
+    support_reactions: dict[int, Vector6]  # por nodo de base: lo que el apoyo ejerce sobre la estructura
+    diaphragm_displacements: dict[int, Vector6]  # por nivel, en el centro de masa
+
+
+@dataclass(frozen=True)
+class Mode3D:
+    number: int
+    omega: float
+    shape: dict[int, Vector6]  # nudos estructurales
+    participation: tuple[float, float, float]  # razón de masa efectiva en X, Y y giro Z
+
+    @property
+    def period(self) -> float:
+        return 2 * 3.141592653589793 / self.omega
+
+
+@dataclass(frozen=True)
+class Modal3DResult:
+    modes: tuple[Mode3D, ...]

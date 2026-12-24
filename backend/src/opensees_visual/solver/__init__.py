@@ -1,3 +1,3 @@
-from .ports import StructuralSolver, TimeHistoryRequest
+from .ports import Frame3DSolver, StructuralSolver, TimeHistoryRequest
 
-__all__ = ["StructuralSolver", "TimeHistoryRequest"]
+__all__ = ["Frame3DSolver", "StructuralSolver", "TimeHistoryRequest"]

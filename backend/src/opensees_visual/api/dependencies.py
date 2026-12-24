@@ -7,7 +7,7 @@ from fastapi import Depends
 
 from opensees_visual.config import get_settings
 from opensees_visual.records import FileGroundMotionRepository, GroundMotionRepository
-from opensees_visual.services import AnalysisService
+from opensees_visual.services import Analysis3DService, AnalysisService
 from opensees_visual.solver import StructuralSolver
 from opensees_visual.solver.opensees import OpenSeesSolver
 
@@ -27,3 +27,7 @@ def get_analysis_service(
     records: Annotated[GroundMotionRepository, Depends(get_records)],
 ) -> AnalysisService:
     return AnalysisService(solver, records)
+
+
+def get_analysis3d_service(solver: Annotated[StructuralSolver, Depends(get_solver)]) -> Analysis3DService:
+    return Analysis3DService(solver)  # type: ignore[arg-type]  # OpenSeesSolver implementa ambos puertos

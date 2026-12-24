@@ -55,10 +55,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/analyses3d": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Analizar un edificio en 3D (prototipo) */
+        post: operations["create_analysis_3d_api_v1_analyses3d_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Analysis3DRequest */
+        Analysis3DRequest: {
+            /** @default {
+             *       "stories": 5,
+             *       "bays_x": 3,
+             *       "bays_y": 2,
+             *       "span_x": 6,
+             *       "span_y": 5,
+             *       "story_height": 3,
+             *       "first_story_height": 3.5
+             *     } */
+            geometry: components["schemas"]["Geometry3DIn"];
+            /** @default {
+             *       "fc": 28
+             *     } */
+            material: components["schemas"]["MaterialIn"];
+            /** @default {
+             *       "column": {
+             *         "b": 0.5,
+             *         "h": 0.5
+             *       },
+             *       "beam": {
+             *         "b": 0.3,
+             *         "h": 0.55
+             *       }
+             *     } */
+            sections: components["schemas"]["Sections3DIn"];
+            /** @default {
+             *       "floor": 5,
+             *       "mass_eccentricity": 0,
+             *       "lateral": "seismic",
+             *       "direction": "y",
+             *       "wind_speed": 35,
+             *       "exposure": "suburban",
+             *       "cs": 0.12
+             *     } */
+            loads: components["schemas"]["Loads3DIn"];
+            /** @default {
+             *       "soil": "stiff",
+             *       "footing_width": 2.5,
+             *       "footing_length": 2.5
+             *     } */
+            foundation: components["schemas"]["FoundationIn"];
+            /**
+             * Modes
+             * @default 6
+             */
+            modes: number;
+        };
+        /** Analysis3DResponse */
+        Analysis3DResponse: {
+            model: components["schemas"]["Model3DOut"];
+            static: components["schemas"]["Static3DOut"];
+            /** Modes */
+            modes: components["schemas"]["Mode3DOut"][];
+            /** Checks */
+            checks: components["schemas"]["CheckOut"][];
+            summary: components["schemas"]["Summary3DOut"];
+        };
         /** AnalysisRequest */
         AnalysisRequest: {
             /** @default {
@@ -156,6 +232,19 @@ export interface components {
             /** Detail */
             detail: string;
         };
+        /** DiaphragmOut */
+        DiaphragmOut: {
+            /** Level */
+            level: number;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /** Z */
+            z: number;
+            /** Mass */
+            mass: number;
+        };
         /** DynamicsIn */
         DynamicsIn: {
             /**
@@ -171,6 +260,28 @@ export interface components {
              *       "damping": 0.05
              *     } */
             time_history: components["schemas"]["TimeHistoryIn"];
+        };
+        /** Element3DOut */
+        Element3DOut: {
+            /** Id */
+            id: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "column" | "beam_x" | "beam_y";
+            /** Node I */
+            node_i: number;
+            /** Node J */
+            node_j: number;
+            /** Story */
+            story: number;
+            /** Length */
+            length: number;
+            /** B */
+            b: number;
+            /** H */
+            h: number;
         };
         /** ElementOut */
         ElementOut: {
@@ -205,6 +316,21 @@ export interface components {
             label: string;
             /** Alpha */
             alpha: number;
+        };
+        /** Footing3DOut */
+        Footing3DOut: {
+            /** Node Id */
+            node_id: number;
+            /** Axial */
+            axial: number;
+            /** Max Pressure */
+            max_pressure: number;
+            /** Min Pressure */
+            min_pressure: number;
+            /** Settlement Mm */
+            settlement_mm: number;
+            /** Ok */
+            ok: boolean;
         };
         /** FootingGeometryOut */
         FootingGeometryOut: {
@@ -257,6 +383,48 @@ export interface components {
              */
             footing_length: number;
         };
+        /** Geometry3DIn */
+        Geometry3DIn: {
+            /**
+             * Stories
+             * @default 5
+             */
+            stories: number;
+            /**
+             * Bays X
+             * @default 3
+             */
+            bays_x: number;
+            /**
+             * Bays Y
+             * @default 2
+             */
+            bays_y: number;
+            /**
+             * Span X
+             * @description luz de vano en X [m]
+             * @default 6
+             */
+            span_x: number;
+            /**
+             * Span Y
+             * @description luz de vano en Y [m]
+             * @default 5
+             */
+            span_y: number;
+            /**
+             * Story Height
+             * @description altura de pisos típicos [m]
+             * @default 3
+             */
+            story_height: number;
+            /**
+             * First Story Height
+             * @description altura del primer piso [m]
+             * @default 3.5
+             */
+            first_story_height: number;
+        };
         /** GeometryIn */
         GeometryIn: {
             /**
@@ -303,6 +471,51 @@ export interface components {
             /** Solver Version */
             solver_version: string;
         };
+        /** Loads3DIn */
+        Loads3DIn: {
+            /**
+             * Floor
+             * @description carga de losa [kPa]
+             * @default 5
+             */
+            floor: number;
+            /**
+             * Mass Eccentricity
+             * @description centro de masa desplazado en X [fracción]
+             * @default 0
+             */
+            mass_eccentricity: number;
+            /**
+             * Lateral
+             * @default seismic
+             * @enum {string}
+             */
+            lateral: "wind" | "seismic" | "none";
+            /**
+             * Direction
+             * @default y
+             * @enum {string}
+             */
+            direction: "x" | "y";
+            /**
+             * Wind Speed
+             * @description [m/s]
+             * @default 35
+             */
+            wind_speed: number;
+            /**
+             * Exposure
+             * @default suburban
+             * @enum {string}
+             */
+            exposure: "open" | "suburban" | "urban";
+            /**
+             * Cs
+             * @description coeficiente sísmico
+             * @default 0.12
+             */
+            cs: number;
+        };
         /** LoadsIn */
         LoadsIn: {
             /**
@@ -337,6 +550,21 @@ export interface components {
              */
             fc: number;
         };
+        /** Member3DOut */
+        Member3DOut: {
+            /** Id */
+            id: number;
+            /** Axial */
+            axial: number;
+            /** Moment Strong */
+            moment_strong: number;
+            /** Moment Weak */
+            moment_weak: number;
+            /** Torsion */
+            torsion: number;
+            /** Utilization */
+            utilization: number;
+        };
         /** MemberOut */
         MemberOut: {
             /** Id */
@@ -350,6 +578,26 @@ export interface components {
             /** Utilization */
             utilization: number;
         };
+        /** Mode3DOut */
+        Mode3DOut: {
+            /** Number */
+            number: number;
+            /** Period */
+            period: number;
+            /** Frequency */
+            frequency: number;
+            /**
+             * Dominant
+             * @enum {string}
+             */
+            dominant: "x" | "y" | "torsion";
+            /** Participation */
+            participation: number[];
+            /** Shape */
+            shape: {
+                [key: string]: number[];
+            };
+        };
         /** ModeOut */
         ModeOut: {
             /** Number */
@@ -362,6 +610,27 @@ export interface components {
             shape: {
                 [key: string]: number[];
             };
+        };
+        /** Model3DOut */
+        Model3DOut: {
+            /** Nodes */
+            nodes: components["schemas"]["Node3DOut"][];
+            /** Elements */
+            elements: components["schemas"]["Element3DOut"][];
+            /** Diaphragms */
+            diaphragms: components["schemas"]["DiaphragmOut"][];
+            /** Elevations */
+            elevations: number[];
+            /** Bays X */
+            bays_x: number;
+            /** Bays Y */
+            bays_y: number;
+            /** Span X */
+            span_x: number;
+            /** Span Y */
+            span_y: number;
+            soil: components["schemas"]["SoilOut"];
+            footing: components["schemas"]["FootingGeometryOut"];
         };
         /** ModelOut */
         ModelOut: {
@@ -380,6 +649,21 @@ export interface components {
             soil: components["schemas"]["SoilOut"];
             footing: components["schemas"]["FootingGeometryOut"];
             springs: components["schemas"]["SpringsOut"] | null;
+        };
+        /** Node3DOut */
+        Node3DOut: {
+            /** Id */
+            id: number;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /** Z */
+            z: number;
+            /** Level */
+            level: number;
+            /** Is Support */
+            is_support: boolean;
         };
         /** NodeOut */
         NodeOut: {
@@ -433,6 +717,19 @@ export interface components {
             /** Section Modulus */
             section_modulus: number;
         };
+        /** Sections3DIn */
+        Sections3DIn: {
+            /** @default {
+             *       "b": 0.5,
+             *       "h": 0.5
+             *     } */
+            column: components["schemas"]["SectionIn"];
+            /** @default {
+             *       "b": 0.3,
+             *       "h": 0.55
+             *     } */
+            beam: components["schemas"]["SectionIn"];
+        };
         /** SectionsIn */
         SectionsIn: {
             /** @default {
@@ -484,6 +781,33 @@ export interface components {
             /** Rocking */
             rocking: number;
         };
+        /** Static3DOut */
+        Static3DOut: {
+            /**
+             * Lateral Kind
+             * @enum {string}
+             */
+            lateral_kind: "wind" | "seismic" | "none";
+            /** Lateral Label */
+            lateral_label: string;
+            /**
+             * Direction
+             * @enum {string}
+             */
+            direction: "x" | "y";
+            /** Story Forces */
+            story_forces: number[];
+            /** Displacements */
+            displacements: {
+                [key: string]: number[];
+            };
+            /** Members */
+            members: components["schemas"]["Member3DOut"][];
+            /** Footings */
+            footings: components["schemas"]["Footing3DOut"][];
+            /** Drifts */
+            drifts: components["schemas"]["StoryDriftOut"][];
+        };
         /** StaticOut */
         StaticOut: {
             /**
@@ -506,6 +830,19 @@ export interface components {
             /** Drifts */
             drifts: number[];
         };
+        /** StoryDriftOut */
+        StoryDriftOut: {
+            /** Level */
+            level: number;
+            /** Center */
+            center: number;
+            /** Max Edge */
+            max_edge: number;
+            /** Rotation */
+            rotation: number;
+            /** Torsion Ratio */
+            torsion_ratio: number;
+        };
         /** StoryForceOut */
         StoryForceOut: {
             /** Level */
@@ -516,6 +853,27 @@ export interface components {
             force: number;
             /** Pressure */
             pressure: number | null;
+        };
+        /** Summary3DOut */
+        Summary3DOut: {
+            /** Roof Displacement Mm */
+            roof_displacement_mm: number;
+            /** Max Drift */
+            max_drift: number;
+            /** Torsion Ratio */
+            torsion_ratio: number;
+            /** Base Shear */
+            base_shear: number;
+            /** Total Weight */
+            total_weight: number;
+            /** Max Utilization */
+            max_utilization: number;
+            /** Max Bearing Pressure */
+            max_bearing_pressure: number;
+            /** Fundamental Period */
+            fundamental_period: number;
+            /** Solver Version */
+            solver_version: string;
         };
         /** SummaryOut */
         SummaryOut: {
@@ -696,6 +1054,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnalysisResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_analysis_3d_api_v1_analyses3d_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Analysis3DRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Analysis3DResponse"];
                 };
             };
             /** @description Validation Error */

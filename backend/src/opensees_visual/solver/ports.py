@@ -5,8 +5,10 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from opensees_visual.domain.loads import StoryForce
-from opensees_visual.domain.model import FoundationSprings, Frame2D
-from opensees_visual.domain.results import ModalResult, StaticResult, TimeHistoryResult
+from opensees_visual.domain.loads.lateral3d import LateralCase3D
+from opensees_visual.domain.model import FoundationSprings, Frame2D, Frame3D
+from opensees_visual.domain.results import Modal3DResult, ModalResult, Static3DResult, StaticResult, TimeHistoryResult
+from opensees_visual.domain.soil.springs3d import FoundationSprings3D
 from opensees_visual.records import GroundMotion
 
 
@@ -41,3 +43,17 @@ class StructuralSolver(ABC):
         omegas: tuple[float, float],
     ) -> TimeHistoryResult:
         """Gravedad constante + aceleración en la base; omegas de los modos 1 y 2 para Rayleigh."""
+
+
+class Frame3DSolver(ABC):
+    """Puerto del análisis espacial. Cada llamada construye el modelo desde cero."""
+
+    @abstractmethod
+    def run_static_3d(
+        self, frame: Frame3D, springs: FoundationSprings3D | None, lateral: LateralCase3D
+    ) -> Static3DResult:
+        """Gravedad de losas + fuerzas laterales por piso, análisis lineal."""
+
+    @abstractmethod
+    def run_modal_3d(self, frame: Frame3D, springs: FoundationSprings3D | None, n_modes: int) -> Modal3DResult:
+        """Modos con masas traslacionales y rotacional en el centro de masa de cada losa."""

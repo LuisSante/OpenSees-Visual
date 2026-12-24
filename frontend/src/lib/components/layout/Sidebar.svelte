@@ -12,6 +12,7 @@
 	import { Checkbox } from '$lib/components/ui/checkbox';
 	import { Label } from '$lib/components/ui/label';
 	import { Spinner } from '$lib/components/ui/spinner';
+	import DimensionSwitch from './DimensionSwitch.svelte';
 	import { analysis } from '$lib/state/analysis.svelte';
 
 	let { onanalyze }: { onanalyze: () => void } = $props();
@@ -30,9 +31,12 @@
 
 <Card.Root class="grid min-h-0 grid-rows-[auto_1fr_auto] gap-0 py-0">
 	<Card.Header class="gap-0.5 border-b px-4 pt-3 pb-[11px] [.border-b]:pb-[11px]">
-		<Card.Title class="text-base font-bold tracking-[-0.02em]">
-			<h1>OpenSees Visual</h1>
-		</Card.Title>
+		<div class="flex items-center justify-between gap-2">
+			<Card.Title class="text-base font-bold tracking-[-0.02em]">
+				<h1>OpenSees Visual</h1>
+			</Card.Title>
+			<DimensionSwitch />
+		</div>
 		<Card.Description class="eyebrow text-[10px] text-ink-faint">Pórtico 2D · concreto · suelo</Card.Description>
 	</Card.Header>
 

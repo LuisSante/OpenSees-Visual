@@ -27,3 +27,18 @@ class RectangularSection:
     @property
     def section_modulus(self) -> float:
         return self.b * self.h**2 / 6.0
+
+    @property
+    def inertia_weak(self) -> float:
+        """Inercia alrededor del eje débil (flexión en la dirección de b)."""
+        return self.h * self.b**3 / 12.0
+
+    @property
+    def section_modulus_weak(self) -> float:
+        return self.h * self.b**2 / 6.0
+
+    @property
+    def torsion_constant(self) -> float:
+        """Constante de Saint-Venant de un rectángulo (aproximación de Roark)."""
+        a, c = max(self.b, self.h), min(self.b, self.h)
+        return a * c**3 * (1 / 3 - 0.21 * c / a * (1 - c**4 / (12 * a**4)))

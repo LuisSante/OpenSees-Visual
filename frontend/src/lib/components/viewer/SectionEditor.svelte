@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import X from '@lucide/svelte/icons/x';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Button } from '$lib/components/ui/button';
@@ -26,8 +27,9 @@
 		onclose: () => void;
 	} = $props();
 
-	let b = $state(el.b);
-	let h = $state(el.h);
+	// copia inicial editable: el editor se vuelve a montar al elegir otro elemento
+	let b = $state(untrack(() => el.b));
+	let h = $state(untrack(() => el.h));
 	const noun = $derived(el.kind === 'beam' ? 'vigas' : 'columnas');
 	const fields = [
 		{ key: 'b', label: 'Ancho b' },

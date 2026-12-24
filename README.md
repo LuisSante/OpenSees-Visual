@@ -1,9 +1,9 @@
 # OpenSees Visual
 
-Análisis y visualización interactiva de pórticos 2D de concreto sobre suelo, usando un **OpenSees compilado localmente** como motor de cálculo.
+Análisis y visualización interactiva de pórticos de concreto sobre suelo, en 2D y en 3D (prototipo), usando un **OpenSees compilado localmente** como motor de cálculo.
 
 - **Backend:** FastAPI, arquitectura hexagonal (dominio puro → puerto `StructuralSolver` → adaptador OpenSees).
-- **Frontend:** SvelteKit 2 + Svelte 5 (runes) + D3 + Tailwind CSS 4 + shadcn-svelte, SPA estática con tipos generados desde el OpenAPI.
+- **Frontend:** SvelteKit 2 + Svelte 5 (runes) + D3 + Threlte (Three.js) + Tailwind CSS 4 + shadcn-svelte, SPA estática con tipos generados desde el OpenAPI.
 
 ## Inicio rápido
 
@@ -97,11 +97,33 @@ Los componentes de la app (`form/`, `layout/`, `viewer/`, `seismic/`) se constru
 Reglas de dependencia: `api → services → domain ← solver`. El dominio no importa nada de fuera;
 el frontend dibuja solo a través de `viz/`, que no conoce a Svelte.
 
+## Prototipo 3D (`/3d`)
+
+Pórtico espacial con ejes en X e Y. Se cambia entre 2D y 3D con el selector de la barra lateral.
+
+- **Modelo:**
+  - 6 grados de libertad por nudo.
+  - Losas como `rigidDiaphragm`, con la masa del piso en su centro de masa.
+  - Seis resortes de suelo por zapata.
+  - La carga de losa (kPa) se reparte mitad a las vigas X y mitad a las vigas Y.
+- **Torsión:** la *excentricidad de masa* desplaza el centro de masa en X. Con carga lateral en Y, el
+  edificio gira. Se informa Δmáx/Δcentro (irregular si > 1.2, extrema si > 1.4) y la participación de
+  masa de cada modo en X, Y y giro.
+- **Visor:**
+  - Threlte, con barras instanciadas que tienen su sección real.
+  - Losas, zapatas coloreadas por presión, deformada estática y modos animados.
+  - Tooltip con los esfuerzos de cada barra.
+- **Paridad con el 2D** (`tests/integration/test_frame3d_solver.py`): dos pórticos de 3 vanos dan el
+  mismo periodo en X que el pórtico plano, y el desplazamiento difiere menos de 1 %, porque el
+  diafragma elimina el acortamiento de las vigas.
+- **Pendiente:** sismo en el tiempo en dos direcciones.
+
 ## API
 
 | Método | Ruta | Descripción |
 |---|---|---|
 | POST | `/api/v1/analyses` | Analiza un edificio (estático, modal, sismo en el tiempo y verificaciones) |
+| POST | `/api/v1/analyses3d` | Prototipo 3D: estático y modal del pórtico espacial, con torsión |
 | GET | `/api/v1/catalog` | Suelos, exposiciones al viento y registros disponibles |
 | GET | `/api/v1/health` | Estado y versión de OpenSees |
 

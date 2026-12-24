@@ -26,3 +26,13 @@ export type LateralKind = NonNullable<NonNullable<AnalysisRequest['loads']>['lat
 export type SoilKey = NonNullable<NonNullable<AnalysisRequest['foundation']>['soil']>;
 export type ExposureKey = NonNullable<NonNullable<NonNullable<AnalysisRequest['loads']>['wind']>['exposure']>;
 export type CheckStatus = CheckOut['status'];
+
+// Prototipo 3D
+export type Analysis3DRequest = S['Analysis3DRequest'];
+export type Analysis3DResponse = S['Analysis3DResponse'];
+export type Element3DOut = S['Element3DOut'];
+export type Node3DOut = S['Node3DOut'];
+export type Mode3DOut = S['Mode3DOut'];
+export type Member3DOut = S['Member3DOut'];
+export type Element3DKind = Element3DOut['kind'];
+export type Direction = NonNullable<NonNullable<Analysis3DRequest['loads']>['direction']>;
