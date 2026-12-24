@@ -1,7 +1,8 @@
 """Norma E.030 Diseño Sismorresistente (RNE, Perú, 2018): parámetros y análisis estático equivalente.
 
-Referencias a artículos y tablas de la E.030-2018. Solo se implementa lo necesario para pórticos y
-sistemas de concreto armado regulares en altura (Ia = 1).
+Referencias a artículos y tablas de la E.030-2018. Se implementa lo necesario para edificios de
+concreto armado de planta y elevación rectangulares: de las irregularidades en altura solo puede
+presentarse la de rigidez (piso blando), y en planta la torsional.
 """
 
 from dataclasses import dataclass
@@ -67,15 +68,16 @@ class StructuralSystem:
     key: str
     label: str
     R0: float
+    CT: float  # art. 28.4.1: T ≈ hn / CT
 
 
 SYSTEMS: dict[str, StructuralSystem] = {
     s.key: s
     for s in (
-        StructuralSystem("porticos", "Pórticos", 8.0),
-        StructuralSystem("dual", "Dual", 7.0),
-        StructuralSystem("muros", "Muros estructurales", 6.0),
-        StructuralSystem("mdl", "Muros de ductilidad limitada", 4.0),
+        StructuralSystem("porticos", "Pórticos", 8.0, 35.0),
+        StructuralSystem("dual", "Dual", 7.0, 60.0),
+        StructuralSystem("muros", "Muros estructurales", 6.0, 60.0),
+        StructuralSystem("mdl", "Muros de ductilidad limitada", 4.0, 60.0),
     )
 }
 
@@ -84,6 +86,9 @@ MIN_C_OVER_R = 0.11  # art. 28.2.1
 ACCIDENTAL_ECCENTRICITY = 0.05  # art. 28.5: 0.05 × dimensión perpendicular a la dirección de análisis
 TORSION_IRREGULAR, TORSION_EXTREME = 1.3, 1.5  # Tabla N° 9: Δmáx / Δprom
 TORSION_IP = {"regular": 1.0, "irregular": 0.75, "extreme": 0.60}
+SOFT_STORY_IA = {"regular": 1.0, "irregular": 0.75, "extreme": 0.50}  # Tabla N° 8: irregularidad de rigidez
+STATIC_MAX_HEIGHT = 30.0  # art. 28.1.2: estático solo en estructuras regulares de hasta 30 m (zonas 2 a 4)
+DYNAMIC_MIN_FRACTION = {True: 0.80, False: 0.90}  # art. 29.4: V dinámico ≥ 80 % (regular) / 90 % del estático
 
 
 def amplification_factor(T: float, TP: float, TL: float) -> float:
@@ -107,6 +112,27 @@ def torsion_class(ratio: float, max_drift: float, limit: float) -> str:
     if ratio > TORSION_EXTREME:
         return "extreme"
     return "irregular" if ratio > TORSION_IRREGULAR else "regular"
+
+
+def soft_story_class(stiffness: list[float]) -> str:
+    """Irregularidad de rigidez (Tabla N° 8). stiffness: rigidez lateral Ki = Vi/Δi de cada entrepiso, de
+    abajo hacia arriba. Irregular si Ki < 0.70·Ki+1 o < 0.80 del promedio de los tres superiores;
+    extrema si Ki < 0.60·Ki+1 o < 0.70 del promedio."""
+    worst = "regular"
+    for i in range(len(stiffness) - 1):
+        k, above = stiffness[i], stiffness[i + 1 : i + 4]
+        r_next = k / above[0]
+        r_avg = k / (sum(above) / len(above)) if len(above) == 3 else float("inf")
+        if r_next < 0.60 or r_avg < 0.70:
+            return "extreme"
+        if r_next < 0.70 or r_avg < 0.80:
+            worst = "irregular"
+    return worst
+
+
+def static_allowed(zone: int, regular: bool, height: float) -> bool:
+    """Art. 28.1.2: en zona 1 siempre; en las demás, solo estructuras regulares de hasta 30 m."""
+    return zone == 1 or (regular and height <= STATIC_MAX_HEIGHT)
 
 
 @dataclass(frozen=True, slots=True)
@@ -157,6 +183,7 @@ class SeismicDesign:
     params: SeismicParameters
     T: float
     R: float
+    Ia: float
     Ip: float
     weight: float  # peso sísmico P [kN]
     k: float
@@ -178,9 +205,10 @@ def static_design(
     floor_weights: list[float],
     elevations: list[float],
     Ip: float = 1.0,
+    Ia: float = 1.0,
 ) -> SeismicDesign:
-    """V = Z·U·C·S/R · P y Fi = αi·V con αi = Pi·hi^k / Σ Pj·hj^k."""
-    R = params.system.R0 * Ip  # Ia = 1: se supone regularidad en altura
+    """V = Z·U·C·S/R · P con R = R0·Ia·Ip, y Fi = αi·V con αi = Pi·hi^k / Σ Pj·hj^k."""
+    R = params.system.R0 * Ia * Ip
     C = params.C(T)
     coefficient = params.Z * params.U * max(C / R, MIN_C_OVER_R) * params.S
     P = sum(floor_weights)
@@ -189,4 +217,4 @@ def static_design(
     weights = [w * h**k for w, h in zip(floor_weights, elevations, strict=True)]
     total = sum(weights)
     forces = tuple(V * w / total if total else 0.0 for w in weights)
-    return SeismicDesign(params, T, R, Ip, P, k, C, coefficient, V, forces, regular=Ip == 1.0)
+    return SeismicDesign(params, T, R, Ia, Ip, P, k, C, coefficient, V, forces, regular=Ip == 1.0 and Ia == 1.0)

@@ -10,75 +10,46 @@
 \renewcommand\chaptername{Chapter}
 }
 
-\newcommand{\jorge}[1]{{\color{brown} [Jorge: {#1}]}}
-\newcommand{\updated}[1]{{\color{blue}{#1}}}
-
-\newcommand{\ie}{\emph{i.e.}\xspace}
-\newcommand{\eg}{\emph{e.g.}\xspace}
-\newcommand{\ea}{\emph{et. al.}\xspace}
+\newcommand{\ie}{\emph{es decir},\xspace}
+\newcommand{\eg}{\emph{p.~ej.}\xspace}
 \newcommand{\myparagraph}[1]{\smallskip\noindent\textbf{#1}\xspace}
 
-\newcommand{\squishlist}{
-	\begin{list}{$\bullet$}
-		{ \setlength{\itemsep}{0pt}      \setlength{\parsep}{3pt}
-			\setlength{\topsep}{3pt}       \setlength{\partopsep}{0pt}
-			\setlength{\leftmargin}{1.5em} \setlength{\labelwidth}{1em}
-			\setlength{\labelsep}{0.5em} } }
-	
-\newcommand{\squishlisttwo}{
-  \begin{list}{$\bullet$}
-    { \setlength{\itemsep}{0pt}    \setlength{\parsep}{0pt}
-      \setlength{\topsep}{0pt}     \setlength{\partopsep}{0pt}
-      \setlength{\leftmargin}{2em} \setlength{\labelwidth}{1.5em}
-      \setlength{\labelsep}{0.5em} } }
-  
-\newcommand{\squishend}{	\end{list}  }
-
 \theoremstyle{definition}
-\newtheorem{definition}{Definition}[section]
-\newtheorem{hypothesis}{Hypothesis}[section]
-
-\theoremstyle{plain}
-\newtheorem{proposition}{Proposition}[section]
-\newtheorem{conjecture}{Conjecture}[section]
+\newtheorem{definicion}{Definición}[chapter]
+\newtheorem{hipotesis}{Hipótesis}[chapter]
 
 \theoremstyle{remark}
-\newtheorem{remark}{Remark}[section]
+\newtheorem{observacion}{Observación}[chapter]
 
-% ---------- editorial helper ----------
-\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+% ---------- ayuda editorial ----------
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[PENDIENTE: #1]}}}
 
-% ---------- convenience macros ----------
-\newcommand{\cG}{\mathcal{G}}
-\newcommand{\cE}{\mathcal{E}}
-\newcommand{\cN}{\mathcal{N}}
-\newcommand{\cL}{\mathcal{L}}
-\newcommand{\cP}{\mathcal{P}}
-\newcommand{\RR}{\mathbb{R}}
-\newcommand{\EE}{\mathbb{E}}
-\newcommand{\hF}{\hat{F}}
-\newcommand{\Ec}{{\cE_c}}
-
+% ---------- colores ----------
 \definecolor{lightgray}{RGB}{245,245,245}
 \definecolor{rowgray}{RGB}{242,242,242}
-\definecolor{oblred}{RGB}{200,60,60}
-\definecolor{rightgreen}{RGB}{46,125,50}
-\definecolor{prohorange}{RGB}{230,126,34}
 \definecolor{refblue}{RGB}{51,102,153}
-\definecolor{semviolet}{RGB}{123,77,163}
-\definecolor{barblue}{RGB}{70, 130, 180}
-\definecolor{groupgray}{RGB}{100, 100, 100}
-\definecolor{linkred}{RGB}{180, 50, 50}
-\definecolor{thesisblue}{RGB}{51, 102, 153}
+\definecolor{groupgray}{RGB}{100,100,100}
+\definecolor{thesisblue}{RGB}{51,102,153}
+\definecolor{tealc}{RGB}{42,127,120}
+\definecolor{ochre}{RGB}{196,134,46}
+\definecolor{redc}{RGB}{192,72,62}
 
-% ---------- system and artifact names ----------
-\newcommand{\contravis}{\textsc{ContraVis}\xspace}
-\newcommand{\clauseanalyzer}{\textit{Clause Analyzer}\xspace}
-\newcommand{\ckg}{contract knowledge graph\xspace}
+% ---------- nombres del sistema y de las normas ----------
+\newcommand{\sistema}{\textsc{OpenSees Visual}\xspace}
+\newcommand{\opensees}{\textsc{OpenSees}\xspace}
+\newcommand{\eo}{E.030\xspace}
+\newcommand{\edos}{E.020\xspace}
+\newcommand{\ecinco}{E.050\xspace}
+\newcommand{\eseis}{E.060\xspace}
+\newcommand{\ise}{interacción suelo-estructura\xspace}
 
-% ----------------------------------------
-% ---------- placeholder for figures still to be produced ----------
-% \figorplaceholder{file}{width}{text shown while the file does not exist}
+% ---------- figura o recuadro si el archivo aún no existe ----------
 \newcommand{\figorplaceholder}[3]{%
   \IfFileExists{#1}{\includegraphics[width=#2]{#1}}{%
-    \fbox{\parbox[c][5cm][c]{0.9\linewidth}{\centering\color{red}\textbf{[FIGURE TO ADD: \texttt{#1}]}\\[4pt]\small #3}}}}
+    \fbox{\parbox[c][5cm][c]{0.9\linewidth}{\centering\color{red}\textbf{[FIGURA PENDIENTE: \texttt{#1}]}\\[4pt]\small #3}}}}
+
+% Etiqueta de anexo: abnTeX2 guarda el título del anexo con una macro interna (\tempf@rtoc) que
+% nameref escribe sin expandir en el .aux y rompe la compilación siguiente; se fija el nombre a mano.
+\makeatletter
+\newcommand{\etiquetaanexo}[2]{\def\@currentlabelname{#1}\label{#2}}
+\makeatother

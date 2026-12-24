@@ -1,11 +1,15 @@
 """Caso de uso del prototipo espacial: analizar un edificio 3D y presentar el resultado."""
 
+import itertools
+
 from opensees_visual.domain.builders import Building3DSpec, Frame3DBuilder
 from opensees_visual.domain.checks import DEFAULT_CHECKS, CheckContext, CheckResult
 from opensees_visual.domain.checks.base import CheckStatus
 from opensees_visual.domain.loads.lateral3d import LateralCase3D, no_lateral, seismic_case, wind_case
 from opensees_visual.domain.model import Concrete, Footing, Frame3D
 from opensees_visual.domain.norms import e030
+from opensees_visual.domain.norms.modal_spectral import spectral_analysis
+from opensees_visual.domain.postprocessing.modal_floors import floor_modes_3d
 from opensees_visual.domain.postprocessing.response3d import (
     footing_responses_3d,
     member_responses_3d,
@@ -22,6 +26,8 @@ from opensees_visual.solver import Frame3DSolver, TimeHistoryRequest
 
 from . import norms
 from .mappers import to_section
+
+MAX_SPECTRAL_MODES = 12
 
 
 class Analysis3DService:
@@ -57,26 +63,47 @@ class Analysis3DService:
         springs = springs_3d(footing, soil)
         params = norms.seismic_parameters(ld.seismic, ld.use, soil)
 
-        # modal primero: la E.030 usa el periodo fundamental en la dirección de análisis
-        modal = self.solver.run_modal_3d(frame, springs, req.modes)
+        # modal primero: la E.030 usa el periodo fundamental en la dirección de análisis; para el modal
+        # espectral se piden modos suficientes para acumular el 90 % de la masa (art. 29.3.2)
+        modal = self.solver.run_modal_3d(frame, springs, max(req.modes, min(3 * frame.stories, MAX_SPECTRAL_MODES)))
         floor_weight = mass_load * frame.length_x * frame.length_y
         sign = -1.0 if ld.mass_eccentricity < 0 else 1.0  # la accidental suma a la excentricidad de masa
-        case = self._lateral(frame, req, params, self._period(modal.modes, ld.direction), floor_weight, 1.0, sign)
+        T = self._period(modal.modes, ld.direction)
+        case = self._lateral(frame, req, params, T, floor_weight, 1.0, sign)
         static = self.solver.run_static_3d(frame, springs, case)
         drifts = story_drifts_3d(frame, static, case.direction)
 
-        # irregularidad torsional (Tabla N° 9): si la hay, R = R0·Ip y se repite el análisis
-        torsion_cls = "regular"
+        # irregularidades (Tablas N° 8 y 9): R = R0·Ia·Ip y se repite el análisis
+        torsion_cls, soft, stiffness, spectral = "regular", "regular", [], None
         if case.design:
             factor = case.design.inelastic_factor
             ratio = max(d.torsion_ratio for d in drifts)
             torsion_cls = e030.torsion_class(ratio, factor * max(d.max_edge for d in drifts), case.drift_limit)
-            if torsion_cls != "regular":
-                Ip = e030.TORSION_IP[torsion_cls]
-                case = self._lateral(frame, req, params, case.design.T, floor_weight, Ip, sign)
+            heights = [b - a for a, b in itertools.pairwise(frame.elevations)]
+            stiffness = norms.story_stiffness(
+                list(case.design.forces), [d.center * h for d, h in zip(drifts, heights, strict=False)]
+            )
+            soft = e030.soft_story_class(stiffness)
+            if torsion_cls != "regular" or soft != "regular":
+                Ip, Ia = e030.TORSION_IP[torsion_cls], e030.SOFT_STORY_IA[soft]
+                case = self._lateral(frame, req, params, T, floor_weight, Ip, sign, Ia)
                 static = self.solver.run_static_3d(frame, springs, case)
                 drifts = story_drifts_3d(frame, static, case.direction)
+            spectral = spectral_analysis(
+                params,
+                case.design.R,
+                floor_modes_3d(frame, modal, case.direction),
+                heights,
+                case.design.base_shear,
+                case.design.regular,
+            )
         drift_factor = case.design.inelastic_factor if case.design else 1.0
+        # la deriva se verifica con el modal espectral en los bordes; el estático incluye la accidental
+        governing = (
+            [max(s, d.max_edge) for s, d in zip(spectral.edge_drifts, drifts, strict=False)]
+            if spectral
+            else [d.max_edge for d in drifts]
+        )
 
         th_cfg, time_history = req.time_history, None
         if th_cfg.enabled:
@@ -115,7 +142,7 @@ class Analysis3DService:
         footings = footing_responses_3d(frame, static, footing, soil)
 
         ctx = CheckContext(
-            drifts=[drift_factor * d.max_edge for d in drifts],
+            drifts=[drift_factor * d for d in governing],
             drift_limit=case.drift_limit,
             members=members,  # type: ignore[arg-type]  # mismos campos que MemberResponse
             footings=footings,  # type: ignore[arg-type]
@@ -168,9 +195,18 @@ class Analysis3DService:
                     for d in drifts
                 ],
             ),
-            modes=[self._mode(m) for m in modal.modes],
+            modes=[self._mode(m) for m in modal.modes[: req.modes]],
             time_history=time_history,
-            seismic=norms.seismic_out(case.design, case.direction) if case.design else None,
+            seismic=norms.seismic_out(
+                case.design,
+                case.direction,
+                height=frame.elevations[-1],
+                irregularities=[("soft", soft), ("torsion", torsion_cls)],
+                stiffness=stiffness,
+                spectral=spectral,
+            )
+            if case.design
+            else None,
             checks=[
                 CheckOut(
                     key=c.key,
@@ -185,7 +221,7 @@ class Analysis3DService:
             ],
             summary=r.Summary3DOut(
                 roof_displacement_mm=1000 * roof[comp],
-                max_drift=drift_factor * max(d.max_edge for d in drifts),
+                max_drift=drift_factor * max(governing),
                 drift_factor=drift_factor,
                 torsion_ratio=torsion,
                 base_shear=sum(f.force for f in case.forces),
@@ -204,12 +240,14 @@ class Analysis3DService:
         return max(modes, key=lambda m: m.participation[comp]).period
 
     @staticmethod
-    def _lateral(frame: Frame3D, req, params, T: float, floor_weight: float, Ip: float, sign: float) -> LateralCase3D:
+    def _lateral(
+        frame: Frame3D, req, params, T: float, floor_weight: float, Ip: float, sign: float, Ia: float = 1.0
+    ) -> LateralCase3D:
         ld = req.loads
         if ld.lateral == "wind":
             return wind_case(frame, ld.direction, ld.wind_speed)
         if ld.lateral == "seismic":
-            return seismic_case(frame, ld.direction, params, T, floor_weight, Ip, sign)
+            return seismic_case(frame, ld.direction, params, T, floor_weight, Ip, sign, Ia)
         return no_lateral(ld.direction)
 
     @staticmethod

@@ -1,0 +1,172 @@
+\chapter{Resultados}
+\label{cha:resultados}
+
+Este capítulo presenta, en primer lugar, la verificación de la plataforma; luego, el análisis completo de los edificios de referencia; y, finalmente, el estudio paramétrico.
+Todos los valores provienen del script \texttt{estudio\_parametrico.py}, que ejecuta el mismo código de la plataforma y guarda los resultados en la carpeta \texttt{Tesis/data}; las tablas completas se encuentran en el \autoref{app:datos}.
+
+\section{Verificación de la plataforma}
+\label{sec:verificacion}
+
+\subsection{Modelo de elementos finitos}
+
+La \autoref{tab:verificacion} compara la rigidez lateral y el periodo de cuatro pórticos de un piso y un vano con la solución analítica de la ecuación~\eqref{eq:portico}.
+Los casos cubren relaciones de rigidez viga-columna desde $\rho = 0.08$, cercano a columnas en voladizo, hasta $\rho = 1.13$, cercano a viga rígida.
+
+\tabverificacion
+
+El error en la rigidez está entre $-0.04$~\% y $-0.35$~\%, y el del periodo entre $+0.02$~\% y $+0.18$~\%.
+El signo es sistemático y tiene una explicación física: la solución analítica supone columnas axialmente indeformables, mientras que el modelo de elementos finitos incluye la deformación axial, lo que lo hace ligeramente más flexible.
+El error del periodo es aproximadamente la mitad del de la rigidez, como corresponde a $T \propto k^{-1/2}$.
+
+\subsection{Procedimiento de la Norma E.030}
+
+La \autoref{tab:manual} desarrolla a mano el análisis estático equivalente del edificio de referencia 2D y lo compara con la plataforma.
+Todas las cantidades coinciden hasta la última cifra mostrada.
+Las sumas de reacciones cumplen el equilibrio: la horizontal es igual al cortante basal y la vertical es igual al peso total de servicio, $(\text{CM} + \text{CV})\,B\,L\,n = 2160$~kN.
+
+\tabmanual
+
+\subsection{Análisis modal espectral}
+
+Las pruebas automáticas verifican el módulo de análisis modal espectral frente a soluciones cerradas: para un sistema con toda la masa en un modo, el cortante es exactamente $m\,S_a$ y el desplazamiento $S_a/\omega^2$; el coeficiente $\rho_{ii}$ de la \acs{CQC} vale 1; y para modos con frecuencias diez veces distintas, la \acs{CQC} se reduce a la \acs{SRSS} (por ejemplo, la combinación de 3 y 4 da 5.00).
+Además, en todos los edificios analizados la suma de las masas efectivas de los modos considerados superó el 99.6~\%, por encima del 90~\% que exige la norma.
+
+\section{Edificio de referencia: pórtico plano}
+\label{sec:caso2d}
+
+\subsection{Modos de vibración}
+
+La \autoref{tab:modos} presenta los modos de los dos edificios de referencia.
+En el pórtico plano, el primer modo ($T = 0.381$~s) moviliza el 85.2~\% de la masa, y los tres primeros modos laterales, el 99.3~\%.
+El periodo empírico de la norma, $h_n/C_T = 12.5/35 = 0.357$~s, es 6~\% menor que el modal. La fórmula es una aproximación general para pórticos; la flexibilidad de la cimentación sobre grava densa explica solo 1.4 puntos de esa diferencia (con base empotrada, $T = 0.376$~s).
+
+\tabmodos
+
+\subsection{Análisis estático y dinámico}
+
+Con $T < T_P$, el edificio se ubica en la plataforma del espectro ($C = 2.5$) y el cortante estático es $V = 239.2$~kN, el 14.8~\% del peso sísmico.
+El análisis modal espectral da un cortante basal de 205.8~kN, el 86~\% del estático, por encima del mínimo de 80~\% del artículo~29.4, de modo que no se requiere escalar las fuerzas.
+La \autoref{tab:casobase} compara ambos análisis piso por piso.
+
+\tabcasobase
+
+La razón entre cortantes dinámicos y estáticos es prácticamente constante en altura (0.86), lo que indica que la distribución de fuerzas de la norma, con $k = 1$, representa bien la forma del primer modo de este edificio.
+Las derivas dinámicas son entre 13~\% y 23~\% menores que las estáticas; la máxima, 0.422~\% en el segundo entrepiso, es el 60~\% del límite de 0.7~\%.
+El segundo entrepiso, y no el primero, es el más exigido porque el primero, aunque más alto, tiene la base de sus columnas empotrada en las zapatas, mientras que en el segundo ambos extremos giran con las vigas.
+
+Las demás verificaciones también se cumplen (\autoref{fig:interfaz-2d}): la utilización máxima de los elementos es de 79~\%, en una viga del primer nivel, y la presión máxima bajo las zapatas es de 178~kPa, frente a una capacidad admisible de 300~kPa.
+No se detectaron irregularidades: la rigidez del primer entrepiso es 1.37 veces la del segundo.
+
+\section{Edificio de referencia: pórtico espacial}
+\label{sec:caso3d}
+
+El edificio 3D tiene dos modos de traslación casi simultáneos, en $X$ (0.414~s) y en $Y$ (0.411~s), y un modo de torsión (0.301~s), cada uno con alrededor del 85~\% de la masa en su dirección (\autoref{tab:modos}).
+La cercanía de los dos primeros periodos, que difieren en menos del 1~\%, es precisamente el caso en que la \acs{CQC} es necesaria: con la \acs{SRSS} se ignoraría la correlación entre modos acoplados.
+Para el sismo en $Y$, el periodo de la norma es el del segundo modo, el de mayor masa efectiva en esa dirección.
+
+El cortante estático en $Y$ es de 598.0~kN y el dinámico de 512.8~kN (86~\%).
+La \autoref{tab:casobase3d} presenta las derivas.
+Aun con el centro de masas en el centro geométrico, la excentricidad accidental del 5~\% hace que el borde más alejado se desplace un 13~\% más que el promedio ($\Delta_{\max}/\Delta_{\text{prom}} = 1.12$), valor por debajo del umbral de 1.3 de la irregularidad torsional.
+La deriva que gobierna es la del análisis estático en el borde, 0.542~\%, porque el análisis modal espectral, que no incluye la torsión accidental, da 0.410~\%.
+La utilización máxima es de 64~\% y la presión máxima en el suelo, de 188~kPa.
+
+\tabcasobasetresd
+
+\section{Estudio paramétrico}
+\label{sec:parametrico}
+
+\subsection{Perfil de suelo e interacción suelo-estructura}
+
+La \autoref{tab:suelosres} y la \autoref{fig:suelos} muestran el edificio de referencia 2D sobre cada uno de los cinco suelos, con \acs{ISE} y con base empotrada para el mismo perfil.
+Dos efectos se superponen.
+
+\tabsuelosres
+
+\figsuelos
+
+El \emph{efecto del perfil}, que la norma considera mediante $S$, $T_P$ y $T_L$, es el dominante en las fuerzas: el cortante estático pasa de 145.5~kN en roca dura (S0) a 250.6~kN en arcilla blanda (S3), un aumento del 72~\%.
+En roca dura influyen tanto el factor $S = 0.8$ como el hecho de que el periodo supera $T_P = 0.3$~s, lo que reduce $C$ a 2.0.
+
+El \emph{efecto de la \acs{ISE}}, que la norma no exige modelar, aparece al comparar, para un mismo perfil, el modelo con resortes y el empotrado.
+La flexibilidad de la cimentación alarga el periodo en 0.4~\% sobre roca, 1.4~\% sobre grava densa, 3.4~\% sobre arena media y 10.9~\% sobre arcilla blanda.
+Como en todos los casos el periodo sigue siendo menor que $T_P$, el factor $C$ y el cortante estático no cambian: el alargamiento del periodo no produce ningún beneficio en las fuerzas.
+En cambio, las derivas aumentan en 0.4~\%, 1.5~\%, 3.7~\% y 11.6~\%, y el desplazamiento del techo, que incluye el giro de la cimentación, en 0.8~\%, 2.7~\%, 6.6~\% y 21.6~\%.
+
+La verificación de la cimentación revela un tercer efecto, independiente de la norma sísmica: con zapatas de $2.5\times2.5$~m, la presión máxima (171 a 178~kPa) supera la capacidad admisible de la arena media (150~kPa) y de la arcilla blanda (60~kPa).
+El edificio que cumple la \eo en todos los suelos no es viable en dos de ellos sin rediseñar la cimentación.
+
+\subsection{Altura de la edificación}
+
+La \autoref{fig:altura} muestra cómo cambian el periodo, el cortante y la deriva cuando el edificio crece de 2 a 12 pisos con las mismas secciones, sobre roca dura empotrada (S0) y sobre arena media con \acs{ISE} (S2).
+
+\figaltura
+
+\myparagraph{Periodo.}
+El periodo modal crece casi linealmente con la altura, de 0.19~s a 1.16~s sobre roca y de 0.20~s a 1.19~s sobre arena media.
+La fórmula empírica $h_n/35$ lo subestima entre 2~\% (2 pisos) y 10~\% (12 pisos) sobre roca, y entre 7~\% y 12~\% sobre arena media.
+Como un periodo menor da un $C$ igual o mayor, usar la fórmula empírica es conservador para las fuerzas, pero no permite evaluar el efecto del suelo.
+
+\myparagraph{Cortante.}
+Sobre arena media, el cortante estático crece hasta los 7 pisos y luego se mantiene casi constante, alrededor de 365~kN: cuando $T$ supera $T_P = 0.6$~s (a partir de 7 pisos), $C$ disminuye en proporción inversa al periodo, lo que compensa el aumento del peso.
+Sobre roca dura, el cortante se estabiliza ya desde los 4 pisos, en torno a 145~kN, porque $T_P = 0.3$~s; pero a partir de 10 pisos vuelve a crecer (160, 176 y 192~kN) porque gobierna el mínimo $C/R \ge 0.11$.
+
+\myparagraph{Razón entre cortantes dinámico y estático.}
+Sobre arena media, el cortante dinámico es siempre mayor que el 84~\% del estático y no requiere escalamiento.
+Sobre roca dura, la razón cae a 0.79, 0.72 y 0.66 para 10, 11 y 12 pisos, porque el mínimo $C/R$ eleva el cortante estático pero no el espectro del análisis dinámico.
+La norma exige entonces escalar las fuerzas del análisis dinámico por 1.01, 1.11 y 1.22, respectivamente; la plataforma calcula y reporta ese factor.
+En los mismos edificios, de más de 30~m de altura, el método estático deja de estar permitido (art. 28.1), lo que la plataforma también indica.
+
+\myparagraph{Deriva.}
+Sobre roca dura, la deriva máxima no supera 0.31~\% en ningún caso.
+Sobre arena media, crece de 0.16~\% a 0.57~\% entre 2 y 5 pisos y supera el límite a partir de los 6 pisos (0.703~\%), donde las columnas de $60\times60$~cm ya no bastan.
+El mismo edificio, con las mismas secciones, cumple holgadamente o no cumple según el suelo sobre el que se construya.
+
+\subsection{Irregularidad torsional}
+
+La \autoref{tab:excentricidad} y la \autoref{fig:irregularidades}(a) muestran el edificio 3D con el centro de masas desplazado en $X$ entre 0~\% y 30~\% de la dimensión de la planta, con el sismo en $Y$.
+El cociente $\Delta_{\max}/\Delta_{\text{prom}}$ crece linealmente con la excentricidad, desde 1.13 (solo la accidental) hasta 1.88.
+
+\tabexcentricidad
+
+Con $e = 10~\%$, el cociente (1.38) supera el umbral de 1.3: la estructura es torsionalmente irregular, $I_p = 0.75$, $R$ baja de 8 a 6 y el cortante de diseño aumenta un 33~\%, de 598 a 797~kN.
+Además, el factor de desplazamientos pasa de $0.75\,R$ a $0.85\,R$, y la deriva supera el límite.
+Con $e \ge 15~\%$, la irregularidad es extrema: $I_p = 0.60$, el cortante aumenta un 67~\% y, en zona 4, la configuración no está permitida.
+La \autoref{fig:modo-3d}(b) muestra cómo la plataforma hace visible este efecto: el pórtico más alejado del centro de masas concentra la demanda.
+
+\figirregularidades
+
+\subsection{Irregularidad de rigidez}
+
+La \autoref{tab:pisoblando} y la \autoref{fig:irregularidades}(b) muestran el pórtico 2D con el primer piso de 3.0 a 6.0~m.
+La rigidez relativa del primer entrepiso cae rápidamente con su altura: cuando esta se duplica, de 3.0 a 6.0~m, $K_1/K_2$ se reduce a menos de un tercio.
+
+\tabpisoblando
+
+Con $h_1 = 4.5$~m el pórtico aún es regular ($K_1/K_2 = 0.87$).
+Con $h_1 = 5.0$~m, $K_1/K_2 = 0.71$ supera por poco el umbral de 0.70, pero el cociente respecto del promedio de los tres entrepisos superiores, 0.75, es menor que 0.80: la estructura es irregular por el segundo criterio, $I_a = 0.75$ y el cortante aumenta un 33~\%.
+Con $h_1 = 5.5$~m la irregularidad es extrema, $I_a = 0.50$, $R = 4$ y el cortante se duplica.
+Este caso muestra la importancia de evaluar los dos criterios de la Tabla N.º 8, porque el segundo es el que gobierna en la transición.
+
+\subsection{Análisis tiempo-historia}
+
+La \autoref{tab:th} compara la respuesta tiempo-historia con el registro escalado y la del análisis modal espectral elástico ($R = 1$).
+El factor de escala varía con el sitio: 0.59 en roca dura y 0.84--0.86 en suelo S2, porque el espectro objetivo es mayor en S2 ($S_a = 1.18$~g frente a 0.72~g).
+
+\tabth
+
+El desplazamiento del techo del análisis tiempo-historia es entre 28~\% y 51~\% mayor que el del modal espectral, y el cortante basal entre 43~\% y 54~\% mayor.
+La diferencia es consecuencia directa del criterio de escalamiento del artículo~30: como el registro escalado no puede quedar por debajo del espectro objetivo en ningún periodo entre $0.2\,T$ y $1.5\,T$, en la mayor parte de ese rango ---incluido el periodo fundamental--- queda por encima.
+Con un único registro, el resultado depende de la forma de su espectro; la norma exige tres o más para que la envolvente sea representativa.
+La \autoref{fig:sismo-3d} muestra la misma respuesta en el edificio espacial.
+
+\figsismotresd
+
+\section{Rapidez de la plataforma}
+\label{sec:rapidez}
+
+La \autoref{tab:rendimiento} presenta el tiempo de un análisis completo.
+Sin análisis tiempo-historia, el pórtico plano se resuelve en 3 a 26~ms y el espacial en 34 a 60~ms; con un análisis tiempo-historia de 20~s, en 0.07 a 0.25~s y 0.29 a 0.75~s, respectivamente.
+Todos los casos están por debajo de un segundo, lo que permite el modo automático: cada cambio en un parámetro se refleja en todas las vistas sin que el usuario tenga que esperar.
+En 3D, el uso del algoritmo lineal con factorización única fue determinante: antes de esta optimización, un edificio de 12 pisos requería alrededor de 30~s.
+
+\tabrendimiento

@@ -39,10 +39,6 @@
 \usepackage{lipsum}
 \usepackage{pdfpages}
 
-\usepackage[brazil]{babel}
-
-
-\selectlanguage{english}
 
 
 % ---
@@ -97,7 +93,71 @@
 \usepackage{etoolbox}
 \usepackage{pgfgantt}
 \usepackage{slantsc}
-\newtheorem{name}{Printed output}
 
-\selectlanguage{english}
-\renewcommand{\orientadorname}{Supervisor}
+
+% Gráficos a partir de los CSV del estudio paramétrico (carpeta data)
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18,
+  every axis/.append style={font=\footnotesize, grid=major, grid style={gray!25}},
+  /pgf/number format/.cd, use period, 1000 sep={\,}}
+\graphicspath{{figures/}}
+
+% filtra filas de un CSV por el valor de una columna de texto
+\pgfplotsset{discard if not/.style 2 args={x filter/.append code={%
+  \edef\tempa{\thisrow{#1}}\edef\tempb{#2}\ifx\tempa\tempb\else\def\pgfmathresult{inf}\fi}}}
+% algoritmos en español
+\renewcommand{\algorithmcfname}{Algoritmo}
+\SetKwInOut{Entrada}{Entrada}
+\SetKwInOut{Salida}{Salida}
+\SetKwIF{Si}{SinoSi}{Sino}{si}{entonces}{sino, si}{sino}{fin}
+\SetKwFor{Para}{para}{hacer}{fin}
+\SetAlgoCaptionSeparator{.}
+
+% Guionado: si el formato no trae patrones del español (main.tex lo comprueba antes de cargar
+% babel), se desactiva el guionado para no aplicar los del inglés
+\makeatletter
+\ifsinpatronesespanol
+  \addto\extrasspanish{\language\l@nohyphenation}
+  \AtBeginDocument{\language\l@nohyphenation}
+\fi
+\makeatother
+\setlength{\emergencystretch}{3em}
+
+% Nombres en español. babel (desde babel-es.ini) fija los suyos al iniciar el documento y abnTeX2
+% trae los propios en portugués, así que se redefinen después, en \AtBeginDocument.
+\newcommand{\nombresespanol}{%
+\renewcommand{\bibname}{Referencias bibliográficas}%
+\renewcommand{\figurename}{Figura}%
+\renewcommand{\tablename}{Tabla}%
+\renewcommand{\listfigurename}{Índice de figuras}%
+\renewcommand{\listtablename}{Índice de tablas}%
+\renewcommand{\contentsname}{Índice general}%
+\renewcommand{\chaptername}{Capítulo}%
+\renewcommand{\appendixname}{Anexo}%
+\renewcommand{\appendixpagename}{Anexos}%
+\renewcommand{\appendixtocname}{Anexos}%
+\renewcommand{\pageautorefname}{página}%
+\renewcommand{\sectionautorefname}{sección}%
+\renewcommand{\subsectionautorefname}{subsección}%
+\renewcommand{\chapterautorefname}{capítulo}%
+\renewcommand{\figureautorefname}{figura}%
+\renewcommand{\tableautorefname}{tabla}%
+\renewcommand{\equationautorefname}{ecuación}%
+\renewcommand{\appendixautorefname}{anexo}%
+\renewcommand{\orientadorname}{Asesor:}%
+\renewcommand{\coorientadorname}{Coasesor:}%
+\renewcommand{\folhaderostoname}{Portada}%
+\renewcommand{\agradecimentosname}{Agradecimientos}%
+\renewcommand{\dedicatorianame}{Dedicatoria}%
+\renewcommand{\resumoname}{Resumen}%
+\renewcommand{\listadesiglasname}{Lista de abreviaturas y símbolos}%
+\renewcommand{\fontename}{Fuente}%
+\renewcommand{\notaname}{Nota}%
+\renewcommand{\apendicename}{ANEXO}%
+\renewcommand{\anexoname}{ANEXO}%
+}
+\addto\captionsspanish{\nombresespanol}
+\AtBeginDocument{\nombresespanol}
+\sisetup{output-decimal-marker={.}, group-separator={\,}, group-minimum-digits=4}

@@ -1,0 +1,194 @@
+\chapter{Desarrollo de la plataforma}
+\label{cha:desarrollo}
+
+Este capítulo describe cómo se construyó \sistema: sus requisitos, su arquitectura, la generación automática de los modelos estructurales, la implementación del procedimiento de la \eo y las visualizaciones.
+El código fuente completo es abierto y está organizado en un servidor (\texttt{backend}) y una interfaz web (\texttt{frontend}).
+
+\section{Requisitos}
+\label{sec:requisitos}
+
+A partir de la revisión de la norma y de las tareas de un ingeniero que verifica una edificación, se definieron los siguientes requisitos:
+
+\begin{description}
+  \item[R1. Entrada mínima.] Describir el edificio con pocos parámetros ---número de pisos y vanos, luces, alturas, secciones, $f'_c$, uso, cargas, zona, sistema, suelo y zapatas--- y generar el modelo automáticamente.
+  \item[R2. Norma completa.] Aplicar la \eo desde los parámetros de sitio hasta el control de derivas, incluidas las irregularidades y el análisis modal espectral, sin pasos manuales.
+  \item[R3. Suelo.] Considerar la flexibilidad de la cimentación según el suelo elegido y relacionarla con el perfil de la norma.
+  \item[R4. Trazabilidad.] Mostrar las cantidades intermedias de la norma como en una memoria de cálculo, para que el usuario pueda revisarlas.
+  \item[R5. Exploración.] Actualizar todas las vistas en menos de un segundo tras cada cambio.
+  \item[R6. Verificabilidad.] Separar la norma del motor de cálculo y cubrir ambos con pruebas automáticas.
+\end{description}
+
+\section{Arquitectura}
+\label{sec:arquitectura}
+
+La plataforma sigue la arquitectura hexagonal, también llamada de puertos y adaptadores~\citep{cockburn2005}, (\autoref{fig:arquitectura}).
+El \emph{dominio} contiene el modelo estructural, las normas, los modelos de suelo, el posproceso y las verificaciones, y no depende de \opensees ni de la web.
+Los \emph{servicios} orquestan el flujo de análisis.
+Los \emph{adaptadores} conectan el dominio con el exterior: el adaptador de \opensees traduce el modelo a comandos del motor y devuelve resultados neutros (desplazamientos, fuerzas, modos); el adaptador web expone una interfaz de programación (\acs{API}) REST; y el repositorio de registros lee los acelerogramas.
+
+\figarquitectura
+
+Esta separación tiene dos consecuencias prácticas.
+Primero, la norma puede probarse sin ejecutar \opensees: las fórmulas de la \eo, la combinación modal y las irregularidades tienen pruebas unitarias propias.
+Segundo, el motor de cálculo puede reemplazarse sin modificar la norma ni la interfaz, porque el dominio solo conoce el puerto \texttt{StructuralSolver}, con las operaciones \texttt{run\_static}, \texttt{run\_modal} y \texttt{run\_time\_history}.
+
+La interfaz web es una aplicación de página única que envía la descripción del edificio a la \acs{API} y dibuja la respuesta.
+Los dibujos 2D usan D3~\citep{bostock2011d3} sobre SVG y la vista 3D usa three.js~\citep{threejs} sobre WebGL.
+La \autoref{tab:api} resume los servicios de la \acs{API}; su contrato se define con esquemas de Pydantic, de los que se generan automáticamente los tipos de TypeScript de la interfaz.
+
+\tabapi
+
+\section{Generación del modelo estructural}
+\label{sec:modelo}
+
+\subsection{Pórtico plano}
+
+El modelo 2D representa uno de los pórticos interiores del edificio, con un ancho tributario $B$ en la dirección perpendicular.
+A partir del número de pisos $n$ y de vanos $m$, se generan $(n+1)(m+1)$ nudos con tres \acs{GDL} y elementos \texttt{elasticBeamColumn} para columnas y vigas, con transformación geométrica lineal.
+El concreto tiene módulo $E_c = 4700\sqrt{f'_c}$~MPa~\citep{aci318,e060} y las secciones son rectangulares brutas; el usuario puede modificar la sección de cualquier elemento, de un piso o de todos los de su tipo desde el dibujo.
+
+Las cargas y masas siguen las normas:
+\begin{itemize}
+  \item \emph{Carga de gravedad} sobre cada viga: $w = (\text{CM} + \text{CV})\,B$, aplicada como carga uniforme (\texttt{beamUniform}).
+  \item \emph{Masa} de cada nudo de piso: $m_j = (\text{CM} + \alpha\,\text{CV})\,B\,L_{t,j}/g$, donde $L_{t,j}$ es la longitud tributaria de viga y $\alpha$ el porcentaje de carga viva del peso sísmico (art. 26). La masa se asigna en las dos traslaciones.
+  \item \emph{Carga lateral}: las fuerzas $F_i$ de la \eo o de viento se aplican en el nudo de barlovento de cada nivel.
+\end{itemize}
+
+\subsection{Pórtico espacial}
+
+El modelo 3D genera una malla de $(m_x+1)(m_y+1)$ columnas por nivel, unidas por vigas en las direcciones $X$ e $Y$, con nudos de seis \acs{GDL}.
+Cada elemento recibe las propiedades $A$, $E$, $G$, $J$, $I_y$ e $I_z$, con la constante torsional de la sección rectangular, y una transformación geométrica que orienta su eje fuerte: en columnas, $h$ se alinea con $X$; en vigas, $h$ es el peralte.
+La carga de la losa se reparte por partes iguales entre las vigas de ambas direcciones según sus anchos tributarios.
+
+Cada piso se modela como diafragma rígido (\texttt{rigidDiaphragm}) con un nudo maestro en el centro de masas, que concentra la masa traslacional $m$ y la inercia rotacional $I_z = m(L_x^2 + L_y^2)/12$, y tiene restringidos el desplazamiento vertical y los giros fuera del plano.
+El usuario puede desplazar el centro de masas en $X$ una fracción $e$ de la dimensión de la planta para estudiar la torsión.
+Las fuerzas sísmicas se aplican en el nudo maestro, junto con el momento torsor de la excentricidad accidental.
+Por las restricciones del diafragma, el sistema de ecuaciones se resuelve con el manejador \texttt{Transformation} y el solucionador \texttt{UmfPack}.
+
+\subsection{Cimentación}
+
+Cada columna se apoya en una zapata aislada de $B \times L$.
+Si el suelo es rígido (perfil S0), la base se empotra.
+En los demás casos, cada nudo de base se une a un nudo de terreno empotrado mediante un elemento \texttt{zeroLength} con materiales elásticos cuyas rigideces se calculan con la ecuación~\eqref{eq:resortes}: tres resortes en 2D (horizontal, vertical y cabeceo) y seis en 3D (dos horizontales, vertical, dos de cabeceo y torsión).
+La \autoref{tab:suelos-catalogo} presenta los suelos disponibles, su perfil de la \eo y las rigideces resultantes para la zapata de referencia de $2.5 \times 2.5$~m.
+
+\tabsueloscatalogo
+
+\section{Implementación de la Norma E.030}
+\label{sec:implementacion}
+
+\subsection{Parámetros}
+
+Las Tablas N.º 1, 3, 4, 5 y 7 de la norma se codificaron como datos inmutables del dominio (\texttt{domain/norms/e030.py}).
+El objeto \texttt{SeismicParameters} reúne la zona, el perfil del suelo elegido, la categoría de uso y el sistema estructural, y expone $Z$, $U$, $S$, $T_P$, $T_L$, la función $C(T)$ y el espectro $S_a(T, R)$.
+El extracto del código correspondiente se presenta en el \autoref{app:codigo}.
+
+\subsection{Flujo del análisis sísmico}
+
+El Algoritmo~\ref{alg:e030} resume el flujo implementado en los servicios de análisis.
+Su característica principal es que el análisis modal se ejecuta \emph{antes} que el estático, porque la norma necesita el periodo para calcular $C$ y $k$, y que el análisis se repite cuando se detecta una irregularidad, porque $R$ cambia.
+
+\algflujo
+
+\myparagraph{Periodo.}
+En 2D, $T$ es el periodo del primer modo.
+En 3D, en cada dirección se toma el periodo del modo con mayor masa efectiva en esa dirección, porque el primer modo puede ser de traslación en la otra dirección o de torsión.
+
+\myparagraph{Rigidez de entrepiso.}
+La rigidez lateral de cada entrepiso se calcula con los resultados del análisis estático, como $K_i = V_i/\Delta_i$, donde $V_i = \sum_{j \ge i} F_j$ es el cortante del entrepiso y $\Delta_i$ su desplazamiento relativo en el centro de masas, tal como define la Tabla N.º 8.
+
+\myparagraph{Torsión.}
+En 3D, para cada entrepiso se calculan los desplazamientos relativos de las cuatro columnas de esquina en la dirección de análisis; $\Delta_{\max}$ es el mayor y $\Delta_{\text{prom}}$ el promedio entre el mayor y el del extremo opuesto.
+El cociente $\Delta_{\max}/\Delta_{\text{prom}}$ se compara con 1.3 y 1.5, solo si la deriva inelástica máxima supera la mitad del límite.
+La excentricidad accidental se suma con el signo de la excentricidad de masa, que es el caso desfavorable.
+
+\subsection{Reducción de los modos a los niveles}
+
+Los modos que devuelve \opensees contienen los desplazamientos de todos los nudos.
+Para el análisis modal espectral, cada modo se reduce a un vector por nivel en la dirección de análisis, con lo que el procedimiento de la norma resulta independiente del tipo de modelo:
+
+\begin{itemize}
+  \item \emph{En 2D}, $\Gamma_n = \sum_j m_j\phi_{x,j} / \sum_j m_j(\phi_{x,j}^2 + \phi_{y,j}^2)$, donde la suma recorre todos los nudos con masa e incluye la componente vertical en el denominador, y el desplazamiento modal de cada nivel es el promedio ponderado por la masa de sus nudos.
+  \item \emph{En 3D}, el movimiento del centro de masas de cada piso se reconstruye a partir de un nudo cualquiera del piso invirtiendo la ecuación~\eqref{eq:diafragma}: $u_x^M = u_x^P + \theta_z(y_P - y_M)$ y $u_y^M = u_y^P - \theta_z(x_P - x_M)$. La masa generalizada incluye las dos traslaciones y el giro, $\sum (m\,u_x^2 + m\,u_y^2 + I_z\theta_z^2)$, y se conservan también los desplazamientos modales de las cuatro esquinas para calcular las derivas en los bordes.
+\end{itemize}
+
+En ambos casos se incluye el desplazamiento de la base, para que la deriva del primer entrepiso no contenga el desplazamiento rígido de la cimentación.
+
+\subsection{Análisis modal espectral}
+
+Con los modos reducidos, el módulo \texttt{domain/norms/modal\_spectral.py} calcula para cada modo la aceleración espectral $S_{a,n} = Z\,U\,C(T_n)\,S\,g/R$, las fuerzas por nivel $F_{n,j} = \Gamma_n\,S_{a,n}\sum_{k \in j} m_k\phi_{n,k}$, los cortantes de entrepiso, los desplazamientos $\Gamma_n\phi_{n,j}S_{a,n}/\omega_n^2$ y las derivas, y combina cada respuesta con la \acs{CQC} de la ecuación~\eqref{eq:cqc} con $\xi = 0.05$.
+Las derivas se combinan directamente, en lugar de restar los desplazamientos combinados, porque la combinación no es lineal.
+Se solicitan al motor modos suficientes para superar el 90~\% de masa efectiva: hasta $2n$ en 2D y hasta $3n$ en 3D, con un máximo de 12, y se reporta la masa acumulada.
+Finalmente se compara el cortante basal dinámico con el estático y, si es menor que el 80~\% (o el 90~\% si la estructura es irregular), se calcula el factor de escala para las fuerzas de diseño.
+
+\subsection{Verificaciones}
+
+La plataforma evalúa cuatro verificaciones, con tres estados: \emph{cumple}, \emph{cerca del límite} (por encima del 80~\% del límite) y \emph{no cumple}:
+\begin{itemize}
+  \item \emph{Deriva} (art. 32): la deriva inelástica máxima frente a 0.007. En 2D se usa la del análisis modal espectral; en 3D, la mayor entre la del análisis modal espectral en los bordes y la del estático con excentricidad accidental, porque el análisis espectral no incluye la torsión accidental.
+  \item \emph{Utilización de elementos}: el esfuerzo normal máximo $\sigma = |N|/A + M_{\max}/S$, donde $M_{\max}$ incluye el momento en el tramo de las vigas, frente a $0.45\,f'_c$. Es una verificación elástica simplificada y no sustituye el diseño por resistencia de la \eseis.
+  \item \emph{Presión en el suelo}: la presión máxima bajo cada zapata, $q = N/A + M/S$, frente a la capacidad admisible del suelo.
+  \item \emph{Irregularidad torsional} (solo 3D): el cociente $\Delta_{\max}/\Delta_{\text{prom}}$ con su clasificación; la irregularidad extrema no cumple en las zonas 3 y 4.
+\end{itemize}
+
+\subsection{Análisis tiempo-historia}
+
+El análisis tiempo-historia se realiza con el integrador de Newmark de aceleración promedio y amortiguamiento de Rayleigh del 5~\% en los dos primeros modos (ecuación~\eqref{eq:rayleigh}).
+Como el modelo es lineal, en 3D se usa el algoritmo \texttt{Linear} con factorización única de la matriz, lo que reduce el tiempo de cálculo en un orden de magnitud.
+El registro se escala según el artículo~30: se calcula su espectro de respuesta en 14 periodos distribuidos logarítmicamente entre $0.2\,T$ y $1.5\,T$, y el factor de escala es el mayor cociente entre el espectro elástico de la norma ($R = 1$) y el espectro del registro en ese rango, de modo que el registro escalado no quede por debajo del espectro objetivo en ningún punto.
+El usuario puede aplicar un factor adicional para explorar sismos más severos.
+En 3D solo se almacena el movimiento de cada diafragma; la interfaz reconstruye los desplazamientos de todos los nudos con la ecuación~\eqref{eq:diafragma}, lo que reduce el tamaño de la respuesta.
+
+\subsection{Carga de viento}
+
+Cuando se elige viento en lugar de sismo, la presión de la ecuación~\eqref{eq:viento} con $C = 1.4$ se integra sobre la altura tributaria de cada nivel y el ancho de la fachada expuesta, que en 3D es la dimensión de la planta perpendicular al viento.
+Como la \edos no define un límite de deriva, la plataforma muestra $h/400$ como referencia.
+
+\section{Visualización e interacción}
+\label{sec:visualizacion}
+
+\subsection{Organización de la interfaz}
+
+La interfaz se organiza en tres zonas (\autoref{fig:interfaz-2d}): un panel lateral con los parámetros del edificio, agrupados en geometría, concreto y secciones, cargas, suelo y cimientos, y dinámica; el área de dibujo, con una barra de vistas; y una barra inferior con los indicadores principales y su estado de cumplimiento.
+Con el modo automático activo, cada cambio en un parámetro dispara un nuevo análisis y todas las vistas se actualizan.
+
+\figinterfazdosd
+
+\subsection{Resumen de la norma}
+
+El panel de cargas reúne los datos de la \eo y la \edos: uso (que fija $U$, la carga viva de la norma y el porcentaje del peso sísmico), cargas muerta y viva, zona y sistema estructural.
+Debajo aparece el resumen del análisis (\autoref{fig:resumen}), que presenta, como una memoria de cálculo, los factores $Z$, $U$, $S$, $T$, $C$ y $R$, el periodo empírico, el coeficiente $ZUCS/R$, el peso, el cortante, el factor de desplazamientos inelásticos, los resultados del análisis modal espectral y las irregularidades detectadas.
+De este modo, el usuario puede comprobar cada paso y ver de inmediato qué factor cambió cuando modifica un parámetro.
+
+\figresumen
+
+\subsection{Vistas del pórtico plano}
+
+La barra de vistas ofrece:
+\begin{itemize}
+  \item \emph{Modelo}: la geometría con las secciones y las fuerzas laterales aplicadas.
+  \item \emph{Deformada}: la configuración deformada amplificada, con la escala ajustable.
+  \item \emph{Utilización}: cada elemento coloreado según $\sigma/\sigma_{\text{adm}}$ en cuatro rangos (menos de 50~\%, 50--80~\%, 80--100~\% y más de 100~\%).
+  \item \emph{Momento}, \emph{Cortante} y \emph{Axial}: diagramas de esfuerzos internos dibujados sobre cada elemento.
+  \item \emph{Modos}: los modos de vibración animados, con su periodo.
+  \item \emph{Sismo}: la respuesta tiempo-historia animada, sincronizada con los gráficos de aceleración del suelo y desplazamiento del techo.
+\end{itemize}
+Las zapatas se dibujan bajo el terreno con la presión de contacto, y al pasar el cursor sobre un elemento aparecen sus fuerzas y su utilización (\autoref{fig:vistas-2d}).
+
+\figvistasdosd
+
+La vista \emph{Sismo} (\autoref{fig:sismo-2d}) reproduce la respuesta como una animación.
+Un cursor recorre los gráficos de la aceleración del suelo y del desplazamiento del techo, y el usuario puede pausar, cambiar la velocidad o hacer clic en un instante para ver la deformada correspondiente.
+
+\figsismodosd
+
+\subsection{Vista tridimensional}
+
+La vista 3D (\autoref{fig:interfaz-3d}) dibuja columnas, vigas, losas y zapatas como sólidos con sus dimensiones reales.
+Para mantener la fluidez con cientos de elementos, todos los elementos se dibujan con una sola malla instanciada (\texttt{InstancedMesh}), cuya matriz de transformación se recalcula a partir de los desplazamientos de sus nudos.
+El usuario puede girar, acercar y desplazar la cámara, mostrar u ocultar las losas y el modelo sin deformar, colorear por utilización y ver la dirección del sismo.
+Los modos de vibración se identifican por su dirección dominante (X, Y o torsión, $\theta$), según su masa efectiva (\autoref{fig:modo-3d}).
+
+\figinterfaztresd
+
+\figmodostresd

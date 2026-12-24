@@ -72,7 +72,9 @@ def test_service_defaults_pass_checks_and_eccentricity_adds_torsion():
     eccentric = service.analyze(Analysis3DRequest.model_validate({"loads": {"mass_eccentricity": 0.25}}))
     torsion = next(c for c in eccentric.checks if c.key == "torsion")
     assert eccentric.summary.torsion_ratio > 1.3 and torsion.status in ("warn", "fail")
-    assert eccentric.seismic.Ip < 1 and eccentric.seismic.R < 8  # R = R0·Ip
+    assert eccentric.seismic.Ip < 1 and eccentric.seismic.R < 8  # R = R0·Ia·Ip
+    assert any("torsional" in i for i in eccentric.seismic.irregularities)
+    assert base.seismic.spectral.mass_ratio >= 0.90
     assert eccentric.summary.drift_factor == pytest.approx(0.85 * eccentric.seismic.R)
 
 

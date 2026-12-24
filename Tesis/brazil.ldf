@@ -1,0 +1,8 @@
+% Sustituto mínimo de brazil.ldf para instalaciones de TeX sin babel-portuges: abnTeX2 carga
+% babel con [brazil] de forma fija, pero esta tesis está en español (cargado desde babel-es.ini).
+\ProvidesLanguage{brazil}[2026/01/01 sustituto para abnTeX2]
+\LdfInit{brazil}{captionsbrazil}
+\ifx\l@brazil\@undefined\adddialect\l@brazil0\fi
+\providehyphenmins{brazil}{\tw@\thr@@}
+\def\captionsbrazil{}\def\datebrazil{}\def\extrasbrazil{}\def\noextrasbrazil{}
+\ldf@finish{brazil}

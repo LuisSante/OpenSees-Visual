@@ -1,0 +1,15 @@
+\setlength{\absparsep}{18pt}
+\begin{resumo}[Abstract]
+\addcontentsline{toc}{chapter}{Abstract}
+\begin{otherlanguage*}{english}
+
+Peru lies in one of the most seismically active regions of the world, and the Peruvian seismic design code E.030 requires every building to be verified through analysis procedures whose results depend on many parameters at once: seismic zone, occupancy, soil profile, structural system, period, irregularities, and story drifts. In practice and in teaching, this analysis is carried out with closed commercial programs or spreadsheets that separate computation from interpretation and ignore foundation flexibility, which makes it hard to understand how each decision changes the response of the structure.
+
+This thesis develops \sistema, an open web platform that couples the OpenSees finite element engine with the complete procedure of the E.030-2018 code and presents it through coordinated interactive two- and three-dimensional visualizations. The platform models reinforced concrete frames with soil-structure interaction through elastic half-space springs, obtains the period from modal analysis, applies both the equivalent static and the modal response spectrum procedures with complete quadratic combination, detects stiffness and torsional irregularities and adjusts the reduction factor accordingly, checks inelastic drifts, stresses and soil pressures, and scales a ground motion record to the elastic code spectrum for time-history analysis. Gravity and wind loads follow the E.020 code and soils are classified into profiles S0 to S3.
+
+The platform was verified against analytical solutions: the lateral stiffness and period of a one-bay frame differ from the classical solution by less than 0.4\% and 0.2\%, and the base shear and story forces match the hand calculation of the code. A parametric study of 2- to 12-story buildings showed that the soil profile changes the base shear by up to 72\%, whereas soil-structure interaction, for a given profile, lengthens the period by up to 11\% and increases drift by up to 12\% on soft soil without reducing the seismic force, because these buildings lie on the spectral plateau; that on rock the minimum $C/R \geq 0.11$ governs from 10 stories upward and requires scaling the dynamic analysis by up to 22\%; and that a 10\% mass eccentricity or a 5~m first story suffice for the code to reduce $R$ and raise the base shear by 33\% to 100\%. Each complete analysis runs in under one second, which allows these effects to be explored interactively.
+
+\textbf{Keywords:} Peruvian code E.030, seismic analysis, response spectrum analysis, soil-structure interaction, OpenSees, interactive visualization, reinforced concrete frames.
+
+\end{otherlanguage*}
+\end{resumo}

@@ -1,0 +1,325 @@
+\chapter{Marco teórico}
+\label{cha:marco}
+
+Este capítulo reúne los fundamentos sobre los que se construye la plataforma.
+Primero se revisan los antecedentes de la investigación; luego se presentan la dinámica de estructuras, los procedimientos de la Norma E.030, las cargas de la Norma E.020, la interacción suelo-estructura, el método de los elementos finitos tal como lo implementa \opensees y, por último, los principios de la analítica visual.
+
+\section{Antecedentes de la investigación}
+\label{sec:antecedentes}
+
+\subsection{Antecedentes internacionales}
+
+\myparagraph{Simulación abierta en ingeniería sísmica.}
+\opensees nació en el Pacific Earthquake Engineering Research Center de la Universidad de California en Berkeley como un marco orientado a objetos para simular la respuesta sísmica de estructuras y sistemas geotécnicos~\citep{mckenna2000}.
+Su arquitectura separa el modelo (nudos, elementos, materiales, restricciones y cargas) de los algoritmos de análisis (integradores, solucionadores y criterios de convergencia), lo que permite combinar libremente unos y otros~\citep{mckenna2011}.
+La biblioteca OpenSeesPy expuso esos mismos comandos en Python~\citep{zhu2018openseespy}, lo que facilitó integrar \opensees en flujos de trabajo científicos y en aplicaciones de terceros.
+Sobre esta base se han desarrollado herramientas de pre y posproceso, como el entorno comercial STKO~\citep{stko} y el módulo abierto \texttt{opsvis}~\citep{opsvis}, que dibujan modelos, deformadas y diagramas de esfuerzos a partir de un modelo ya definido.
+Ninguna de ellas incorpora la normativa peruana ni está pensada para explorar cómo cambia la verificación normativa al modificar el diseño.
+
+\myparagraph{Interacción suelo-estructura.}
+La influencia de la flexibilidad del suelo en la respuesta sísmica de edificios es conocida desde hace décadas.
+\citet{wolf1985} sistematizó los modelos de impedancia de cimentaciones, y \citet{gazetas1991} publicó fórmulas y gráficos de uso práctico para la rigidez de cimentaciones superficiales y enterradas.
+\citet{stewart1999} compararon los métodos analíticos de interacción con registros de edificios instrumentados y mostraron que el alargamiento del periodo es significativo cuando la estructura es rígida respecto del suelo.
+\citet{mylonakis2000} advirtieron que la creencia de que la interacción siempre es beneficiosa es incorrecta: el alargamiento del periodo puede aumentar la demanda cuando el espectro no decrece, y siempre aumenta los desplazamientos.
+El informe NIST GCR 12-917-21~\citep{nist2012ssi} recoge estos conocimientos en recomendaciones para la práctica profesional.
+
+\myparagraph{Analítica visual.}
+\citet{keim2008} definieron la analítica visual como la combinación de técnicas automáticas de análisis con visualizaciones interactivas para comprender, razonar y tomar decisiones sobre conjuntos de datos complejos.
+\citet{munzner2014} propuso un marco para diseñar visualizaciones a partir de las tareas del usuario, y \citet{shneiderman1996} resumió el patrón de interacción más difundido: primero una vista general, luego acercamiento y filtrado, y detalles bajo demanda.
+Bibliotecas como D3~\citep{bostock2011d3} y three.js~\citep{threejs} permiten implementar estas ideas en el navegador, sin instalación.
+
+\subsection{Antecedentes nacionales}
+
+En el Perú, la bibliografía de referencia para el análisis y diseño de edificaciones de concreto armado incluye los textos de \citet{sanbartolome1998}, sobre el análisis de edificios, y de \citet{blanco1994}, sobre la estructuración y el diseño, además de los apuntes de concreto armado de \citet{ottazzi2016}.
+En interacción suelo-estructura, \citet{villarreal2009} estudió edificaciones con zapatas aisladas bajo distintos modelos dinámicos de suelo y mostró que la flexibilidad de la base modifica los periodos, los desplazamientos y las fuerzas internas respecto del modelo empotrado.
+Estos trabajos aplican el análisis con programas comerciales y se presentan como tablas de resultados para casos particulares.
+En la revisión realizada no se encontró una herramienta abierta que integre los procedimientos de la \eo-2018 con un motor de elementos finitos y con visualizaciones interactivas que permitan explorar la influencia de cada parámetro.
+
+\section{Dinámica de estructuras}
+\label{sec:dinamica}
+
+\subsection{Sistema de un grado de libertad}
+
+Un sistema de un grado de libertad (\acs{1GDL}) con masa $m$, rigidez lateral $k$ y coeficiente de amortiguamiento $c$, sometido a una aceleración del suelo $\ddot u_g(t)$, obedece la ecuación de movimiento~\citep{chopra2017}
+\begin{equation}
+  m\,\ddot u + c\,\dot u + k\,u = -m\,\ddot u_g(t),
+  \label{eq:1gdl}
+\end{equation}
+donde $u$ es el desplazamiento relativo al suelo.
+Su frecuencia circular natural y su periodo son
+\begin{equation}
+  \omega = \sqrt{\frac{k}{m}}, \qquad T = \frac{2\pi}{\omega},
+  \label{eq:periodo}
+\end{equation}
+y la razón de amortiguamiento es $\xi = c/(2m\omega)$.
+Para estructuras de concreto armado se adopta usualmente $\xi = 0.05$, valor con el que está construido el espectro de la \eo.
+
+Un caso de interés para la verificación es el pórtico de un piso con columnas empotradas y viga flexible.
+Si se desprecian las deformaciones axiales, su rigidez lateral es~\citep[sec.~1.3]{chopra2017}
+\begin{equation}
+  k = \frac{24\,E I_c}{h^3}\;\frac{12\rho + 1}{12\rho + 4}, \qquad \rho = \frac{I_b/L}{2\,I_c/h},
+  \label{eq:portico}
+\end{equation}
+donde $I_c$ e $I_b$ son las inercias de columna y viga, $h$ la altura y $L$ la luz.
+Los límites $\rho \to \infty$ (viga rígida, $k = 24EI_c/h^3$) y $\rho \to 0$ (columnas en voladizo, $k = 6EI_c/h^3$) acotan la solución.
+Esta expresión se usa en el \autoref{cha:resultados} para verificar el modelo de elementos finitos.
+
+\subsection{Espectro de respuesta}
+
+El espectro de respuesta de aceleraciones $S_a(T, \xi)$ es la aceleración máxima absoluta de un \acs{1GDL} de periodo $T$ y amortiguamiento $\xi$ sometido a un registro dado.
+Se relaciona con el desplazamiento espectral mediante $S_d = S_a/\omega^2$.
+Las normas sismorresistentes reemplazan los espectros de registros individuales por espectros suavizados de diseño, que representan el peligro sísmico del sitio~\citep{chopra2017,bozorgnia2004}.
+Para calcular el espectro de un registro, la ecuación~\eqref{eq:1gdl} se integra paso a paso con el método de Newmark de aceleración promedio ($\gamma = 1/2$, $\beta = 1/4$), que es incondicionalmente estable para sistemas lineales~\citep{newmark1959}.
+
+\subsection{Sistemas de varios grados de libertad}
+
+Un edificio discretizado con $N$ grados de libertad (\acs{GDL}) cumple
+\begin{equation}
+  \mathbf{M}\,\ddot{\mathbf u} + \mathbf{C}\,\dot{\mathbf u} + \mathbf{K}\,\mathbf u = -\mathbf{M}\,\boldsymbol\iota\,\ddot u_g(t),
+  \label{eq:mgdl}
+\end{equation}
+donde $\mathbf M$, $\mathbf C$ y $\mathbf K$ son las matrices de masa, amortiguamiento y rigidez, y $\boldsymbol\iota$ es el vector de influencia, con valor unitario en los \acs{GDL} paralelos a la dirección del sismo.
+Los modos de vibración $\boldsymbol\phi_n$ y sus frecuencias $\omega_n$ resuelven el problema de valores propios
+\begin{equation}
+  \mathbf{K}\,\boldsymbol\phi_n = \omega_n^2\,\mathbf{M}\,\boldsymbol\phi_n .
+  \label{eq:eigen}
+\end{equation}
+El factor de participación del modo $n$ y su masa efectiva son
+\begin{equation}
+  \Gamma_n = \frac{\boldsymbol\phi_n^{T}\mathbf M\boldsymbol\iota}{\boldsymbol\phi_n^{T}\mathbf M\boldsymbol\phi_n}, \qquad
+  M_n^* = \frac{\left(\boldsymbol\phi_n^{T}\mathbf M\boldsymbol\iota\right)^2}{\boldsymbol\phi_n^{T}\mathbf M\boldsymbol\phi_n},
+  \label{eq:participacion}
+\end{equation}
+y la suma de las masas efectivas de todos los modos es igual a la masa total en la dirección considerada.
+La razón $M_n^*/M$ indica cuánto contribuye cada modo a la respuesta.
+
+\subsection{Análisis modal espectral}
+
+En el análisis modal espectral, la respuesta máxima de cada modo se obtiene del espectro de diseño.
+El desplazamiento máximo y las fuerzas laterales del modo $n$ son~\citep{chopra2017}
+\begin{equation}
+  \mathbf u_n = \Gamma_n\,\boldsymbol\phi_n\,\frac{S_{a,n}}{\omega_n^2}, \qquad
+  \mathbf f_n = \Gamma_n\,\mathbf M\boldsymbol\phi_n\,S_{a,n},
+  \label{eq:modal}
+\end{equation}
+y de ellas se derivan los cortantes de entrepiso, las derivas y cualquier otra respuesta $r_n$.
+Como los máximos modales no ocurren simultáneamente, se combinan estadísticamente.
+La combinación cuadrática completa (\acs{CQC}) de \citet{derkiureghian1981} y \citet{wilson1981cqc} es
+\begin{equation}
+  r = \sqrt{\sum_{i}\sum_{j} r_i\,\rho_{ij}\,r_j}, \qquad
+  \rho_{ij} = \frac{8\xi^2(1+\beta_{ij})\,\beta_{ij}^{3/2}}{(1-\beta_{ij}^2)^2 + 4\xi^2\beta_{ij}(1+\beta_{ij})^2}, \qquad \beta_{ij} = \frac{\omega_j}{\omega_i},
+  \label{eq:cqc}
+\end{equation}
+que se reduce a la raíz cuadrada de la suma de los cuadrados (\acs{SRSS}) cuando los modos están bien separados ($\rho_{ij} \approx 0$ para $i \neq j$) y que tiene en cuenta la correlación entre modos de periodos cercanos, frecuente en edificios tridimensionales.
+
+\subsection{Análisis tiempo-historia y amortiguamiento de Rayleigh}
+
+En el análisis tiempo-historia, la ecuación~\eqref{eq:mgdl} se integra en el tiempo para un registro de aceleraciones.
+La matriz de amortiguamiento suele construirse como combinación de las de masa y rigidez, $\mathbf C = a_0\mathbf M + a_1\mathbf K$ (amortiguamiento de Rayleigh), con coeficientes elegidos para obtener la razón $\xi$ en dos modos $i$ y $j$~\citep{chopra2017}:
+\begin{equation}
+  a_0 = \xi\,\frac{2\,\omega_i\,\omega_j}{\omega_i + \omega_j}, \qquad a_1 = \xi\,\frac{2}{\omega_i + \omega_j}.
+  \label{eq:rayleigh}
+\end{equation}
+
+\section{Norma Técnica E.030 Diseño Sismorresistente}
+\label{sec:e030}
+
+La Norma E.030~\citep{e030} establece la filosofía de que las edificaciones deben evitar pérdidas de vidas, asegurar la continuidad de los servicios básicos y minimizar los daños a la propiedad.
+Para ello define el peligro sísmico mediante un espectro de diseño y los procedimientos para obtener las fuerzas y desplazamientos con los que se verifica la estructura.
+A continuación se resumen las disposiciones implementadas en esta tesis, con la numeración de la versión de 2018.
+
+\subsection{Parámetros de sitio y de la edificación}
+
+\myparagraph{Zonificación (art. 10).}
+El territorio se divide en cuatro zonas, a cada una de las cuales se asigna un factor $Z$, interpretado como la aceleración máxima horizontal en suelo rígido con una probabilidad de 10~\% de ser excedida en 50 años (\autoref{tab:zonas}).
+
+\tabzonas
+
+\myparagraph{Perfiles de suelo (arts. 12 y 13).}
+Los suelos se clasifican según la velocidad promedio de las ondas de corte $\overline{V}_s$ en los perfiles S0 (roca dura), S1 (roca o suelos muy rígidos), S2 (suelos intermedios), S3 (suelos blandos) y S4 (condiciones excepcionales).
+A cada perfil le corresponden un factor de suelo $S$, que depende también de la zona, y los periodos $T_P$ y $T_L$ (\autoref{tab:suelos}).
+
+\tabsuelos
+
+\myparagraph{Factor de amplificación sísmica (art. 14).}
+El factor $C$ representa la amplificación de la respuesta estructural respecto de la aceleración del suelo:
+\begin{equation}
+  C = \begin{cases}
+    2.5 & T < T_P \\[2pt]
+    2.5\,\dfrac{T_P}{T} & T_P \le T < T_L \\[8pt]
+    2.5\,\dfrac{T_P\,T_L}{T^2} & T \ge T_L
+  \end{cases}
+  \label{eq:C}
+\end{equation}
+
+\myparagraph{Categoría de las edificaciones (art. 15).}
+El factor de uso $U$ refleja la importancia de la edificación (\autoref{tab:usos}): las edificaciones comunes, como viviendas y oficinas (categoría C), tienen $U = 1.0$; las importantes, como centros comerciales (B), $U = 1.3$; y las esenciales, como las instituciones educativas (A2), $U = 1.5$.
+
+\tabusos
+
+\myparagraph{Sistemas estructurales (art. 18).}
+El coeficiente básico de reducción $R_0$ depende del sistema estructural y de su capacidad de disipar energía en el rango inelástico (\autoref{tab:sistemas}).
+El coeficiente de reducción de las fuerzas sísmicas es $R = R_0\,I_a\,I_p$, donde $I_a$ e $I_p$ son los factores de irregularidad en altura y en planta.
+
+\tabsistemas
+
+\myparagraph{Irregularidades (arts. 19 a 21).}
+La norma define irregularidades en altura (Tabla N.º 8) y en planta (Tabla N.º 9); el menor de los factores de cada tabla determina $I_a$ e $I_p$.
+Las dos que pueden presentarse en los modelos de esta tesis se resumen en la \autoref{tab:irregularidades}.
+La \emph{irregularidad de rigidez} (piso blando) compara la rigidez lateral de cada entrepiso, $K_i = V_i/\Delta_i$ ---cortante del entrepiso entre su desplazamiento relativo en el centro de masas---, con la del entrepiso superior y con el promedio de los tres superiores.
+La \emph{irregularidad torsional} compara el máximo desplazamiento relativo de entrepiso en un extremo del edificio, $\Delta_{\max}$, con el promedio de los desplazamientos relativos de los dos extremos, $\Delta_{\text{prom}}$, y solo se considera cuando $\Delta_{\max}$ supera el 50~\% del desplazamiento permisible.
+En las zonas 3 y 4 no se permiten las irregularidades extremas (art. 21).
+
+\tabirregularidades
+
+\subsection{Estimación del peso sísmico}
+
+El peso sísmico $P$ (art. 26) es la carga permanente total más un porcentaje de la carga viva: 50~\% para las categorías A y B, 25~\% para la categoría C.
+En los modelos de esta tesis, el peso de cada piso es $P_i = (\text{CM} + \alpha\,\text{CV})\,A_i$, con $\alpha = 0.25$ o $0.50$ según el uso y $A_i$ el área tributaria.
+
+\subsection{Análisis estático o de fuerzas estáticas equivalentes}
+
+\myparagraph{Aplicabilidad (art. 28.1).}
+El método estático puede usarse en la zona 1 para todas las estructuras, y en las zonas 2 a 4 para las estructuras regulares de no más de 30~m de altura (y para las de muros portantes de no más de 15~m aun cuando sean irregulares).
+En los demás casos es obligatorio el análisis dinámico.
+
+\myparagraph{Fuerza cortante en la base (art. 28.2).}
+La fuerza cortante total en la base, en cada dirección de análisis, es
+\begin{equation}
+  V = \frac{Z\,U\,C\,S}{R}\,P, \qquad \frac{C}{R} \ge 0.11 .
+  \label{eq:V}
+\end{equation}
+El valor mínimo de $C/R$ evita fuerzas de diseño excesivamente bajas en estructuras flexibles.
+
+\myparagraph{Distribución en altura (art. 28.3).}
+La fuerza en cada nivel $i$ es
+\begin{equation}
+  F_i = \alpha_i\,V, \qquad \alpha_i = \frac{P_i\,h_i^{\,k}}{\sum_{j=1}^{n} P_j\,h_j^{\,k}}, \qquad
+  k = \begin{cases} 1.0 & T \le 0.5\ \text{s} \\ 0.75 + 0.5\,T \le 2.0 & T > 0.5\ \text{s} \end{cases}
+  \label{eq:Fi}
+\end{equation}
+donde $h_i$ es la altura del nivel $i$ sobre la base.
+
+\myparagraph{Periodo fundamental (art. 28.4).}
+El periodo puede estimarse como $T = h_n/C_T$, con $C_T = 35$ para pórticos de concreto armado sin muros y $C_T = 60$ para edificios de muros o duales, o calcularse con un procedimiento de análisis dinámico que considere las rigideces y la distribución de masas.
+En esta tesis $T$ se obtiene del análisis modal y $h_n/C_T$ se reporta como referencia.
+
+\myparagraph{Excentricidad accidental (art. 28.5).}
+Para considerar la incertidumbre en la ubicación de los centros de masa, en cada nivel la fuerza actúa con una excentricidad accidental igual a 0.05 veces la dimensión del edificio perpendicular a la dirección de análisis, lo que equivale a añadir un momento torsor $M_{t,i} = \pm F_i\,e_i$.
+
+\subsection{Análisis dinámico modal espectral}
+
+El análisis modal espectral (art. 29) puede usarse en cualquier estructura.
+Sus requisitos son:
+\begin{itemize}
+  \item \emph{Modos de vibración} (art. 29.1): se consideran los modos cuya suma de masas efectivas sea al menos el 90~\% de la masa total, tomando en cuenta por lo menos los tres primeros modos predominantes en la dirección de análisis.
+  \item \emph{Aceleración espectral} (art. 29.2): para cada dirección se usa el espectro inelástico de pseudoaceleraciones
+  \begin{equation}
+    S_a = \frac{Z\,U\,C\,S}{R}\,g .
+    \label{eq:Sa}
+  \end{equation}
+  \item \emph{Criterios de combinación} (art. 29.3): la respuesta máxima elástica esperada se obtiene con la combinación cuadrática completa de la ecuación~\eqref{eq:cqc}, con $\xi = 0.05$, o alternativamente como $r = 0.25\sum|r_i| + 0.75\sqrt{\sum r_i^2}$.
+  \item \emph{Fuerza cortante mínima} (art. 29.4): el cortante en el primer entrepiso no puede ser menor que el 80~\% del valor calculado con el método estático para estructuras regulares, ni menor que el 90~\% para estructuras irregulares. Si es menor, deben escalarse proporcionalmente todos los resultados, excepto los desplazamientos.
+\end{itemize}
+
+\subsection{Análisis dinámico tiempo-historia}
+
+El análisis tiempo-historia (art. 30) puede usarse como procedimiento complementario.
+Requiere al menos tres conjuntos de registros de aceleraciones, cada uno con dos componentes horizontales, escalados de modo que, en el rango de periodos entre $0.2\,T$ y $1.5\,T$, el espectro del registro no sea menor que el espectro elástico de la norma (con $R = 1$).
+
+\subsection{Control de desplazamientos laterales}
+
+Los desplazamientos laterales (art. 31) se calculan multiplicando por $0.75\,R$ los resultados del análisis lineal elástico con las solicitaciones sísmicas reducidas, en estructuras regulares, y por $0.85\,R$ en estructuras irregulares.
+La deriva máxima de entrepiso, $\Delta_i/h_i$, no debe exceder 0.007 para concreto armado (art. 32, Tabla N.º 11).
+
+\section{Norma Técnica E.020 Cargas}
+\label{sec:e020}
+
+\myparagraph{Cargas vivas.}
+La Norma E.020~\citep{e020} establece las cargas vivas mínimas repartidas según la ocupación (\autoref{tab:usos}): 2.0~kPa para viviendas, 2.5~kPa para oficinas y aulas, y 5.0~kPa para tiendas.
+
+\myparagraph{Carga de viento.}
+La velocidad de diseño hasta 10~m de altura es la velocidad máxima de la zona según el mapa eólico, no menor que 75~km/h.
+A una altura $h$, la velocidad de diseño es
+\begin{equation}
+  V_h = V\left(\frac{h}{10}\right)^{0.22},
+  \label{eq:viento}
+\end{equation}
+y la carga exterior, en kgf/m$^2$, es $p_h = 0.005\,C\,V_h^2$, donde $C$ es el factor de forma.
+Para edificaciones con superficies verticales, $C = +0.8$ a barlovento y $-0.6$ a sotavento; la acción total sobre el edificio corresponde a $C = 1.4$.
+
+\section{Interacción suelo-estructura}
+\label{sec:ise}
+
+Cuando una estructura se apoya sobre suelo deformable, sus cimentaciones se trasladan y giran.
+Este efecto, llamado interacción inercial, alarga el periodo fundamental y aumenta el amortiguamiento efectivo del sistema~\citep{stewart1999,kramer1996}; la interacción cinemática, por su parte, modifica el movimiento que llega a la cimentación.
+La forma más simple de considerar la interacción inercial es reemplazar el empotramiento por resortes que representan la rigidez del suelo bajo cada zapata~\citep{gazetas1991,nist2012ssi}.
+
+Para una cimentación superficial rígida sobre un semiespacio elástico homogéneo de módulo de corte $G$ y coeficiente de Poisson $\nu$, las rigideces estáticas de un disco de radio $r$ son~\citep{wolf1985,gazetas1991}
+\begin{equation}
+  K_x = \frac{8\,G\,r}{2-\nu}, \qquad
+  K_z = \frac{4\,G\,r}{1-\nu}, \qquad
+  K_\theta = \frac{8\,G\,r^3}{3(1-\nu)}, \qquad
+  K_t = \frac{16\,G\,r^3}{3},
+  \label{eq:resortes}
+\end{equation}
+para la traslación horizontal, la traslación vertical, el cabeceo y la torsión.
+Para una zapata rectangular de $B \times L$ se usan radios equivalentes: $r_A = \sqrt{BL/\pi}$ para las traslaciones (igual área), $r_\theta = (4I/\pi)^{1/4}$ para el cabeceo (igual momento de inercia $I$ respecto del eje de giro) y $r_t = (2J/\pi)^{1/4}$ para la torsión (igual momento polar $J$).
+El módulo de corte se obtiene de la velocidad de las ondas de corte, $G = \rho\,V_s^2$, lo que relaciona directamente los resortes con la clasificación de perfiles de la \eo.
+
+\section{Método de los elementos finitos y OpenSees}
+\label{sec:mef}
+
+\subsection{Elemento viga-columna elástico}
+
+En el método de los elementos finitos (\acs{MEF})~\citep{bathe2014}, los pórticos se discretizan con elementos viga-columna que conectan nudos con tres \acs{GDL} en el plano (dos traslaciones y un giro) o seis en el espacio.
+La matriz de rigidez del elemento elástico de Euler-Bernoulli, en coordenadas locales, contiene los términos axiales $EA/L$, de flexión $12EI/L^3$, $6EI/L^2$, $4EI/L$ y $2EI/L$ en cada plano y, en 3D, el término torsional $GJ/L$~\citep{wilson2002}.
+Una transformación geométrica lleva cada elemento al sistema global, y el ensamblaje produce la matriz $\mathbf K$ de la ecuación~\eqref{eq:mgdl}.
+Las cargas distribuidas sobre las vigas se convierten en fuerzas de empotramiento.
+
+\subsection{Diafragma rígido}
+
+Las losas de concreto armado son muy rígidas en su plano.
+Por ello es habitual suponer que cada piso se mueve como un cuerpo rígido en planta, con dos traslaciones y un giro alrededor del eje vertical.
+Los desplazamientos horizontales de un nudo $P$ del piso quedan determinados por los del centro de masas $M$:
+\begin{equation}
+  u_x^P = u_x^M - \theta_z\,(y_P - y_M), \qquad u_y^P = u_y^M + \theta_z\,(x_P - x_M).
+  \label{eq:diafragma}
+\end{equation}
+Esta restricción reduce el número de \acs{GDL} dinámicos a tres por piso y permite concentrar en el centro de masas la masa traslacional $m$ y la inercia rotacional $I_z = m\,(L_x^2 + L_y^2)/12$ de una losa rectangular.
+
+\subsection{Arquitectura de OpenSees}
+
+\opensees organiza la simulación en tres partes~\citep{mckenna2011}: el \emph{constructor del modelo}, que crea nudos, elementos, materiales, restricciones y masas; el \emph{dominio}, que almacena el estado del modelo; y el \emph{análisis}, compuesto por objetos intercambiables que definen cómo se imponen las restricciones (\texttt{constraints}), cómo se numeran los \acs{GDL} (\texttt{numberer}), cómo se almacena y resuelve el sistema de ecuaciones (\texttt{system}), el criterio de convergencia (\texttt{test}), el algoritmo de solución (\texttt{algorithm}) y el integrador en el tiempo o en la carga (\texttt{integrator}).
+El análisis modal se realiza con el comando \texttt{eigen}, que resuelve la ecuación~\eqref{eq:eigen} con los solucionadores ARPACK o LAPACK.
+Esta modularidad permite que un mismo modelo se use, sin cambios, para el análisis estático, el modal y el tiempo-historia.
+
+\section{Analítica visual}
+\label{sec:analitica}
+
+La analítica visual combina el análisis automático con la interacción humana a través de interfaces visuales~\citep{keim2008}.
+Su premisa es que ni el cálculo automático ni la inspección visual bastan por sí solos cuando el problema involucra muchos parámetros y su interpretación requiere el juicio de un experto.
+Tres principios de diseño guían esta tesis:
+
+\begin{itemize}
+  \item \emph{Vista general primero, detalles bajo demanda}~\citep{shneiderman1996}: la estructura completa y los indicadores de cumplimiento están siempre visibles; los valores de cada elemento aparecen al señalarlo.
+  \item \emph{Vistas coordinadas}~\citep{munzner2014}: el mismo modelo se muestra como deformada, mapa de utilización, diagrama de esfuerzos, modo de vibración o respuesta en el tiempo, y los cambios en una vista se reflejan en las demás.
+  \item \emph{Respuesta inmediata}: cuando la consecuencia de modificar un parámetro aparece en menos de un segundo, el usuario puede explorar relaciones de causa y efecto en lugar de comparar resultados aislados.
+\end{itemize}
+
+La correspondencia entre el canal visual y el dato también importa~\citep{munzner2014}: la posición y la longitud se perciben con mayor precisión que el color, por lo que las magnitudes que deben compararse ---desplazamientos, derivas, esfuerzos--- se codifican con la geometría, y el color se reserva para categorías y umbrales, como el nivel de utilización respecto del límite.
+
+\section{Definición de términos básicos}
+\label{sec:terminos}
+
+\begin{description}
+  \item[Deriva de entrepiso.] Cociente entre el desplazamiento lateral relativo de dos niveles consecutivos y la altura del entrepiso.
+  \item[Diafragma rígido.] Hipótesis de que una losa no se deforma en su plano y se mueve como cuerpo rígido.
+  \item[Espectro de diseño.] Curva de aceleraciones espectrales en función del periodo, definida por la norma para un sitio y una edificación.
+  \item[Interacción suelo-estructura.] Modificación de la respuesta de una estructura debida a la deformabilidad del suelo de cimentación.
+  \item[Masa efectiva.] Parte de la masa total que participa en un modo de vibración para una dirección del movimiento del suelo.
+  \item[Modo de vibración.] Forma característica en la que oscila libremente una estructura, asociada a un periodo propio.
+  \item[Periodo fundamental.] Periodo del modo de vibración con mayor participación de masa en una dirección.
+  \item[Registro sísmico.] Serie temporal de aceleraciones del suelo medida durante un terremoto.
+  \item[Visualización coordinada.] Conjunto de vistas que muestran aspectos distintos de los mismos datos y responden juntas a la interacción del usuario.
+\end{description}

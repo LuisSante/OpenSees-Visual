@@ -1,0 +1,49 @@
+\chapter{Datos completos del estudio paramétrico}
+\etiquetaanexo{Datos completos del estudio paramétrico}{app:datos}
+
+Las tablas de este anexo se generan directamente a partir de los archivos CSV de la carpeta \texttt{Tesis/data}.
+
+\pgfplotstableset{
+  col sep=comma,
+  every head row/.style={before row=\toprule, after row=\midrule},
+  every last row/.style={after row=\bottomrule},
+  fixed, fixed zerofill
+}
+
+\begin{table}[ht!]
+\centering
+\caption[Barrido de altura (datos completos)]{Barrido de altura: edificio 2D de 2 a 12 pisos sobre roca dura empotrada (\texttt{rigid}, S0) y arena media con \acs{ISE} (\texttt{medium}, S2).}
+\label{tab:altura-completa}
+\scriptsize
+\resizebox{\linewidth}{!}{%
+\pgfplotstabletypeset[
+  columns={pisos,suelo,hn,T_modal,T_empirico,V_estatico,V_dinamico,razon,escala,masa,deriva,estatico_permitido},
+  columns/pisos/.style={column name=Pisos, int detect},
+  columns/suelo/.style={column name=Suelo, string type},
+  columns/hn/.style={column name={$h_n$ [m]}, precision=1},
+  columns/T_modal/.style={column name={$T$ [s]}, precision=3},
+  columns/T_empirico/.style={column name={$h_n/35$}, precision=3},
+  columns/V_estatico/.style={column name={$V_{\text{est}}$ [kN]}, precision=1},
+  columns/V_dinamico/.style={column name={$V_{\text{din}}$ [kN]}, precision=1},
+  columns/razon/.style={column name=Razón, precision=3},
+  columns/escala/.style={column name=Escala, precision=3},
+  columns/masa/.style={column name={$\sum M^*/M$}, precision=3},
+  columns/deriva/.style={column name={Deriva [\%]}, preproc/expr={100*##1}, precision=3},
+  columns/estatico_permitido/.style={column name={Est.}, int detect},
+]{data/barrido_altura.csv}}
+\\[2pt]{\footnotesize Est.: 1 si el método estático está permitido (art. 28.1).}
+\end{table}
+
+\begin{table}[ht!]
+\centering
+\caption[Tiempos por caso del barrido de altura]{Tiempo de análisis de cada caso del barrido de altura (sin análisis tiempo-historia).}
+\label{tab:altura-tiempos}
+\scriptsize
+\pgfplotstabletypeset[
+  columns={pisos,suelo,modos,tiempo},
+  columns/pisos/.style={column name=Pisos, int detect},
+  columns/suelo/.style={column name=Suelo, string type},
+  columns/modos/.style={column name=Modos, int detect},
+  columns/tiempo/.style={column name={Tiempo [s]}, precision=4},
+]{data/barrido_altura.csv}
+\end{table}

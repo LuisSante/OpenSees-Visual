@@ -29,6 +29,10 @@ def test_default_building_meets_e030(default_result):
     assert s.base_shear == pytest.approx(sx.base_shear)
     assert s.drift_factor == pytest.approx(0.75 * 8)
     assert all(c.status in ("ok", "warn") for c in default_result.checks)
+    sp = sx.spectral  # modal espectral (art. 29): masa ≥ 90 % y V dinámico cerca del estático
+    assert sp.mass_ratio >= 0.90 and 0.8 <= sp.base_shear / sx.base_shear <= 1.0
+    assert s.max_drift == pytest.approx(sp.max_drift)  # la deriva se verifica con el análisis dinámico
+    assert sx.empirical_period == pytest.approx(12.5 / 35) and sx.static_allowed
     th = default_result.time_history
     assert th.target_sa == pytest.approx(sx.Z * sx.U * sx.C * sx.S)  # espectro elástico (R = 1) en T1
 

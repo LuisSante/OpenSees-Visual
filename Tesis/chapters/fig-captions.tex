@@ -1,224 +1,274 @@
 % =========================================================
-% FIGURES
-% Each figure is defined once as a command and called from the text.
+% FIGURAS
+% Cada figura se define una vez como comando y se llama desde el texto.
 % =========================================================
 
 % =========================================================
-% Chapter 3 -- Common framework
+% Capítulo 3 -- Metodología
 % =========================================================
-\newcommand{\figframework}{
-\begin{figure}[t!]
+\newcommand{\figfases}{
+\begin{figure}[ht!]
 \centering
 \begin{tikzpicture}[
     font=\footnotesize,
-    box/.style={draw, rounded corners=2pt, align=center, minimum height=1.0cm, text width=2.1cm, fill=white},
-    lvl/.style={draw=none, align=left, font=\footnotesize\bfseries},
+    box/.style={draw, rounded corners=2pt, align=center, minimum height=1.25cm, text width=2.25cm, fill=white},
     arr/.style={-{Stealth[length=2.2mm]}, thick},
-    dual/.style={-{Stealth[length=2.2mm]}, thick, dashed, refblue},
-    node distance=0.55cm and 0.45cm]
-  % shared row
-  \node[box, fill=lightgray] (C) {Contract\\$\mathcal{C}=\{p_1,\dots,p_n\}$};
-  \node[box, right=of C] (G) {Graph\\representation\\$\mathcal{G}=\rho(\mathcal{C})$};
-  \node[box, right=of G] (N) {Local context\\$\mathcal{N}(x)$};
-  \node[box, right=of N] (L) {LLM\\$f(x,\mathcal{N}(x))$};
-  \node[box, right=of L] (K) {Candidates\\with verbatim\\evidence};
-  \node[box, below=1.5cm of K, fill=lightgray] (A) {Analyst\\(validates)};
-  \node[box, below=1.5cm of N, text width=4.6cm] (V) {Coordinated views\\(document + graph-derived view)};
-  \draw[arr] (C) -- (G);
-  \draw[arr] (G) -- (N);
-  \draw[arr] (N) -- (L);
-  \draw[arr] (L) -- (K);
-  \draw[arr] (K) -- (V);
-  \draw[arr] (V) -- (A);
-  \draw[dual] (G.south) |- node[pos=0.25, left, align=right, text width=1.6cm]{same\\structure} (V.west);
-  \draw[arr, groupgray] (A.north) -- node[right, align=left]{accept /\\reject /\\refine} (K.south);
-  % level annotations
-  \node[below=1.6cm of C.south west, align=left, text width=3.0cm, anchor=north west, font=\scriptsize] (lv) {%
-    \textbf{Level 1 (Ch.~\ref{cha:contravis})}: paragraphs, referential + semantic edges $\rightarrow$ contradictions.\\[3pt]
-    \textbf{Level 2 (Ch.~\ref{cha:kg}--\ref{cha:risk})}: parties, clauses, deontic statements $\rightarrow$ risks.};
+    node distance=0.42cm]
+  \node[box, fill=lightgray] (a) {\textbf{1. Revisión}\\E.030, E.020,\\dinámica, ISE};
+  \node[box, right=of a] (b) {\textbf{2. Modela\-miento}\\modelos 2D y 3D\\con resortes};
+  \node[box, right=of b] (c) {\textbf{3. Norma}\\flujo E.030 y\\pruebas};
+  \node[box, right=of c] (d) {\textbf{4. Visualización}\\vistas\\coordinadas};
+  \node[box, right=of d, fill=lightgray] (e) {\textbf{5. Verificación}\\analítica y\\paramétrica};
+  \draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d); \draw[arr] (d) -- (e);
+  \draw[arr, groupgray, dashed] (e.south) -- ++(0,-0.55) -| node[pos=0.25, below]{correcciones} (b.south);
 \end{tikzpicture}
-\caption[Graph-grounded contract review framework]{Graph-grounded contract review. A contract is mapped to a graph representation $\rho(\mathcal{C})$; a local graph context $\mathcal{N}(x)$ conditions an LLM that returns candidates tied to verbatim evidence. The dashed arrow marks the \emph{dual role} of the graph: the structure that selects the model's context is the same structure the analyst inspects in the coordinated views. The two levels studied in this dissertation instantiate $\rho$, $\mathcal{N}$, and $f$ differently.}
-\label{fig:framework}
+\caption[Fases de la investigación]{Fases de la investigación. Los resultados de la verificación retroalimentaron el modelamiento y la implementación de la norma.}
+\label{fig:fases}
 \end{figure}
 }
 
 % =========================================================
-% Chapter 4 -- ContraVis
+% Capítulo 4 -- Desarrollo
 % =========================================================
-\newcommand{\figcvworkflow}{
-\begin{figure}[t!]
-    \centering
-    \includegraphics[width=0.95\linewidth]{figures/contravis/workflow_v6.pdf}
-    \caption[\contravis workflow]{\contravis human-in-the-loop workflow. From a contract (A), the system builds a typed paragraph graph (B), performs graph-conditioned LLM analysis to surface contradiction candidates with supporting evidence (C), and analysts validate them through four coordinated views (D).}
-    \label{fig:cv-workflow}
-\end{figure}
-}
-
-\newcommand{\figcvinterface}{
-\begin{figure}[t!]
-  \centering
-  \includegraphics[width=\linewidth]{figures/contravis/ui-interface_v6.pdf}
-    \caption[\contravis interface]{\contravis interface. (A) The \textit{Document View} highlights conflicting evidence spans in the contract text. (B) The \textit{Contradiction Analysis} panel lists candidates with category, scope, assessment, confidence, and evidence. (C) The \textit{Related Paragraph Explorer} brings distant but related paragraphs into a shared comparison space, distinguishing referential and semantic links. (D) The \textit{Grounded Legal Chat} supports explanation and follow-up questions grounded in the selected context.}
-  \label{fig:cv-interface}
-\end{figure}
-}
-
-\newcommand{\figcvsystem}{
-\begin{figure}[t!]
-  \centering
-  \includegraphics[width=\linewidth]{figures/contravis/system_real.pdf}
-  \caption[\contravis prototype on a CUAD contract]{\contravis prototype on a CUAD contract. The \textit{Document View} (left) highlights contradiction evidence; the \textit{Contradiction Analysis} panel (right) lists candidates with their category and confidence, and expands one into its assessment and its two conflicting snippets (A, B).}
-  \label{fig:cv-system}
-\end{figure}
-}
-
-\newcommand{\figcvchunking}{
-\begin{figure}[t!]
-  \centering
-  \includegraphics[width=0.7\linewidth]{figures/contravis/casestudyII_v3.pdf}
-  \caption[Fixed-size chunking versus structure-aware neighborhoods]{Fixed-size chunking versus structure-aware neighborhoods. (A) Contradictory paragraphs that lie far apart fall into different chunks, so a cross-chunk contradiction is never seen by the model as a whole. (B) The typed paragraph graph reconnects them through referential and semantic edges, so both sides of the conflict enter the same context.}
-  \label{fig:cv-chunking}
-\end{figure}
-}
-
-% =========================================================
-% Chapter 5 -- Contract knowledge graph
-% =========================================================
-\newcommand{\figkgschema}{
-\begin{figure}[t!]
-\centering
-\begin{tikzpicture}[
-    font=\scriptsize,
-    nd/.style={draw, rounded corners=3pt, minimum width=1.9cm, minimum height=0.65cm, align=center, fill=white, thick},
-    deon/.style={nd, fill=lightgray},
-    der/.style={-{Stealth[length=1.8mm]}, thick},
-    ext/.style={-{Stealth[length=1.8mm]}, thick, dashed, refblue},
-    fld/.style={-{Stealth[length=1.8mm]}, densely dotted, groupgray},
-    lab/.style={midway, fill=white, inner sep=1pt, font=\tiny}]
-  \node[nd] (party) at (-1.6,0) {Party};
-  \node[deon, text=oblred] (obl) at (3.4,1.3) {Obligation};
-  \node[deon, text=rightgreen] (rig) at (3.4,0) {Right};
-  \node[deon, text=prohorange] (pro) at (3.4,-1.3) {Prohibition};
-  \node[nd] (cla) at (7.2,0) {Clause};
-  \node[nd] (cla2) at (11.6,0) {Clause};
-  \node[nd] (cond) at (3.4,3.0) {Condition};
-  \node[nd] (val) at (3.4,-3.0) {Value};
-  \node[nd] (term) at (7.2,2.6) {DefinedTerm};
-  \node[nd] (ref) at (7.2,-2.6) {Reference};
-  % derived edges
-  \draw[der] (obl) -- node[lab, sloped, above, pos=0.55]{assigns\_obligation\_to} (party);
-  \draw[der] (pro) -- node[lab, sloped, below, pos=0.55]{assigns\_obligation\_to} (party);
-  \draw[der] (rig) -- node[lab, above=1pt, pos=0.55]{grants\_right\_to} (party);
-  \draw[der] (obl) -- node[lab]{is\_part\_of} (cla);
-  \draw[der] (rig) -- (cla);
-  \draw[der] (pro) -- (cla);
-  \draw[der] ([xshift=-4mm]term.south) -- node[lab, left=1pt]{defines} ([xshift=-4mm]cla.north);
-  % extracted edges
-  \draw[ext] (cla) to[bend left=25] node[lab]{modifies / depends\_on} (cla2);
-  \draw[ext] (cla) to[bend right=25] node[lab]{references / supersedes} (cla2);
-  \draw[ext] ([xshift=4mm]cla.north) -- node[lab, right=1pt]{uses} ([xshift=4mm]term.south);
-  % field pointers
-  \draw[fld] (cond) -- node[lab]{gatesId} (obl);
-  \draw[fld] (val) -- node[lab]{quantifiesId} (pro);
-  \draw[fld] (ref) -- node[lab]{citedById} (cla);
-  % legend
-  \begin{scope}[shift={(9.6,-2.6)}]
-    \draw[der] (0,0.5) -- (0.7,0.5) node[right]{derived (from fields)};
-    \draw[ext] (0,0) -- (0.7,0) node[right]{extracted by the LLM};
-    \draw[fld] (0,-0.5) -- (0.7,-0.5) node[right]{pointer field};
-  \end{scope}
-\end{tikzpicture}
-\caption[Contract knowledge graph schema]{Schema of the contract knowledge graph. The three deontic statement types (shaded) are the core of the graph: each belongs to a clause and to the party that bears it (obligations, prohibitions) or holds it (rights). Derived edges (solid) are computed deterministically from node fields; extracted edges (dashed) are produced by the LLM between existing identifiers; conditions, values, and external references attach to statements or clauses through pointer fields (dotted). Every node also stores the paragraph identifiers and verbatim spans from which it was extracted.}
-\label{fig:kg-schema}
-\end{figure}
-}
-
-\newcommand{\figkgpipeline}{
-\begin{figure}[t!]
+\newcommand{\figarquitectura}{
+\begin{figure}[ht!]
 \centering
 \begin{tikzpicture}[
     font=\footnotesize,
-    box/.style={draw, rounded corners=2pt, align=center, minimum height=1.1cm, text width=2.2cm, fill=white},
-    arr/.style={-{Stealth[length=2.2mm]}, thick},
-    node distance=0.5cm and 0.5cm]
-  \node[box, fill=lightgray] (doc) {\texttt{.docx}\\contract};
-  \node[box, right=of doc] (par) {Rendering engine\\paragraphs $p_i$\\with stable ids};
-  \node[box, right=of par] (sk) {Skeleton call\\(whole contract):\\parties, terms,\\clause tree};
-  \node[box, right=of sk, text width=2.6cm] (bl) {Block calls\\(skeleton + neighbors\\+ block $B_j$):\\statements, conditions,\\values, links};
-  \node[box, below=0.9cm of bl, text width=2.6cm] (mg) {Merge by\\existing ids\\(no text matching)};
-  \node[box, left=of mg] (ev) {Evidence\\verification\\(verbatim spans)};
-  \node[box, left=of ev] (der) {Derived edges\\from fields};
-  \node[box, left=of der, fill=lightgray] (kg) {Contract\\knowledge graph\\$\mathcal{K}$};
-  \draw[arr] (doc) -- (par);
-  \draw[arr] (par) -- (sk);
-  \draw[arr] (sk) -- (bl);
-  \draw[arr] (bl) -- (mg);
-  \draw[arr] (mg) -- (ev);
-  \draw[arr] (ev) -- (der);
-  \draw[arr] (der) -- (kg);
-  \draw[arr, dashed, refblue] (par.south) -- ++(0,-0.35) -| (kg.north);
-  \node[font=\scriptsize, text=refblue, align=center, anchor=north] at ($(par.south)+(0,-0.42)$) {paragraph ids shared\\with the rendered HTML};
+    box/.style={draw, rounded corners=2pt, align=center, minimum height=0.9cm, fill=white},
+    arr/.style={-{Stealth[length=2mm]}, thick},
+    node distance=0.5cm]
+  % dominio
+  \node[box, text width=10.6cm, fill=thesisblue!8, minimum height=2.1cm] (dom) {};
+  \node[anchor=north west, font=\footnotesize\bfseries] at (dom.north west) {Dominio};
+  \node[box, text width=1.75cm] (m) at ($(dom.center)+(-4.35,-0.15)$) {Modelo\\2D / 3D};
+  \node[box, text width=1.75cm, right=0.18cm of m] (n) {Normas\\E.030 · E.020};
+  \node[box, text width=1.75cm, right=0.18cm of n] (s) {Suelo\\(resortes)};
+  \node[box, text width=1.75cm, right=0.18cm of s] (p) {Posproceso\\y modal esp.};
+  \node[box, text width=1.75cm, right=0.18cm of p] (v) {Verifica-\\ciones};
+  % servicios
+  \node[box, text width=10.6cm, above=0.45cm of dom, fill=lightgray] (svc) {\textbf{Servicios}: flujo de análisis 2D y 3D (Algoritmo~\ref{alg:e030})};
+  % adaptadores
+  \node[box, text width=3.2cm, above=0.45cm of svc.north west, anchor=south west] (api) {\textbf{API REST}\\FastAPI + Pydantic};
+  \node[box, text width=3.2cm, below=0.45cm of dom.south west, anchor=north west] (ops) {\textbf{Adaptador OpenSees}\\(puerto \texttt{StructuralSolver})};
+  \node[box, text width=3.2cm, below=0.45cm of dom.south east, anchor=north east] (rec) {\textbf{Registros sísmicos}\\(archivos)};
+  \node[box, text width=3.2cm, above=0.45cm of svc.north east, anchor=south east, fill=lightgray] (web) {\textbf{Interfaz web}\\SvelteKit · D3 · three.js};
+  \node[box, text width=2.2cm, below=0.45cm of ops, fill=lightgray] (eng) {\opensees 3.8};
+  \draw[arr] (web) -- node[above]{JSON} (api);
+  \draw[arr] (api) -- (api|-svc.north);
+  \draw[arr] (svc) -- (dom);
+  \draw[arr] (ops.north) -- (ops.north|-dom.south);
+  \draw[arr] (rec.north) -- (rec.north|-dom.south);
+  \draw[arr] (ops) -- (eng);
 \end{tikzpicture}
-\caption[Knowledge graph extraction pipeline]{Extraction pipeline. A rendering engine converts the contract into faithful HTML and a list of paragraphs that carry stable identifiers. A first LLM call reads the whole contract once and fixes the skeleton (parties, defined terms, and the clause index). Each subsequent call reads only the skeleton, a block of consecutive clauses, and its neighboring paragraphs, and may only refer to identifiers that already exist. Results are merged by identifier, every verbatim span is verified against the source paragraphs, and deterministic edges are derived from node fields. The shared paragraph identifiers let the graph be drawn back onto the rendered document.}
-\label{fig:kg-pipeline}
+\caption[Arquitectura de la plataforma]{Arquitectura hexagonal de \sistema. El dominio (modelo, normas, suelo, posproceso y verificaciones) no depende de \opensees ni de la web; los adaptadores implementan sus puertos.}
+\label{fig:arquitectura}
 \end{figure}
 }
 
-% =========================================================
-% Chapter 6 -- Clause Analyzer and risk inspection
-% =========================================================
-\newcommand{\figclauseanalyzerschema}{
-\begin{figure}[t!]
+\newcommand{\algflujo}{
+\begin{algorithm}[ht!]
+\small
+\caption{Flujo de la verificación sismorresistente según la \eo}
+\label{alg:e030}
+\Entrada{geometría, secciones, $f'_c$, uso, CM, CV, zona, sistema, suelo, zapatas, dirección}
+\Salida{parámetros E.030, fuerzas, derivas inelásticas, irregularidades, verificaciones}
+$Z,U,S,T_P,T_L,R_0 \leftarrow$ tablas de la norma\;
+construir el modelo; resortes $K_x,K_z,K_\theta(,K_t)$ con la ec.~\eqref{eq:resortes}\;
+$\{\omega_n,\boldsymbol\phi_n\} \leftarrow$ análisis modal (\opensees)\;
+$T \leftarrow$ periodo del modo con mayor masa efectiva en la dirección\;
+$I_a, I_p \leftarrow 1$\;
+\Para{cada pasada (a lo sumo dos)}{
+  $R \leftarrow R_0 I_a I_p$;\quad $V \leftarrow Z U C(T) S P / R$ con $C/R\ge 0.11$;\quad $F_i \leftarrow \alpha_i V$\;
+  análisis estático con $F_i$ y, en 3D, momentos de excentricidad accidental (\opensees)\;
+  $K_i \leftarrow V_i/\Delta_i$; clase de piso blando (Tabla N.º 8)\;
+  en 3D: $\Delta_{\max}/\Delta_{\text{prom}}$; clase torsional (Tabla N.º 9)\;
+  \lSi{ambas clases son regulares o ya se repitió}{salir}
+  $I_a, I_p \leftarrow$ factores de las clases detectadas\;
+}
+modos reducidos por nivel; respuesta de cada modo con $S_a = ZUC(T_n)S\,g/R$\;
+cortantes y derivas por \acs{CQC}; escala $\max\!\left(1,\ 0.8\text{ ó }0.9\; V_{\text{est}}/V_{\text{din}}\right)$\;
+derivas inelásticas $\leftarrow (0.75 \text{ ó } 0.85)\,R \times$ derivas elásticas; comparar con 0.007\;
+verificar esfuerzos y presiones en el suelo; opcionalmente, tiempo-historia con el registro escalado\;
+\end{algorithm}
+}
+
+\newcommand{\figinterfazdosd}{
+\begin{figure}[ht!]
 \centering
-\begin{tikzpicture}[font=\footnotesize, x=1cm, y=0.75cm]
-  % tabs
-  \node[draw, fill=white, text=oblred, font=\scriptsize\bfseries, anchor=west] (t1) at (0,6.1) {Obligations 29 $\cdot$ 15};
-  \node[draw, fill=lightgray, text=rightgreen, font=\scriptsize, anchor=west] (t2) at ([xshift=2mm]t1.east) {Rights 3 $\cdot$ 14};
-  \node[draw, fill=lightgray, text=prohorange, font=\scriptsize, anchor=west] at ([xshift=2mm]t2.east) {Prohibitions 9 $\cdot$ 8};
-  % header
-  \node[anchor=west, font=\footnotesize\bfseries] at (0,5.2) {Clause};
-  \node[font=\footnotesize\bfseries] at (4.5,5.2) {Party A};
-  \node[font=\footnotesize\bfseries] at (6.7,5.2) {Party B};
-  \node[font=\footnotesize\bfseries] at (8.9,5.2) {Linked};
-  \draw (0,4.85) -- (10.2,4.85);
-  % rows
-  \foreach \y/\lab/\a/\b in {4.3/{\S1 Compensation}/11/4, 3.4/{\S8 Warranties}/3/1, 2.5/{\S9 Indemnification}/2/2, 1.6/{\S11 Liability}/0/2, 0.7/{\S14 Termination}/2/1}{
-     \node[anchor=west] at (0,\y) {\lab};
-     \ifnum\a>0 \foreach \i in {1,...,\a}{ \fill[oblred] ({3.4+mod(\i-1,6)*0.33}, {\y+0.15-floor((\i-1)/6)*0.33}) rectangle ++(0.24,-0.24); }\fi
-     \ifnum\b>0 \foreach \i in {1,...,\b}{ \fill[oblred] ({5.9+mod(\i-1,6)*0.33}, {\y+0.15-floor((\i-1)/6)*0.33}) rectangle ++(0.24,-0.24); }\fi
-  }
-  % risk outline example
-  \draw[very thick, black] (3.36,2.69) rectangle ++(0.32,-0.32);
-  \fill[black] (3.52,2.18) circle (0.05);
-  % linked chips
-  \node[draw, rounded corners=2pt, fill=white, font=\tiny, text=semviolet] at (8.6,3.4) {modified by \S11};
-  \node[draw, rounded corners=2pt, fill=white, font=\tiny, text=groupgray] at (8.6,2.5) {depends on \S8};
-  \node[draw, rounded corners=2pt, fill=black, text=white, font=\tiny] at (8.9,1.6) {Needed by 2};
-  % annotations
-  \draw[-{Stealth}, groupgray] (0.8,-0.4) node[below, align=center, font=\scriptsize]{one row\\per clause} -- (0.8,0.4);
-  \draw[-{Stealth}, groupgray] (3.6,-0.4) node[below, align=center, font=\scriptsize]{one square per\\deontic statement} -- (3.6,0.4);
-  \draw[-{Stealth}, groupgray] (6.9,-0.4) node[below, align=center, font=\scriptsize]{outline = risk (system)\\dot = red flag (dataset)} -- (3.75,2.12);
-  \draw[-{Stealth}, groupgray] (9.9,-0.4) node[below, align=center, font=\scriptsize]{clause-to-clause\\relations} -- (9.0,1.35);
+\includegraphics[width=\linewidth]{interfaz-2d}
+\caption[Interfaz de la plataforma: pórtico plano]{Interfaz de \sistema para el pórtico plano del edificio de referencia. A la izquierda, los parámetros; al centro, el modelo con sus secciones, las fuerzas sísmicas de la \eo por nivel y las presiones bajo las zapatas; abajo, los indicadores con su estado de cumplimiento.}
+\label{fig:interfaz-2d}
+\end{figure}
+}
+
+\newcommand{\figresumen}{
+\begin{figure}[ht!]
+\centering
+\begin{subfigure}[t]{0.42\linewidth}\centering
+  \includegraphics[width=\linewidth, trim=0 0 0 0, clip]{panel-cargas}
+  \caption{Panel de cargas (E.020 y E.030).}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.52\linewidth}\centering
+  \includegraphics[width=\linewidth]{resumen-e030}
+  \caption{Resumen del análisis sísmico.}
+\end{subfigure}
+\caption[Datos de la norma y resumen del análisis sísmico]{Datos de las normas y resumen del análisis sísmico, presentado como una memoria de cálculo: factores de la \eo, periodo modal y empírico, cortante estático, resultados del análisis modal espectral e irregularidades.}
+\label{fig:resumen}
+\end{figure}
+}
+
+\newcommand{\figvistasdosd}{
+\begin{figure}[ht!]
+\centering
+\begin{subfigure}[t]{0.49\linewidth}\centering
+  \includegraphics[width=\linewidth, trim=1000 520 0 180, clip]{deformada-2d}
+  \caption{Deformada.}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.49\linewidth}\centering
+  \includegraphics[width=\linewidth, trim=1000 520 0 180, clip]{utilizacion-2d}
+  \caption{Utilización $\sigma/\sigma_{\text{adm}}$.}
+\end{subfigure}\\[6pt]
+\begin{subfigure}[t]{0.49\linewidth}\centering
+  \includegraphics[width=\linewidth, trim=1000 520 0 180, clip]{momento-2d}
+  \caption{Diagrama de momentos.}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.49\linewidth}\centering
+  \includegraphics[width=\linewidth, trim=1000 520 0 180, clip]{modo-2d}
+  \caption{Primer modo de vibración.}
+\end{subfigure}
+\caption[Vistas coordinadas del pórtico plano]{Vistas coordinadas del pórtico plano. Todas se calculan con el mismo análisis y se alternan desde la barra de vistas.}
+\label{fig:vistas-2d}
+\end{figure}
+}
+
+\newcommand{\figsismodosd}{
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=\linewidth, trim=660 120 0 0, clip]{sismo-2d}
+\caption[Respuesta tiempo-historia del pórtico plano]{Vista \emph{Sismo}: deformada animada del pórtico durante el registro de Tabas escalado al espectro de la \eo, sincronizada con la aceleración del suelo y el desplazamiento del techo.}
+\label{fig:sismo-2d}
+\end{figure}
+}
+
+\newcommand{\figinterfaztresd}{
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=\linewidth]{interfaz-3d}
+\caption[Interfaz de la plataforma: pórtico espacial]{Vista 3D del edificio de referencia de 5 pisos, deformado bajo el sismo estático en $Y$ y coloreado por utilización. La barra superior identifica los modos por su dirección dominante.}
+\label{fig:interfaz-3d}
+\end{figure}
+}
+
+\newcommand{\figmodostresd}{
+\begin{figure}[ht!]
+\centering
+\begin{subfigure}[t]{0.49\linewidth}\centering
+  \includegraphics[width=\linewidth, trim=1050 150 150 300, clip]{modo-3d}
+  \caption{Primer modo (traslación en $X$).}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.49\linewidth}\centering
+  \includegraphics[width=\linewidth, trim=1050 150 150 300, clip]{torsion-3d}
+  \caption{Excentricidad de masa del 25~\%.}
+\end{subfigure}
+\caption[Modos y torsión en el pórtico espacial]{Pórtico espacial: (a) primer modo de vibración; (b) deformada con el centro de masas desplazado 25~\% en $X$ y sismo en $Y$, donde la torsión concentra la demanda en el pórtico más alejado (en rojo, utilización mayor al 100~\%).}
+\label{fig:modo-3d}
+\end{figure}
+}
+
+% =========================================================
+% Capítulo 5 -- Resultados
+% =========================================================
+\newcommand{\figsuelos}{
+\begin{figure}[ht!]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.8cm},
+    width=0.47\linewidth, height=5.6cm, ybar, /pgf/bar width=7pt,
+    symbolic x coords={rigid,rock,stiff,medium,soft},
+    xticklabels={S0,S1,S2a,S2b,S3}, xtick=data, enlarge x limits=0.15,
+    legend style={at={(0.5,-0.2)}, anchor=north, legend columns=2, font=\scriptsize, draw=none}]
+\nextgroupplot[ylabel={Periodo $T$ [s]}, ymin=0.3, ymax=0.45]
+  \addplot[fill=refblue!70, draw=refblue] table[x=suelo, y=T_ise, col sep=comma] {data/barrido_suelos.csv};
+  \addplot[fill=gray!40, draw=gray] table[x=suelo, y=T_empotrado, col sep=comma] {data/barrido_suelos.csv};
+  \legend{con ISE, empotrado (mismo perfil)}
+\nextgroupplot[ylabel={Deriva inelástica [\%]}, ymin=0, ymax=0.6,
+    y filter/.expression={100*y}]
+  \addplot[fill=refblue!70, draw=refblue] table[x=suelo, y=deriva_ise, col sep=comma] {data/barrido_suelos.csv};
+  \addplot[fill=gray!40, draw=gray] table[x=suelo, y=deriva_empotrado, col sep=comma] {data/barrido_suelos.csv};
+  \legend{con ISE, empotrado (mismo perfil)}
+\end{groupplot}
 \end{tikzpicture}
-\caption[Visual encoding of the \clauseanalyzer]{Visual encoding of the \clauseanalyzer (illustrative schematic; the tab totals and the row of \S1 follow the SteelVault contract, the other rows are simplified). Each tab holds one deontic type and shows, per party, how many statements of that type the contract assigns to it. Rows are clauses; each party has a column; each square is one statement owned by that party in that clause. The \emph{Linked} column lists one-hop clause-to-clause relations (\texttt{modifies}, \texttt{depends\_on}, \texttt{references}) and how many clauses need this one to be read (``Needed by''). Risk detection adds a black outline to the squares the model judges risky; in contracts with reference annotations, a dot marks the squares that match a dataset red flag.}
-\label{fig:ca-schema}
+\caption[Efecto de la interacción suelo-estructura]{Efecto de la \ise en el edificio de referencia 2D: periodo fundamental y deriva inelástica máxima (modal espectral) con resortes de cimentación y con base empotrada, para el mismo perfil de suelo. S2a: grava densa; S2b: arena media o arcilla firme.}
+\label{fig:suelos}
 \end{figure}
 }
 
-\newcommand{\figclauseanalyzer}{
-\begin{figure}[t!]
-  \centering
-  \figorplaceholder{figures/kg/clause-analyzer.pdf}{\linewidth}{Screenshot of the full interface: rendered document on the left (with evidence bridge and ``modified by'' connectors), \clauseanalyzer on the right (tabs, ``You are'', condition mode, Detect risks).}
-  \caption[\clauseanalyzer interface]{The \clauseanalyzer interface. (A) The contract rendered as a faithful document, where selecting a clause highlights its statements in the color of their deontic type and draws margin connectors to the clauses it depends on or is modified by. (B) The matrix of clauses by parties for the selected deontic type. (C) The condition mode (\emph{All}, \emph{Mark conditional}, \emph{Only firm}) and the risk-detection control. (D) The detail row of a clause, listing each statement with its conditions, values, and deadlines.}
-  \label{fig:ca-interface}
+\newcommand{\figaltura}{
+\begin{figure}[ht!]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 2, horizontal sep=1.7cm, vertical sep=1.9cm},
+    width=0.47\linewidth, height=5.2cm, xlabel={Número de pisos}, xmin=1.5, xmax=12.5, xtick={2,4,...,12},
+    unbounded coords=discard, legend style={font=\scriptsize, draw=none, fill=white, fill opacity=0.8, text opacity=1}]
+\nextgroupplot[ylabel={Periodo [s]}, legend pos=north west, title={(a) Periodo modal y empírico}]
+  \addplot[refblue, thick, mark=*, mark size=1.3pt, discard if not={suelo}{rigid}] table[x=pisos, y=T_modal, col sep=comma] {data/barrido_altura.csv};
+  \addplot[ochre, thick, mark=square*, mark size=1.3pt, discard if not={suelo}{medium}] table[x=pisos, y=T_modal, col sep=comma] {data/barrido_altura.csv};
+  \addplot[black, dashed, discard if not={suelo}{rigid}] table[x=pisos, y=T_empirico, col sep=comma] {data/barrido_altura.csv};
+  \legend{{modal (S0 empotrado)}, {modal (S2 con ISE)}, $h_n/35$}
+\nextgroupplot[ylabel={Cortante basal [kN]}, ymax=500, legend pos=north west, legend columns=2, title={(b) Cortante basal estático y dinámico}]
+  \addplot[refblue, thick, mark=*, mark size=1.3pt, discard if not={suelo}{rigid}] table[x=pisos, y=V_estatico, col sep=comma] {data/barrido_altura.csv};
+  \addplot[refblue, thick, dashed, mark=o, mark size=1.3pt, discard if not={suelo}{rigid}] table[x=pisos, y=V_dinamico, col sep=comma] {data/barrido_altura.csv};
+  \addplot[ochre, thick, mark=square*, mark size=1.3pt, discard if not={suelo}{medium}] table[x=pisos, y=V_estatico, col sep=comma] {data/barrido_altura.csv};
+  \addplot[ochre, thick, dashed, mark=square, mark size=1.3pt, discard if not={suelo}{medium}] table[x=pisos, y=V_dinamico, col sep=comma] {data/barrido_altura.csv};
+  \legend{S0 estático, S0 dinámico, S2 estático, S2 dinámico}
+\nextgroupplot[ylabel={$V_{\text{din}}/V_{\text{est}}$}, ymin=0.6, ymax=1.0, legend pos=south west, title={(c) Razón dinámico/estático}]
+  \addplot[refblue, thick, mark=*, mark size=1.3pt, discard if not={suelo}{rigid}] table[x=pisos, y=razon, col sep=comma] {data/barrido_altura.csv};
+  \addplot[ochre, thick, mark=square*, mark size=1.3pt, discard if not={suelo}{medium}] table[x=pisos, y=razon, col sep=comma] {data/barrido_altura.csv};
+  \addplot[redc, dashed, domain=1.5:12.5] {0.8};
+  \legend{S0, S2, mínimo 0.80}
+\nextgroupplot[ylabel={Deriva inelástica [\%]}, ymin=0, ymax=1.1, legend pos=north west, legend columns=3, title={(d) Deriva máxima (modal espectral)}, y filter/.expression={100*y}]
+  \addplot[refblue, thick, mark=*, mark size=1.3pt, discard if not={suelo}{rigid}] table[x=pisos, y=deriva, col sep=comma] {data/barrido_altura.csv};
+  \addplot[ochre, thick, mark=square*, mark size=1.3pt, discard if not={suelo}{medium}] table[x=pisos, y=deriva, col sep=comma] {data/barrido_altura.csv};
+  \addplot[redc, dashed, domain=1.5:12.5] {0.007};
+  \legend{S0, S2, límite 0.70~\%}
+\end{groupplot}
+\end{tikzpicture}
+\caption[Efecto de la altura del edificio]{Efecto del número de pisos (columnas de 60$\times$60~cm y vigas de 30$\times$60~cm, zona 4, vivienda) sobre suelo S0 con base empotrada y sobre suelo S2 (arena media) con \ise. A partir de 10 pisos ($h_n > 30$~m) el método estático deja de estar permitido.}
+\label{fig:altura}
 \end{figure}
 }
 
-\newcommand{\figriskmarks}{
-\begin{figure}[t!]
-  \centering
-  \figorplaceholder{figures/kg/risk-detection.pdf}{\linewidth}{Screenshot of a lease contract after ``Detect risks'': outlined squares, red-flag dots, the ``A/B risks + C'' counter, and the tooltip with ``Risk $\cdot$ type'' and its reason.}
-  \caption[Risk marks in the \clauseanalyzer]{Risk inspection on a contract with reference annotations. Squares outlined in black are the statements the model judged risky; dots mark the squares that coincide with a red flag annotated by lawyers in the reference dataset. The counter reads ``$A/B$ risks $+\,C$'': $A$ outlined squares with a dot, $B$ squares with a dot, and $C$ outlined squares without one. Hovering a square shows the risk type and the one-sentence reason returned by the model, next to the verbatim statement.}
-  \label{fig:ca-risks}
+\newcommand{\figirregularidades}{
+\begin{figure}[ht!]
+\centering
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 1, horizontal sep=1.8cm},
+    width=0.47\linewidth, height=5.6cm, legend style={font=\scriptsize, draw=none, fill=white, fill opacity=0.8, text opacity=1}]
+\nextgroupplot[xlabel={Excentricidad de masa $e$ [\%]}, ylabel={$\Delta_{\max}/\Delta_{\text{prom}}$}, x filter/.expression={100*x},
+    title={(a) Irregularidad torsional (3D)}, legend pos=north west, ymin=1.0, ymax=2.0]
+  \addplot[refblue, thick, mark=*, mark size=1.5pt] table[x=e, y=razon_torsion, col sep=comma] {data/barrido_excentricidad.csv};
+  \addplot[ochre, dashed, domain=0:30] {1.3};
+  \addplot[redc, dashed, domain=0:30] {1.5};
+  \legend{plataforma, irregular (1.3), extrema (1.5)}
+\nextgroupplot[xlabel={Altura del primer piso $h_1$ [m]}, ylabel={$K_1/K_2$}, title={(b) Irregularidad de rigidez (2D)}, legend pos=north east, ymin=0.4, ymax=1.9]
+  \addplot[refblue, thick, mark=*, mark size=1.5pt] table[x=h1, y=K1_K2, col sep=comma] {data/barrido_piso_blando.csv};
+  \addplot[refblue, thick, dashed, mark=o, mark size=1.5pt] table[x=h1, y=K1_prom, col sep=comma] {data/barrido_piso_blando.csv};
+  \addplot[ochre, dashed, domain=3:6] {0.7};
+  \addplot[redc, dashed, domain=3:6] {0.6};
+  \legend{$K_1/K_2$, $K_1/\overline{K}_{2..4}$, 0.70, 0.60}
+\end{groupplot}
+\end{tikzpicture}
+\caption[Detección de irregularidades]{Detección de irregularidades: (a) cociente de desplazamientos de entrepiso en función de la excentricidad de masa del edificio 3D; (b) rigidez relativa del primer entrepiso en función de su altura en el pórtico 2D, con los umbrales de la Tabla N.º 8 (para el promedio de los tres entrepisos superiores, los umbrales son 0.80 y 0.70).}
+\label{fig:irregularidades}
+\end{figure}
+}
+
+\newcommand{\figsismotresd}{
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=\linewidth, trim=660 0 0 0, clip]{sismo-3d}
+\caption[Respuesta tiempo-historia del pórtico espacial]{Respuesta tiempo-historia del edificio 3D con el sismo en $Y$: la deformada animada se reconstruye a partir del movimiento de cada diafragma y se sincroniza con la aceleración del suelo, el desplazamiento y el giro del techo.}
+\label{fig:sismo-3d}
 \end{figure}
 }

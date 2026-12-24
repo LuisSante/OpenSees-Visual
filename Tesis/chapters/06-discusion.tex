@@ -1,0 +1,87 @@
+\chapter{Discusión}
+\label{cha:discusion}
+
+\section{Exactitud de la plataforma}
+\label{sec:disc-exactitud}
+
+Los errores de la \autoref{tab:verificacion}, menores al 0.4~\%, y la coincidencia exacta con el cálculo manual de la \autoref{tab:manual} indican que la plataforma reproduce correctamente tanto el modelo mecánico como el procedimiento normativo.
+Esto era esperable para el modelo de elementos finitos, porque \opensees es un motor ampliamente validado~\citep{mckenna2011}; el aporte de la verificación está en comprobar que la \emph{traducción} automática de los parámetros del edificio al modelo ---unidades, masas, cargas, propiedades de las secciones--- y la implementación de la norma no introducen errores.
+La separación entre el dominio y el motor de cálculo facilitó esa comprobación: las fórmulas de la norma tienen pruebas propias que no dependen de \opensees, y las pruebas de integración verifican el equilibrio y la coherencia entre el análisis estático, el modal y el espectral.
+
+\section{El suelo en la verificación sismorresistente}
+\label{sec:disc-suelo}
+
+El estudio confirma, en el marco de la \eo, la advertencia de \citet{mylonakis2000}: la interacción suelo-estructura no es necesariamente beneficiosa.
+En edificios aporticados de baja altura, cuyo periodo está en la plataforma del espectro, el alargamiento del periodo no reduce el factor $C$ y, por tanto, no reduce las fuerzas; pero sí aumenta los desplazamientos, porque la estructura se vuelve más flexible y porque la cimentación gira.
+El aumento del periodo, de hasta 11~\% en arcilla blanda, es coherente con la observación de \citet{stewart1999} de que la interacción es relevante cuando la estructura es rígida respecto del suelo, y con los resultados de \citet{villarreal2009} para edificaciones con zapatas aisladas en el Perú.
+
+La comparación entre ambos efectos ofrece una lectura práctica.
+El efecto del \emph{perfil} sobre las fuerzas (hasta 72~\%) es mucho mayor que el de la \acs{ISE} sobre las derivas (hasta 12~\%), lo que respalda la decisión de la norma de considerar el suelo principalmente a través del espectro.
+Sin embargo, en suelos blandos la \acs{ISE} aumenta el desplazamiento del techo en más de 20~\%, y un edificio cerca del límite de deriva puede dejar de cumplir si se modela empotrado.
+Como la plataforma calcula los resortes automáticamente a partir del suelo elegido, evaluar este efecto no requiere trabajo adicional.
+
+El resultado más relevante para la práctica, sin embargo, no proviene de la norma sísmica sino de la cimentación: el edificio que cumple la \eo en todos los suelos no es viable en arena media ni en arcilla blanda con las mismas zapatas.
+Ver juntas, en la misma interfaz, la verificación sísmica y la presión en el suelo evita que una se resuelva sin la otra.
+
+\section{Análisis estático, dinámico y tiempo-historia}
+\label{sec:disc-metodos}
+
+En los edificios de baja y mediana altura sobre suelo intermedio, el cortante dinámico fue del 84~\% al 92~\% del estático, y la distribución de fuerzas de la norma reprodujo bien la del análisis modal espectral.
+En estos casos el análisis estático resulta conservador y suficiente para un predimensionamiento.
+La situación cambia en edificios flexibles sobre roca: el mínimo $C/R \ge 0.11$ eleva el cortante estático, el análisis dinámico queda por debajo del 80~\% y la norma obliga a escalarlo hasta en 22~\%.
+Este comportamiento, que resulta de la interacción entre dos artículos de la norma, es difícil de anticipar sin calcular ambos análisis, y la plataforma lo presenta directamente en el resumen.
+
+El análisis tiempo-historia produjo desplazamientos y cortantes entre 28~\% y 54~\% mayores que el modal espectral elástico.
+No se trata de una contradicción, sino de una consecuencia del criterio de escalamiento: exigir que el espectro de un registro no quede por debajo del espectro objetivo en todo un rango de periodos lleva a que lo supere en la mayor parte de ese rango.
+Con varios registros, como exige la norma, la respuesta media se acercaría al espectro objetivo; con uno solo, el análisis tiempo-historia debe interpretarse como ilustrativo.
+
+\section{Irregularidades}
+\label{sec:disc-irregularidades}
+
+Los barridos de excentricidad y de altura del primer piso muestran el carácter discontinuo de la norma: una variación pequeña del diseño ---pasar de 5~\% a 10~\% de excentricidad, o de 4.5~m a 5.0~m en el primer piso--- cambia la clasificación de la estructura, reduce $R$ y aumenta el cortante de diseño en un tercio.
+En la irregularidad extrema, el cortante aumenta entre 67~\% y 100~\%, y en las zonas 3 y 4 la configuración torsional extrema queda prohibida.
+Estos umbrales son, por tanto, decisiones de diseño de primer orden.
+Una herramienta que los recalcula en menos de un segundo permite al diseñador conocer el margen que tiene antes de cruzarlos, lo que no es evidente cuando cada análisis requiere modificar un modelo y volver a ejecutarlo.
+
+El caso del primer piso de 5.0~m merece atención: la estructura cumple el criterio respecto del piso inmediato superior ($K_1/K_2 = 0.71 > 0.70$) pero no el del promedio de los tres superiores (0.75 $< 0.80$).
+Evaluar solo el primer criterio, como a veces se hace en la práctica, clasificaría erróneamente la estructura como regular.
+
+En el modelo 3D, la excentricidad accidental gobernó la deriva aun en el edificio simétrico, porque el análisis modal espectral no la incluye.
+La plataforma resuelve esto tomando la envolvente de ambos análisis, que es el criterio conservador.
+
+\section{Aporte de la visualización}
+\label{sec:disc-visualizacion}
+
+Los resultados anteriores son numéricos, pero su obtención descansó en la interfaz.
+Cada fila de las tablas del estudio paramétrico corresponde a un cambio de un solo control en la plataforma y a una respuesta inmediata.
+La memoria de cálculo de la \autoref{fig:resumen} muestra qué factor cambió en cada caso ---$S$ y $T_P$ al cambiar el suelo, $I_p$ y $R$ al aumentar la excentricidad---, y las vistas de la deformada, la utilización y la respuesta en el tiempo muestran dónde se concentra la demanda.
+Esta correspondencia directa entre causa y efecto es el objetivo de la analítica visual~\citep{keim2008}: no reemplazar el juicio del ingeniero, sino darle los elementos para ejercerlo.
+
+Esta tesis no incluye una evaluación formal con usuarios, por lo que el beneficio de la interfaz para el aprendizaje o para la práctica profesional no se ha medido.
+Esa evaluación es la continuación natural del trabajo (\autoref{sec:recomendaciones}).
+
+\section{Limitaciones}
+\label{sec:disc-limitaciones}
+
+Los resultados deben interpretarse dentro de los alcances de la \autoref{sec:alcances}.
+Las principales limitaciones son el uso de secciones brutas, que subestima los periodos y los desplazamientos respecto de modelos con secciones agrietadas; la verificación de esfuerzos elástica, que no sustituye el diseño por resistencia de la \eseis; la \acs{ISE} modelada con resortes estáticos, sin amortiguamiento de radiación ni interacción cinemática; y el análisis tiempo-historia con un único registro, no peruano y de una sola componente.
+Ninguna de ellas afecta la verificación de la plataforma, que se hizo con soluciones de referencia consistentes con estas mismas hipótesis.
+
+\section{Contrastación de hipótesis}
+\label{sec:contrastacion}
+
+La \autoref{tab:hipotesis} resume la contrastación.
+
+\tabhipotesis
+
+\myparagraph{HE1.}
+Se acepta: el error máximo frente a las soluciones analíticas fue de 0.35~\% en la rigidez y 0.18~\% en el periodo, y el cortante basal y las fuerzas por nivel coincidieron con el cálculo manual.
+
+\myparagraph{HE2.}
+Se acepta: para los cuatro suelos deformables, la \acs{ISE} alargó el periodo (de 0.4~\% a 10.9~\%) y aumentó la deriva (de 0.4~\% a 11.6~\%), sin modificar el cortante estático, porque todos los periodos permanecieron en la plataforma del espectro.
+
+\myparagraph{HE3.}
+Se acepta: la irregularidad torsional aumentó el cortante de diseño en 33~\% (irregular) y 67~\% (extrema), y la de rigidez en 33~\% y 100~\%, sin cambio en el peso sísmico ni en la planta.
+
+\myparagraph{Hipótesis general.}
+Se acepta: la plataforma integra \opensees, la Norma E.030-2018 y la visualización interactiva; reproduce las soluciones de referencia con error menor al 1~\%; y resuelve cada análisis completo en menos de un segundo, lo que permitió evaluar el efecto del suelo, la altura y las irregularidades mediante 61 análisis.

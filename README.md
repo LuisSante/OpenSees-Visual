@@ -107,8 +107,8 @@ Pórtico espacial con ejes en X e Y. Se cambia entre 2D y 3D con el selector de 
   - Seis resortes de suelo por zapata.
   - La carga de losa (kPa) se reparte mitad a las vigas X y mitad a las vigas Y.
 - **Torsión:** la *excentricidad de masa* desplaza el centro de masa en X. Con carga lateral en Y, el
-  edificio gira. Se informa Δmáx/Δcentro (irregular si > 1.2, extrema si > 1.4) y la participación de
-  masa de cada modo en X, Y y giro.
+  edificio gira. Se informa Δmáx/Δprom de la E.030 (irregular si > 1.3, extrema si > 1.5) y la
+  participación de masa de cada modo en X, Y y giro.
 - **Visor:**
   - Threlte, con barras instanciadas que tienen su sección real.
   - Losas, zapatas coloreadas por presión, deformada estática y modos animados.
@@ -126,21 +126,36 @@ Pórtico espacial con ejes en X e Y. Se cambia entre 2D y 3D con el selector de 
 
 | Norma | Qué se aplica | Dónde |
 |---|---|---|
-| **E.030** Diseño Sismorresistente (2018) | Z (Tabla 1), S·TP·TL por perfil S0–S3 (Tablas 3 y 4), U por categoría (Tabla 5), R0 por sistema (Tabla 7), C (art. 14), V = ZUCS/R·P con C/R ≥ 0.11, Fi con exponente k (art. 28), peso P = CM + 25/50 % CV (art. 26), derivas inelásticas 0.75R/0.85R ≤ 0.007 (art. 31, Tabla 11), irregularidad torsional Δmáx/Δprom > 1.3/1.5 con Ip (Tabla 9), excentricidad accidental 5 % (art. 28.5, en 3D) | `domain/norms/e030.py` |
+| **E.030** Diseño Sismorresistente (2018) | Z (Tabla 1), S·TP·TL por perfil S0–S3 (Tablas 3 y 4), U por categoría (Tabla 5), R0 por sistema (Tabla 7), C (art. 14), V = ZUCS/R·P con C/R ≥ 0.11, Fi con exponente k (art. 28), peso P = CM + 25/50 % CV (art. 26), derivas inelásticas 0.75R/0.85R ≤ 0.007 (art. 31, Tabla 11), irregularidad de rigidez Ki = Vi/Δi < 0.70 K(i+1) o < 0.80 del promedio de los 3 superiores con Ia (Tabla 8), irregularidad torsional Δmáx/Δprom > 1.3/1.5 con Ip (Tabla 9), R = R0·Ia·Ip, excentricidad accidental 5 % (art. 28.5, en 3D), periodo empírico hn/CT y aplicabilidad del método estático (art. 28.1) | `domain/norms/e030.py` |
+| **E.030** art. 29 | Análisis modal espectral: Sa = ZUCS/R·g, CQC con ξ = 5 %, modos hasta ≥ 90 % de masa, V dinámico ≥ 80 % (regular) o 90 % (irregular) del estático, con factor de escala para las fuerzas | `domain/norms/modal_spectral.py` |
 | **E.030** art. 30 | El registro sísmico se escala para que su espectro no quede por debajo del espectro elástico (R = 1) entre 0.2·T1 y 1.5·T1 | `domain/norms/spectrum.py` |
 | **E.020** Cargas | Sobrecarga por uso (Tabla 1); viento V_h = V·(h/10)^0.22, V ≥ 75 km/h, p = 0.005·C·V_h² con C = 0.8 + 0.6 | `domain/norms/e020.py` |
 | **E.050** Suelos | Los suelos del catálogo se clasifican S0–S3 por Vs; la q adm es referencial (la norma exige un estudio de suelos) | `domain/soil/catalog.py` |
 
 El periodo T de la E.030 sale del análisis modal: en 3D es el del modo con más masa participante en la
-dirección de análisis. Si hay irregularidad torsional, se repite el análisis con R = R0·Ip.
+dirección de análisis. Si se detecta una irregularidad, se repite el análisis con R = R0·Ia·Ip. La deriva
+que se verifica es la del análisis modal espectral (en 3D, la mayor entre esta y la del estático con
+excentricidad accidental, porque el espectral no incluye la torsión accidental).
 
 **Fuera de alcance por ahora:**
 
 - **E.060 (concreto armado):** el diseño por resistencia con combinaciones 1.4CM + 1.7CV y
   1.25(CM + CV) ± S necesita el acero de refuerzo. La "utilización" sigue siendo σ/(0.45 f'c), una
   verificación simplificada.
-- **Irregularidades en altura (Ia):** se supone Ia = 1.
+- **Otras irregularidades:** solo se evalúan la de rigidez (piso blando) y la torsional; las demás de
+  las Tablas 8 y 9 no aplican a pórticos regulares de vanos iguales.
 - **Registros (art. 30):** la norma pide al menos 3 pares; solo hay uno, de una sola componente.
+
+## Tesis (`Tesis/`)
+
+Tesis de pregrado (UNSA, Ingeniería Civil) sobre la plataforma, en LaTeX con abnTeX2. Las tablas y
+gráficos del capítulo de resultados se generan desde `Tesis/data/*.csv`, que produce el estudio
+paramétrico reproducible:
+
+```bash
+cd backend && uv run python ../Tesis/scripts/estudio_parametrico.py   # regenera Tesis/data/*.csv
+cd ../Tesis && latexmk -pdf main.tex                                   # compila main.pdf
+```
 
 ## API
 

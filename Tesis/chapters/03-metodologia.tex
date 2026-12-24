@@ -1,0 +1,77 @@
+\chapter{Metodología}
+\label{cha:metodologia}
+
+\section{Tipo, nivel y diseño de la investigación}
+\label{sec:tipo}
+
+Según su finalidad, la investigación es \emph{aplicada}, porque usa los conocimientos de la dinámica estructural, de la normativa y de la computación para resolver un problema práctico: la verificación sismorresistente de edificaciones.
+Por su naturaleza, es \emph{tecnológica}, porque su producto principal es una herramienta ---la plataforma \sistema--- cuya validez se demuestra mediante verificación y uso.
+El enfoque es \emph{cuantitativo}~\citep{hernandez2014}: las hipótesis se contrastan con medidas numéricas de error, de variación relativa y de tiempo de respuesta.
+
+El nivel es \emph{explicativo}, porque busca establecer cómo los parámetros de entrada (suelo, geometría, irregularidades) determinan los resultados de la verificación, y el diseño es \emph{experimental por simulación}: las variables independientes se manipulan de forma controlada sobre modelos numéricos, manteniendo constantes las demás, y se miden sus efectos sobre las variables dependientes.
+
+\section{Variables}
+\label{sec:variables}
+
+La \autoref{tab:variables} presenta la operacionalización de las variables.
+Las variables independientes corresponden a las decisiones del diseñador y a las condiciones del sitio; las dependientes, a las cantidades que la \eo exige verificar; y los indicadores de la plataforma, a su exactitud y rapidez.
+
+\tabvariables
+
+\section{Población y muestra}
+\label{sec:poblacion}
+
+La población está constituida por las edificaciones aporticadas regulares de concreto armado, de planta rectangular y zapatas aisladas, de uso común en el Perú.
+La muestra es intencional y se compone de modelos numéricos construidos a partir de un \emph{edificio de referencia} (\autoref{tab:referencia}) ---de 4 pisos y 3 vanos en 2D, y de 5 pisos con $3 \times 2$ vanos en 3D---, sobre el que se varía un parámetro a la vez.
+El edificio de referencia reproduce las proporciones de una edificación multifamiliar típica de concreto armado en zona 4, con secciones que cumplen la \eo sobre suelo S2.
+En total se analizaron 61 configuraciones en el estudio paramétrico, además de cinco casos de verificación.
+
+\tabreferencia
+
+\section{Instrumentos}
+\label{sec:instrumentos}
+
+Los instrumentos de la investigación son:
+\begin{itemize}
+  \item \textbf{\opensees 3.8.0}, compilado desde el código fuente, con su módulo de Python, como motor de cálculo de elementos finitos.
+  \item \textbf{La plataforma \sistema}, desarrollada en esta tesis: un servidor en Python 3.12 (FastAPI y Pydantic) y una interfaz web en TypeScript (SvelteKit, D3 y three.js).
+  \item \textbf{Las normas del \acs{RNE}}: E.030-2018~\citep{e030}, E.020~\citep{e020} y E.050~\citep{e050}.
+  \item \textbf{Un registro sísmico}: la componente normal a la falla del terremoto de Tabas (Irán, 1978), con paso de 0.02~s, que se escala automáticamente al espectro de la norma.
+  \item \textbf{Un script de estudio paramétrico} (\texttt{Tesis/scripts/estudio\_parametrico.py}) que ejecuta todos los casos con el mismo código de la plataforma y guarda los resultados en archivos CSV, a partir de los cuales se generan las tablas y gráficos de esta tesis.
+  \item \textbf{Una batería de 67 pruebas automáticas} (pytest) que comprueban las fórmulas de la norma, el equilibrio de los modelos y el contrato de la interfaz de programación.
+\end{itemize}
+
+Todos los cálculos se realizaron en una computadora portátil con procesador Intel Core i7-11370H (8 hilos, 3.3~GHz) y 16~GB de memoria, con el sistema operativo Linux.
+
+\section{Procedimiento}
+\label{sec:procedimiento}
+
+La investigación se desarrolló en cinco fases (\autoref{fig:fases}):
+
+\figfases
+
+\begin{enumerate}
+  \item \textbf{Revisión.} Estudio de la Norma E.030-2018 y de la E.020, de la dinámica estructural y de los modelos de \acs{ISE}, e identificación de los requisitos de la plataforma.
+  \item \textbf{Modelamiento.} Construcción automática de los modelos de elementos finitos 2D y 3D a partir de unos pocos parámetros, con resortes de cimentación y masas consistentes con el peso sísmico de la norma.
+  \item \textbf{Implementación de la norma.} Programación del flujo de análisis de la \eo como un módulo independiente del motor de cálculo, y de sus pruebas automáticas.
+  \item \textbf{Visualización.} Diseño e implementación de las vistas coordinadas y de la interacción.
+  \item \textbf{Verificación y experimentación.} Comparación con soluciones analíticas y con el cálculo manual, y ejecución del estudio paramétrico.
+\end{enumerate}
+
+\section{Técnicas de verificación}
+\label{sec:tecnicas}
+
+La exactitud de la plataforma se evaluó en cuatro niveles:
+\begin{enumerate}
+  \item \textbf{Modelo de elementos finitos}: rigidez lateral y periodo de pórticos de un piso y un vano frente a la ecuación~\eqref{eq:portico}, para relaciones de rigidez viga-columna $\rho$ entre 0.08 y 1.13. El error relativo se define como $\varepsilon = x_{\text{num}}/x_{\text{ref}} - 1$.
+  \item \textbf{Procedimiento normativo}: peso sísmico, factor $C$, cortante basal y fuerzas por nivel del edificio de referencia frente al cálculo manual con las ecuaciones~\eqref{eq:C} a~\eqref{eq:Fi}.
+  \item \textbf{Equilibrio}: suma de reacciones verticales igual al peso total y suma de reacciones horizontales igual al cortante basal.
+  \item \textbf{Análisis modal espectral}: respuesta de un \acs{1GDL} con toda la masa en un modo, frente a la solución cerrada $V = m\,S_a$ y $u = S_a/\omega^2$, y propiedades de la \acs{CQC} ($\rho_{ii} = 1$; reducción a \acs{SRSS} para modos separados).
+\end{enumerate}
+
+\section{Técnicas de análisis de datos}
+\label{sec:analisis-datos}
+
+Para cada barrido paramétrico se calculó la variación relativa de las variables dependientes respecto del caso de referencia, $\Delta x/x_0$, y se identificaron los umbrales en los que cambia la clasificación normativa (regular, irregular o irregular extrema; cumple o no cumple).
+Para aislar el efecto de la \acs{ISE} del efecto del perfil de suelo, cada suelo se analizó dos veces: con sus resortes de cimentación y con base empotrada pero con el mismo perfil (mismos $S$, $T_P$ y $T_L$).
+El tiempo de respuesta se midió con el reloj de alta resolución de Python, desde la recepción de la solicitud hasta la construcción de la respuesta, sin incluir la transmisión por la red ni el dibujo en el navegador.

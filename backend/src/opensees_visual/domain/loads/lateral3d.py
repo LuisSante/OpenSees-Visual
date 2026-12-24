@@ -45,10 +45,11 @@ def seismic_case(
     floor_weight: float,
     Ip: float = 1.0,
     eccentricity_sign: float = 1.0,
+    Ia: float = 1.0,
 ) -> LateralCase3D:
     """E.030: fuerzas en el centro de masa de cada piso más la excentricidad accidental del 5 %."""
     z = frame.elevations
-    design = e030.static_design(params, T, [floor_weight] * frame.stories, list(z[1:]), Ip)
+    design = e030.static_design(params, T, [floor_weight] * frame.stories, list(z[1:]), Ip, Ia)
     forces = [StoryForce(j, z[j], f) for j, f in enumerate(design.forces, start=1)]
     perpendicular = frame.length_x if direction == "y" else frame.length_y
     accidental = eccentricity_sign * e030.ACCIDENTAL_ECCENTRICITY * perpendicular

@@ -1,0 +1,49 @@
+\chapter{Manual de instalación y uso}
+\etiquetaanexo{Manual de instalación y uso}{app:manual}
+
+\section{Requisitos}
+
+La plataforma se ejecuta en Linux, macOS o Windows (con WSL) y requiere:
+\begin{itemize}
+  \item \opensees 3.8 compilado con su módulo de Python, o el paquete OpenSeesPy;
+  \item Python 3.12 y el gestor de paquetes \texttt{uv};
+  \item Node.js 22 y el gestor de paquetes \texttt{pnpm};
+  \item un navegador moderno con soporte de WebGL.
+\end{itemize}
+
+\section{Instalación y ejecución}
+
+Desde la carpeta raíz del proyecto:
+
+\begin{lstlisting}[language=bash]
+make install     # dependencias del servidor (uv) y de la interfaz (pnpm)
+make backend     # servidor en http://localhost:8000 (documentacion en /docs)
+make frontend    # interfaz en http://localhost:5173
+make test        # 67 pruebas del servidor y pruebas de la interfaz
+\end{lstlisting}
+
+Para regenerar los datos del \autoref{cha:resultados}:
+
+\begin{lstlisting}[language=bash]
+cd backend
+uv run python ../Tesis/scripts/estudio_parametrico.py
+\end{lstlisting}
+
+\section{Uso}
+
+\begin{enumerate}
+  \item Elegir el modelo \emph{2D} (pórtico plano) o \emph{3D} (pórtico espacial) en la esquina superior izquierda.
+  \item En \emph{Geometría}, definir el número de pisos y vanos, las luces y las alturas.
+  \item En \emph{Concreto y secciones}, definir $f'_c$ y las secciones de columnas y vigas. En 2D, un clic sobre un elemento del dibujo permite cambiar su sección, la de su piso o la de todos los de su tipo.
+  \item En \emph{Cargas (E.020 · E.030)}, elegir el uso (que fija $U$ y la carga viva de la norma), las cargas muerta y viva, la zona sísmica, el sistema estructural y el tipo de carga lateral. En 3D, elegir además la dirección del análisis y, si se desea, la excentricidad de masa.
+  \item En \emph{Suelo y cimientos}, elegir el suelo (que fija el perfil S0--S3 y los resortes) y las dimensiones de las zapatas.
+  \item En \emph{Dinámica y sismo}, activar o desactivar el análisis tiempo-historia, elegir el registro, la duración, el amortiguamiento y un factor adicional sobre el escalamiento al espectro.
+  \item Con \emph{Automático} activo, cada cambio dispara un nuevo análisis; de lo contrario, pulsar \emph{Analizar}.
+  \item Revisar el resumen de la \eo en el panel de cargas, los indicadores de la barra inferior y las vistas de la barra superior.
+\end{enumerate}
+
+\section{Interpretación de los indicadores}
+
+Cada indicador tiene tres estados: \emph{cumple} (verde), \emph{cerca del límite} (ámbar, por encima del 80~\% del límite) y \emph{no cumple} (rojo).
+La deriva mostrada es la inelástica, ya multiplicada por $0.75R$ u $0.85R$; en 2D proviene del análisis modal espectral y en 3D es la mayor entre la del análisis modal espectral y la del estático con excentricidad accidental.
+La utilización compara el esfuerzo normal elástico con $0.45\,f'_c$ y no sustituye el diseño según la \eseis.

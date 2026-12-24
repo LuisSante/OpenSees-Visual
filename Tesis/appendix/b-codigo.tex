@@ -1,0 +1,94 @@
+\chapter{Extractos del código}
+\etiquetaanexo{Extractos del código}{app:codigo}
+
+Este anexo presenta, simplificados, los fragmentos del dominio que implementan la \eo.
+El código completo, con sus pruebas, se encuentra en la carpeta \nolinkurl{backend/src/opensees_visual/domain/norms} del repositorio.
+
+\section{Análisis estático equivalente}
+
+\begin{lstlisting}[language=Python]
+ZONE_FACTOR = {4: 0.45, 3: 0.35, 2: 0.25, 1: 0.10}            # Tabla 1
+PERIODS = {"S0": (0.3, 3.0), "S1": (0.4, 2.5),                  # Tabla 4
+           "S2": (0.6, 2.0), "S3": (1.0, 1.6)}
+MIN_C_OVER_R = 0.11                                             # art. 28.2.1
+
+def amplification_factor(T, TP, TL):                            # art. 14
+    if T < TP:
+        return 2.5
+    if T < TL:
+        return 2.5 * TP / T
+    return 2.5 * TP * TL / T**2
+
+def height_exponent(T):                                         # art. 28.3.2
+    return 1.0 if T <= 0.5 else min(0.75 + 0.5 * T, 2.0)
+
+def static_design(params, T, floor_weights, elevations, Ip=1.0, Ia=1.0):
+    R = params.system.R0 * Ia * Ip
+    C = params.C(T)
+    coefficient = params.Z * params.U * max(C / R, MIN_C_OVER_R) * params.S
+    P = sum(floor_weights)
+    V = coefficient * P                                         # art. 28.2
+    k = height_exponent(T)
+    w = [Pi * hi**k for Pi, hi in zip(floor_weights, elevations)]
+    forces = [V * wi / sum(w) for wi in w]                      # art. 28.3
+    return SeismicDesign(params, T, R, Ia, Ip, P, k, C, coefficient, V,
+                         forces, regular=(Ip == 1.0 and Ia == 1.0))
+\end{lstlisting}
+
+\section{Irregularidades}
+
+\begin{lstlisting}[language=Python]
+def soft_story_class(stiffness):              # Tabla 8, Ki = Vi / Delta_i
+    worst = "regular"
+    for i in range(len(stiffness) - 1):
+        k, above = stiffness[i], stiffness[i + 1 : i + 4]
+        r_next = k / above[0]
+        r_avg = k / (sum(above) / 3) if len(above) == 3 else float("inf")
+        if r_next < 0.60 or r_avg < 0.70:
+            return "extreme"                  # Ia = 0.50
+        if r_next < 0.70 or r_avg < 0.80:
+            worst = "irregular"               # Ia = 0.75
+    return worst
+
+def torsion_class(ratio, max_drift, limit):   # Tabla 9
+    if max_drift <= 0.5 * limit:              # solo si supera 50 % del limite
+        return "regular"
+    if ratio > 1.5:
+        return "extreme"                      # Ip = 0.60
+    return "irregular" if ratio > 1.3 else "regular"   # Ip = 0.75
+\end{lstlisting}
+
+\section{Análisis modal espectral}
+
+\begin{lstlisting}[language=Python]
+def cqc_coefficient(wi, wj, xi=0.05):         # art. 29.3.3
+    r = wj / wi
+    return 8 * xi**2 * (1 + r) * r**1.5 / (
+        (1 - r**2) ** 2 + 4 * xi**2 * r * (1 + r) ** 2)
+
+def cqc(values, omegas, xi=0.05):
+    n = len(values)
+    return sqrt(sum(values[i] * cqc_coefficient(omegas[i], omegas[j], xi)
+                    * values[j] for i in range(n) for j in range(n)))
+
+def spectral_analysis(params, R, modes, heights, static_shear, regular):
+    for mode in modes:                        # respuesta maxima de cada modo
+        sa = params.spectral_acceleration(mode.period, R) * GRAVITY
+        sd = sa / mode.omega**2
+        forces = [mode.gamma * sa * f for f in mode.floor_inertia]
+        u = [mode.gamma * sd * phi for phi in mode.center]   # niveles 0..N
+        ...                                   # cortantes y derivas del modo
+    # cada respuesta se combina con la CQC; luego el cortante minimo:
+    fraction = 0.80 if regular else 0.90      # art. 29.4
+    scale = max(1.0, fraction * static_shear / base_shear)
+\end{lstlisting}
+
+\section{Escalamiento del registro}
+
+\begin{lstlisting}[language=Python]
+def scale_to_spectrum(acc, dt, T, target, samples=14):   # art. 30
+    """Factor para que el espectro del registro no quede por debajo
+    del espectro objetivo (R = 1) entre 0.2 T y 1.5 T."""
+    periods = [0.2 * T * (7.5 ** (i / (samples - 1))) for i in range(samples)]
+    return max(target(t) / spectral_acceleration(acc, dt, t) for t in periods)
+\end{lstlisting}

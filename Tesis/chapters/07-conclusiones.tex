@@ -1,0 +1,47 @@
+\chapter{Conclusiones y recomendaciones}
+\label{cha:conclusiones}
+
+\section{Conclusiones}
+\label{sec:conclusiones}
+
+\myparagraph{Conclusión general.}
+Se desarrolló \sistema, una plataforma web abierta que integra el motor de elementos finitos \opensees con el procedimiento completo de la Norma E.030-2018 para pórticos de concreto armado en 2D y 3D, considera la interacción suelo-estructura y presenta los resultados en vistas interactivas coordinadas.
+La plataforma reproduce las soluciones de referencia con un error menor al 0.4~\% y resuelve cada análisis completo en menos de un segundo, con lo que la verificación sismorresistente deja de ser una secuencia de cálculos separados y se convierte en una exploración inmediata de causas y efectos.
+
+\myparagraph{Primera (OE1).}
+Se implementaron, en un módulo independiente del motor de cálculo, los parámetros de la \eo, el análisis estático equivalente con el mínimo $C/R$ y la distribución con exponente $k$, el análisis modal espectral con \acs{CQC} y escalamiento al 80~\% o 90~\% del cortante estático, las irregularidades de rigidez y torsional con su efecto en $R = R_0 I_a I_p$, la excentricidad accidental, el control de derivas inelásticas con $0.75R$ u $0.85R$ y la verificación de la aplicabilidad del método estático.
+El análisis modal precede al estático y el análisis se repite cuando se detecta una irregularidad, como exige la norma.
+
+\myparagraph{Segunda (OE2).}
+La interacción suelo-estructura se incorporó mediante resortes de semiespacio elástico calculados automáticamente a partir del módulo de corte del suelo y de las dimensiones de las zapatas, y los suelos se clasificaron en los perfiles S0 a S3, de modo que un mismo control define el espectro de la norma y la flexibilidad de la cimentación.
+
+\myparagraph{Tercera (OE3).}
+La verificación frente a la solución analítica de pórticos de un vano dio errores de 0.04~\% a 0.35~\% en la rigidez y de 0.02~\% a 0.18~\% en el periodo, explicables por la deformación axial de las columnas; el análisis estático coincidió exactamente con el cálculo manual de la norma, y el módulo modal espectral reprodujo las soluciones cerradas.
+
+\myparagraph{Cuarta (OE4).}
+El estudio paramétrico mostró que:
+\begin{itemize}
+  \item el perfil de suelo es el parámetro de sitio que más influye en las fuerzas: el cortante basal aumenta 72~\% de roca dura a arcilla blanda;
+  \item la interacción suelo-estructura, para un mismo perfil, alarga el periodo hasta 11~\% y aumenta la deriva hasta 12~\% y el desplazamiento del techo hasta 22~\%, sin reducir las fuerzas en edificios de la plataforma del espectro;
+  \item la fórmula empírica $h_n/35$ subestima el periodo modal entre 2~\% y 12~\%, lo que es conservador para las fuerzas;
+  \item en edificios flexibles sobre roca, el mínimo $C/R \geq 0.11$ gobierna a partir de los 10 pisos y obliga a escalar el análisis dinámico hasta en 22~\%;
+  \item una excentricidad de masa del 10~\% o un primer piso de 5.0~m sobre pisos de 3.0~m bastan para que la estructura sea irregular y el cortante de diseño aumente 33~\%; en la irregularidad extrema, el aumento llega a 67~\% (torsional) y 100~\% (rigidez);
+  \item un mismo edificio que cumple la \eo puede requerir otra cimentación según el suelo, lo que solo se advierte si la verificación sísmica y la del suelo se ven juntas.
+\end{itemize}
+
+\myparagraph{Quinta (OE5).}
+Las visualizaciones ---modelo, deformada, utilización, diagramas de esfuerzos, modos, respuesta en el tiempo, vista 3D y resumen de la norma--- se actualizan en 3 a 60~ms sin análisis tiempo-historia y en menos de 0.8~s con él, lo que permite el análisis automático ante cada cambio de un parámetro.
+
+\section{Recomendaciones}
+\label{sec:recomendaciones}
+
+\begin{enumerate}
+  \item \textbf{Diseño según la E.060.} Incorporar las combinaciones de carga de la Norma E.060 y el diseño por resistencia de vigas y columnas, para que la plataforma pase de la verificación al diseño.
+  \item \textbf{Registros peruanos.} Añadir al menos tres pares de registros de sismos peruanos de la red acelerográfica nacional, con sus dos componentes, para cumplir el artículo~30 y obtener envolventes representativas.
+  \item \textbf{Secciones agrietadas.} Permitir factores de reducción de la inercia por agrietamiento, y comparar su efecto con el de la \acs{ISE}.
+  \item \textbf{Interacción suelo-estructura dinámica.} Incluir el amortiguamiento de radiación y la dependencia de la frecuencia de las impedancias~\citep{gazetas1991,nist2012ssi}, así como plateas y suelos estratificados.
+  \item \textbf{Otras configuraciones.} Extender los modelos a sistemas duales y de muros, a vanos desiguales y a plantas irregulares, para evaluar las demás irregularidades de las Tablas N.º 8 y 9.
+  \item \textbf{Análisis no lineal.} Aprovechar las capacidades de \opensees para el análisis estático no lineal (\emph{pushover}) y el tiempo-historia no lineal, y comparar sus resultados con los factores $R$ de la norma.
+  \item \textbf{Evaluación con usuarios.} Evaluar la plataforma con estudiantes de ingeniería civil y con ingenieros estructurales, para medir su efecto en la comprensión de la norma y en el tiempo de verificación.
+  \item \textbf{Uso en la enseñanza.} Incorporar la plataforma en los cursos de análisis estructural e ingeniería sismorresistente de la Escuela Profesional de Ingeniería Civil, como herramienta de laboratorio.
+\end{enumerate}

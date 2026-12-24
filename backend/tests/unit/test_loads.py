@@ -95,3 +95,46 @@ def test_scaling_reaches_target_spectrum_in_range():
     factor = scale_to_spectrum(record, 0.01, 0.6, lambda t: 1.0)
     periods = [0.2 * 0.6 * 7.5 ** (i / 13) for i in range(14)]
     assert min(factor * spectral_acceleration(record, 0.01, t) for t in periods) == pytest.approx(1.0)
+
+
+# --- Irregularidades y modal espectral (E.030 art. 29, Tabla N° 8) -------------------------------
+def test_soft_story_classes():
+    assert e030.soft_story_class([100, 100, 100, 100]) == "regular"
+    assert e030.soft_story_class([68, 100, 90, 80]) == "irregular"  # < 0.70 del superior
+    assert e030.soft_story_class([55, 100, 100, 100]) == "extreme"  # < 0.60 del superior
+    assert e030.soft_story_class([75, 90, 100, 110]) == "irregular"  # < 0.80 del promedio de los tres superiores
+
+
+def test_static_method_applicability():
+    assert e030.static_allowed(4, regular=True, height=25)
+    assert not e030.static_allowed(4, regular=True, height=35)
+    assert not e030.static_allowed(3, regular=False, height=12)
+    assert e030.static_allowed(1, regular=False, height=50)
+
+
+def test_irregularity_reduces_R():
+    d = e030.static_design(params(), 0.5, [100.0], [3.0], Ip=0.75, Ia=0.75)
+    assert pytest.approx(8 * 0.75 * 0.75) == d.R and not d.regular
+
+
+def test_cqc_coefficient():
+    from opensees_visual.domain.norms.modal_spectral import cqc, cqc_coefficient
+
+    assert cqc_coefficient(10.0, 10.0) == pytest.approx(1.0)
+    assert cqc_coefficient(10.0, 30.0) < 0.01  # modos bien separados: casi SRSS
+    assert cqc([3.0, 4.0], [10.0, 100.0]) == pytest.approx(5.0, rel=1e-3)
+
+
+def test_single_mode_spectral_equals_static_shear():
+    """Un oscilador de un piso con toda la masa: V dinámico = Sa·m (sin mínimo C/R)."""
+    import math
+
+    from opensees_visual.domain.norms.modal_spectral import FloorMode, spectral_analysis
+
+    p, m, T = params(), 50.0, 0.4
+    mode = FloorMode(2 * math.pi / T, 1.0, 1.0, (m,), (0.0, 1.0))
+    sp = spectral_analysis(p, 8.0, [mode], [3.0], static_shear=100.0, regular=True)
+    sa = p.spectral_acceleration(T, 8.0) * 9.80665
+    assert sp.base_shear == pytest.approx(sa * m)
+    assert sp.displacements[0] == pytest.approx(sa / (2 * math.pi / T) ** 2)
+    assert sp.scale_factor == pytest.approx(max(1.0, 0.8 * 100.0 / sp.base_shear))

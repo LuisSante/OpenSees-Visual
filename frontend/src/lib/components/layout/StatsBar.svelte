@@ -26,7 +26,7 @@
 			unit="%"
 			status={drift?.status}
 			detail={drift?.limit
-				? `límite ${fixed(drift.limit * 100, 2)} %${r.summary.drift_factor > 1 ? ` · inelástica ×${fixed(r.summary.drift_factor, 2)}` : ' · referencial'}`
+				? `límite ${fixed(drift.limit * 100, 2)} %${r.summary.drift_factor > 1 ? ` · modal espectral ×${fixed(r.summary.drift_factor, 2)}` : ' · referencial'}`
 				: 'sin carga lateral'}
 		/>
 		<StatCard

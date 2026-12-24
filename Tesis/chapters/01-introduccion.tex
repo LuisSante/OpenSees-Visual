@@ -1,0 +1,134 @@
+\chapter{Planteamiento del problema}
+\label{cha:introduccion}
+
+\section{Descripción de la realidad problemática}
+\label{sec:realidad}
+
+El Perú forma parte del Cinturón de Fuego del Pacífico, donde la placa de Nazca subduce bajo la placa Sudamericana a una velocidad de varios centímetros por año.
+Este proceso genera la mayor parte de la sismicidad del país y ha producido terremotos de gran magnitud a lo largo de toda la costa~\citep{tavera2001mecanismos}.
+En el sur, el sismo de Arequipa del 23 de junio de 2001 (M$_w$~8.4) afectó a Arequipa, Moquegua y Tacna~\citep{tavera2002arequipa}, y el sismo de Pisco del 15 de agosto de 2007 (M$_w$~8.0) dejó cientos de víctimas y miles de viviendas destruidas, en buena parte edificaciones sin diseño sismorresistente adecuado~\citep{eeri2007pisco}.
+Ambos eventos recordaron que la seguridad de la población depende, en gran medida, de que las estructuras se diseñen y verifiquen conforme a la norma.
+
+La Norma Técnica E.030 \emph{Diseño Sismorresistente} del Reglamento Nacional de Edificaciones (\acs{RNE}), en su versión de 2018~\citep{e030}, establece las condiciones mínimas para que las edificaciones resistan los sismos con daños limitados.
+Su aplicación, sin embargo, no se reduce a una fórmula: el cortante basal depende de la zona sísmica~($Z$), del uso~($U$), del perfil de suelo~($S$, $T_P$, $T_L$), del sistema estructural~($R_0$), del periodo de la estructura~($C$), de las irregularidades en altura y en planta~($I_a$, $I_p$) y del peso sísmico, que a su vez depende de las cargas de la Norma E.020~\citep{e020}.
+El procedimiento exige además obtener los modos de vibración, combinar sus respuestas, distribuir las fuerzas en altura, calcular derivas inelásticas y compararlas con los límites, y repetir el análisis cuando se detecta una irregularidad.
+Cada uno de estos pasos condiciona al siguiente.
+
+En la práctica profesional peruana, este análisis se realiza casi siempre con programas comerciales como ETABS~\citep{csi_etabs}, cuyo costo de licencia es elevado y cuyo funcionamiento interno no es visible para el usuario, o con hojas de cálculo que aplican la norma pero no resuelven el modelo estructural.
+En ambos casos el cálculo queda separado de su interpretación: el ingeniero o el estudiante introduce datos, obtiene tablas de resultados y debe reconstruir mentalmente cómo cada parámetro influyó en ellos.
+Comprender, por ejemplo, por qué un edificio sobre suelo blando tiene mayores derivas, o por qué una excentricidad de masa obliga a reducir el coeficiente $R$, requiere repetir el análisis muchas veces y comparar resultados dispersos.
+
+A esto se suma que la práctica común modela la base de la estructura como perfectamente empotrada.
+La interacción suelo-estructura (\acs{ISE}) ---la deformabilidad del suelo bajo las zapatas--- alarga el periodo y modifica la distribución de esfuerzos y desplazamientos~\citep{stewart1999,mylonakis2000}.
+La \eo considera el suelo a través de los factores $S$, $T_P$ y $T_L$ del espectro, pero no exige modelar la flexibilidad de la cimentación, y los programas comerciales requieren que el usuario defina manualmente los resortes equivalentes.
+En consecuencia, el efecto de la \acs{ISE} sobre la verificación de la norma rara vez se evalúa en proyectos de edificaciones comunes ni en la formación de pregrado.
+
+Por otra parte, existen herramientas abiertas de alto nivel científico.
+\opensees~\citep{mckenna2011} es el motor de elementos finitos de referencia en la investigación en ingeniería sísmica, y su interfaz en Python, OpenSeesPy~\citep{zhu2018openseespy}, permite integrarlo en otras aplicaciones.
+Sin embargo, \opensees se usa mediante scripts, no incorpora la normativa peruana y sus herramientas de visualización~\citep{opsvis,stko} están orientadas al posproceso de modelos ya construidos, no a explorar cómo cambia la verificación normativa cuando se modifica el diseño.
+La analítica visual, que combina el cálculo automático con representaciones visuales interactivas para que el usuario examine la evidencia y razone sobre ella~\citep{keim2008}, no se ha aplicado a este problema en el contexto de la norma peruana.
+
+\section{Formulación del problema}
+\label{sec:formulacion}
+
+\subsection{Problema general}
+
+\begin{quote}
+\emph{¿Cómo integrar el motor de elementos finitos \opensees con los procedimientos de la Norma E.030-2018 y con visualizaciones interactivas, de modo que la verificación sismorresistente de edificaciones aporticadas de concreto armado ---considerando la interacción suelo-estructura--- sea exacta, inmediata y comprensible?}
+\end{quote}
+
+\subsection{Problemas específicos}
+
+\begin{description}
+  \item[PE1.] ¿Cómo implementar de manera verificable los procedimientos de análisis estático equivalente y dinámico modal espectral de la \eo, incluidas las irregularidades de rigidez y torsional, sobre modelos resueltos con \opensees?
+  \item[PE2.] ¿Qué exactitud alcanza la plataforma frente a soluciones analíticas y al cálculo manual de la norma?
+  \item[PE3.] ¿Cuánto influyen el perfil de suelo, la flexibilidad de la cimentación, la altura, la excentricidad de masa y la altura del primer piso en el cortante basal, el periodo y las derivas exigidas por la \eo?
+  \item[PE4.] ¿Pueden resolverse y visualizarse estos análisis con la rapidez necesaria para explorarlos de forma interactiva?
+\end{description}
+
+\section{Objetivos}
+\label{sec:objetivos}
+
+\subsection{Objetivo general}
+
+Desarrollar una plataforma de análisis visual interactivo, basada en \opensees, que realice la verificación sismorresistente de edificaciones aporticadas de concreto armado conforme a la Norma E.030-2018, con cargas de la Norma E.020 e interacción suelo-estructura, y presente sus resultados mediante visualizaciones coordinadas en dos y tres dimensiones.
+
+\subsection{Objetivos específicos}
+
+\begin{description}
+  \item[OE1.] Implementar los procedimientos de la \eo ---parámetros sísmicos, análisis estático equivalente, análisis dinámico modal espectral con combinación cuadrática completa, irregularidades de rigidez y torsional, excentricidad accidental y control de derivas--- acoplados a modelos de elementos finitos 2D y 3D resueltos con \opensees.
+  \item[OE2.] Incorporar la interacción suelo-estructura mediante resortes equivalentes de semiespacio elástico y clasificar los suelos según los perfiles S0 a S3 de la norma.
+  \item[OE3.] Verificar la plataforma frente a soluciones analíticas de la dinámica estructural y frente al cálculo manual de la \eo.
+  \item[OE4.] Cuantificar, mediante un estudio paramétrico, la influencia del perfil de suelo, de la \acs{ISE}, de la altura y de las irregularidades en los resultados de la verificación.
+  \item[OE5.] Diseñar visualizaciones interactivas que respondan en menos de un segundo y relacionen cada parámetro de entrada con su efecto en la respuesta estructural.
+\end{description}
+
+\section{Hipótesis}
+\label{sec:hipotesis}
+
+\subsection{Hipótesis general}
+
+Es posible integrar \opensees, los procedimientos de la Norma E.030-2018 y la visualización interactiva en una plataforma que reproduzca las soluciones de referencia con un error menor al 1~\% y resuelva cada análisis completo en menos de un segundo, lo que permite evaluar de forma inmediata cómo el suelo, la geometría y las irregularidades modifican la verificación sismorresistente.
+
+\subsection{Hipótesis específicas}
+
+\begin{description}
+  \item[HE1.] La rigidez lateral, el periodo y el cortante basal calculados por la plataforma difieren en menos del 1~\% de las soluciones analíticas y del cálculo manual de la norma.
+  \item[HE2.] Para edificios aporticados de baja altura, cuyo periodo se ubica en la plataforma del espectro, la interacción suelo-estructura alarga el periodo y aumenta las derivas sin reducir el cortante basal.
+  \item[HE3.] Las irregularidades de rigidez y torsional, al reducir el coeficiente $R$, incrementan el cortante basal de diseño en al menos 30~\%, aun cuando el peso y la geometría general de la edificación no cambian.
+\end{description}
+
+\section{Justificación}
+\label{sec:justificacion}
+
+\myparagraph{Justificación técnica.}
+La plataforma automatiza un procedimiento normativo largo y propenso a errores, lo acopla a un modelo de elementos finitos que considera la flexibilidad del suelo, y hace visibles las cantidades intermedias que la norma exige (periodo, factores, fuerzas por nivel, masas participantes, rigideces de entrepiso), de modo que el ingeniero puede revisar cada paso.
+
+\myparagraph{Justificación académica.}
+En la formación de ingenieros civiles, la comprensión de la dinámica estructural y de la norma sismorresistente mejora cuando el estudiante puede modificar un parámetro y observar de inmediato su efecto.
+Una herramienta abierta y gratuita, que muestra la deformada, los modos y la respuesta en el tiempo junto con la memoria de cálculo de la norma, apoya ese aprendizaje sin depender de licencias comerciales.
+
+\myparagraph{Justificación social y económica.}
+La mayor parte de las edificaciones del Perú son viviendas y edificios de baja y mediana altura de concreto armado.
+Facilitar su verificación conforme a la \eo, y en particular evaluar el efecto del suelo en ciudades como Arequipa, contribuye a reducir la vulnerabilidad sísmica.
+El código fuente abierto permite que universidades y profesionales lo usen, lo verifiquen y lo amplíen sin costo.
+
+\section{Aporte de la investigación}
+\label{sec:aporte}
+
+Los aportes de esta tesis son:
+
+\begin{enumerate}
+  \item \textbf{Una plataforma abierta} que integra \opensees con el procedimiento completo de la \eo-2018 para pórticos de concreto armado en 2D y 3D: análisis modal, estático equivalente, modal espectral con \acs{CQC} y escalamiento al 80~\% o 90~\% del cortante estático, irregularidades de rigidez y torsional con su efecto en $R$, excentricidad accidental, derivas inelásticas y verificación del método estático según el artículo~28.1.
+  \item \textbf{La inclusión sistemática de la interacción suelo-estructura} en la verificación normativa, mediante resortes de semiespacio elástico calculados a partir del suelo elegido, y el escalamiento automático de un registro sísmico al espectro elástico de la norma para el análisis tiempo-historia.
+  \item \textbf{Una interfaz de analítica visual} con vistas coordinadas ---modelo, deformada, utilización, diagramas de esfuerzos, modos animados, sismo en el tiempo y resumen de la norma--- que se actualiza en menos de un segundo.
+  \item \textbf{Un estudio paramétrico reproducible} que cuantifica el efecto del perfil de suelo, de la \acs{ISE}, de la altura y de las irregularidades sobre la verificación de la \eo, con el código que genera todos sus datos.
+\end{enumerate}
+
+\section{Alcances y limitaciones}
+\label{sec:alcances}
+
+\myparagraph{Alcances.}
+La plataforma analiza edificios aporticados regulares de concreto armado, de planta rectangular con vanos iguales, de 1 a 30 pisos, con zapatas aisladas.
+El modelo es elástico lineal, con elementos viga-columna y diafragma rígido en el modelo 3D.
+Se consideran las cuatro zonas sísmicas, los perfiles de suelo S0 a S3, cuatro categorías de uso y cuatro sistemas estructurales de la \eo, y la carga de viento de la \edos.
+
+\myparagraph{Limitaciones.}
+\begin{itemize}
+  \item No se realiza el diseño de los elementos de concreto armado según la Norma E.060~\citep{e060}; la utilización se evalúa con el esfuerzo normal elástico frente a $0.45\,f'_c$, como verificación simplificada.
+  \item Se usan las secciones brutas, sin factores de agrietamiento.
+  \item Por la forma regular de los modelos, solo pueden presentarse la irregularidad de rigidez (piso blando) y la torsional; las demás irregularidades de las Tablas N.º 8 y 9 no aplican.
+  \item La norma exige al menos tres registros para el análisis tiempo-historia; la plataforma dispone de uno, de una sola componente.
+  \item La capacidad admisible del suelo es referencial; la Norma E.050~\citep{e050} exige obtenerla de un estudio de mecánica de suelos.
+  \item La \acs{ISE} se modela con resortes estáticos sin amortiguamiento de radiación ni efectos de interacción cinemática.
+\end{itemize}
+
+\section{Organización de la tesis}
+\label{sec:organizacion}
+
+El \autoref{cha:marco} presenta los antecedentes y las bases teóricas: dinámica estructural, la Norma E.030, la \acs{ISE}, el método de los elementos finitos con \opensees y la analítica visual.
+El \autoref{cha:metodologia} describe el tipo y diseño de la investigación, las variables y el procedimiento.
+El \autoref{cha:desarrollo} detalla el desarrollo de la plataforma: arquitectura, modelo estructural, implementación de la norma y visualizaciones.
+El \autoref{cha:resultados} reporta la verificación, el caso de estudio y el estudio paramétrico.
+El \autoref{cha:discusion} discute los resultados y contrasta las hipótesis, y el \autoref{cha:conclusiones} presenta las conclusiones y recomendaciones.
+Los anexos incluyen el manual de uso, extractos del código y las tablas completas del estudio paramétrico.

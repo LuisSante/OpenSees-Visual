@@ -805,7 +805,7 @@ export interface components {
         };
         /**
          * SeismicOut
-         * @description Parámetros y resultado del análisis estático equivalente de la E.030.
+         * @description Parámetros y resultado del análisis sísmico de la E.030 (estático equivalente y modal espectral).
          */
         SeismicOut: {
             /** Zone */
@@ -832,6 +832,8 @@ export interface components {
             system: string;
             /** R0 */
             R0: number;
+            /** Ia */
+            Ia: number;
             /** Ip */
             Ip: number;
             /** R */
@@ -850,6 +852,17 @@ export interface components {
             base_shear: number;
             /** Inelastic Factor */
             inelastic_factor: number;
+            /** Height */
+            height: number;
+            /** Empirical Period */
+            empirical_period: number;
+            /** Irregularities */
+            irregularities: string[];
+            /** Static Allowed */
+            static_allowed: boolean;
+            /** Story Stiffness */
+            story_stiffness: number[];
+            spectral?: components["schemas"]["SpectralOut"] | null;
             /** Direction */
             direction?: ("x" | "y") | null;
         };
@@ -867,6 +880,32 @@ export interface components {
             shear_modulus: number | null;
             /** Allowable Bearing */
             allowable_bearing: number | null;
+        };
+        /**
+         * SpectralOut
+         * @description Análisis dinámico modal espectral (E.030 art. 29) en la dirección de análisis.
+         */
+        SpectralOut: {
+            /** Modes Used */
+            modes_used: number;
+            /** Mass Ratio */
+            mass_ratio: number;
+            /** Periods */
+            periods: number[];
+            /** Base Shear */
+            base_shear: number;
+            /** Min Fraction */
+            min_fraction: number;
+            /** Scale Factor */
+            scale_factor: number;
+            /** Story Shears */
+            story_shears: number[];
+            /** Drifts */
+            drifts: number[];
+            /** Edge Drifts */
+            edge_drifts: number[];
+            /** Max Drift */
+            max_drift: number;
         };
         /** SpringsOut */
         SpringsOut: {

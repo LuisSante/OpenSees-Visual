@@ -131,8 +131,24 @@ class TimeHistoryOut(BaseModel):
     max_base_shear: float
 
 
+class SpectralOut(BaseModel):
+    """Análisis dinámico modal espectral (E.030 art. 29) en la dirección de análisis."""
+
+    modes_used: int
+    mass_ratio: float  # suma de masas efectivas (la norma pide ≥ 0.90)
+    periods: list[float]
+    base_shear: float  # V dinámico [kN]
+    min_fraction: float  # 0.80 regular / 0.90 irregular
+    scale_factor: float  # factor para fuerzas de diseño si V dinámico < fracción·V estático
+    story_shears: list[float]  # [kN]
+    drifts: list[float]  # inelásticas, en el centro de masas
+    edge_drifts: list[float]  # inelásticas, en el borde más exigido
+    displacements_mm: list[float]  # inelásticos del centro de masas, por nivel
+    max_drift: float
+
+
 class SeismicOut(BaseModel):
-    """Parámetros y resultado del análisis estático equivalente de la E.030."""
+    """Parámetros y resultado del análisis sísmico de la E.030 (estático equivalente y modal espectral)."""
 
     zone: int
     Z: float
@@ -146,6 +162,7 @@ class SeismicOut(BaseModel):
     U: float
     system: str
     R0: float
+    Ia: float
     Ip: float
     R: float
     T: float
@@ -155,6 +172,12 @@ class SeismicOut(BaseModel):
     weight: float  # peso sísmico P [kN]
     base_shear: float  # V [kN]
     inelastic_factor: float  # 0.75·R (regular) u 0.85·R (irregular)
+    height: float  # altura total hn [m]
+    empirical_period: float  # hn / CT (art. 28.4.1), solo como referencia
+    irregularities: list[str]  # irregularidades detectadas
+    static_allowed: bool  # art. 28.1.2
+    story_stiffness: list[float]  # Ki = Vi / Δi [kN/m] (Tabla N° 8)
+    spectral: SpectralOut | None = None
     direction: Literal["x", "y"] | None = None
 
 

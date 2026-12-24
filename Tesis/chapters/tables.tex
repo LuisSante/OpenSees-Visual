@@ -1,416 +1,467 @@
 % =========================================================
-% TABLES
-% Each table is defined once as a command and called from the text.
+% TABLAS
+% Cada tabla se define una vez como comando y se llama desde el texto.
 % =========================================================
 
 % =========================================================
-% Chapter 2 -- Background
+% Capítulo 2 -- Marco teórico
 % =========================================================
-\newcommand{\tabrelatedwork}{
-\begin{table}[t!]
+\newcommand{\tabzonas}{
+\begin{table}[ht!]
 \centering
-\caption[Positioning with respect to related work]{Positioning of this dissertation with respect to representative lines of work. \emph{Structure}: the method uses an explicit document or knowledge structure. \emph{Evidence}: outputs are tied to verbatim spans of the source. \emph{Inspectable context}: the analyst can see the context that conditioned the model. \emph{Interactive}: findings are explored and validated in an interface.}
-\label{tab:related-work}
-\footnotesize
-\renewcommand{\arraystretch}{1.15}
-\rowcolors{2}{white}{rowgray}
-\begin{tabularx}{\linewidth}{@{}X cccc@{}}
+\caption[Factores de zona]{Factores de zona $Z$ (\eo, Tabla N.º 1).}
+\label{tab:zonas}
+\small
+\begin{tabular}{@{}cc@{}}
 \toprule
-\textbf{Line of work} & \textbf{Structure} & \textbf{Evidence} & \textbf{Inspectable context} & \textbf{Interactive} \\
+\textbf{Zona} & $\boldsymbol{Z}$ \textbf{[g]} \\
 \midrule
-Clause extraction and contract benchmarks \citep{cuad,leivaditi2020lease} & -- & \checkmark & -- & -- \\
-Document-level contract inference \citep{contranli} & -- & \checkmark & -- & -- \\
-Contradiction detection in long documents \citep{contradoc,lattimer-etal-2023-fast,legalwiz} & -- & partial & -- & -- \\
-Deontic statement extraction \citep{chalkidis2018obligation} & partial & \checkmark & -- & -- \\
-Retrieval and graph-based RAG \citep{lewis2020rag,edge2024graphrag} & \checkmark & partial & -- & -- \\
-Legal visualization \citep{legalvis,viana,carvalho-transforming} & \checkmark & -- & n/a & \checkmark \\
-\midrule
-\contravis (Chapter~\ref{cha:contravis}) & paragraph graph & \checkmark & \checkmark & \checkmark \\
-\clauseanalyzer (Chapters~\ref{cha:kg}--\ref{cha:risk}) & deontic KG & \checkmark & \checkmark & \checkmark \\
-\bottomrule
-\end{tabularx}
-\end{table}
-}
-
-% =========================================================
-% Chapter 3 -- Framework
-% =========================================================
-\newcommand{\tablevels}{
-\begin{table}[t!]
-\centering
-\caption[The two representation levels]{The two representation levels studied in this dissertation, described with the components of the framework in \autoref{fig:framework}.}
-\label{tab:levels}
-\footnotesize
-\renewcommand{\arraystretch}{1.25}
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm} X X@{}}
-\toprule
-& \textbf{Level 1: paragraph graph (\contravis)} & \textbf{Level 2: deontic knowledge graph (\clauseanalyzer)} \\
-\midrule
-Review task & Find contradictions between provisions & Find risky obligations, rights, and prohibitions \\
-Nodes & Paragraphs & Parties, clauses, deontic statements, conditions, values, defined terms, references \\
-Edges & Explicit cross-references (rules) and semantic similarity (embeddings) & Ownership and containment (derived); \texttt{modifies}, \texttt{depends\_on}, \texttt{references}, \texttt{uses} (LLM) \\
-How the graph is built & Deterministic: regular expressions and a similarity threshold & LLM extraction constrained to fixed identifiers, with verified verbatim spans \\
-Unit of analysis $x$ & A paragraph & A clause \\
-Context $\mathcal{N}(x)$ & All referential neighbors and the top-5 semantic neighbors & The clause's statements per party, with conditions and values, plus one-hop linked clauses \\
-Model output & Contradiction candidates: category, scope, confidence, two evidence snippets & Risky statements: risk type, role (core/related), one-sentence reason \\
-Main view & Node-link neighborhood beside the document & Clause $\times$ party matrix beside the document \\
-Main source of uncertainty & Similarity threshold and segmentation & Extraction errors in the graph itself \\
-\bottomrule
-\end{tabularx}
-\end{table}
-}
-
-% =========================================================
-% Chapter 4 -- ContraVis
-% =========================================================
-\newcommand{\tabcvreqtasks}{
-\begin{table}[t!]
-\centering
-\caption[\contravis requirements and analytical tasks]{\contravis requirements (R1--R4) and the analytical tasks (T1--T5) that address them.}
-\label{tab:cv-req-tasks}
-\footnotesize
-\renewcommand{\arraystretch}{1.15}
-\setlength{\tabcolsep}{4pt}
-\rowcolors{2}{white}{rowgray}
-\begin{tabularx}{\linewidth}{@{} X ccccc @{}}
-\toprule
-\textbf{Requirement} & \textbf{T1} & \textbf{T2} & \textbf{T3} & \textbf{T4} & \textbf{T5} \\
-\midrule
-\textbf{R1:} Structure-aware contradiction discovery in long contracts & \checkmark & \checkmark & \checkmark & & \\
-\textbf{R2:} Contextual inspection of potentially risky clauses & \checkmark & \checkmark & & \checkmark & \\
-\textbf{R3:} Grounded legal interpretation and exploration & & & & \checkmark & \checkmark \\
-\textbf{R4:} Evidence-grounded validation of findings & & \checkmark & \checkmark & & \checkmark \\
-\bottomrule
-\end{tabularx}
-\end{table}
-}
-
-\newcommand{\tabcvinterface}{
-\begin{table}[t!]
-\centering
-\caption[\contravis views and analytical tasks]{\contravis views and the analytical tasks each one supports.}
-\label{tab:cv-interface}
-\footnotesize
-\renewcommand{\arraystretch}{1.15}
-\setlength{\tabcolsep}{8pt}
-\rowcolors{2}{white}{rowgray}
-\begin{tabular}{@{}lccccc@{}}
-\toprule
-\textbf{View} & \textbf{T1} & \textbf{T2} & \textbf{T3} & \textbf{T4} & \textbf{T5} \\
-\midrule
-Document View & \checkmark & & & & \\
-Contradiction Analysis & & & \checkmark & & \checkmark \\
-Related Paragraph Explorer & & \checkmark & & & \\
-Grounded Legal Chat & & & & \checkmark & \\
+4 & 0.45 \\
+3 & 0.35 \\
+2 & 0.25 \\
+1 & 0.10 \\
 \bottomrule
 \end{tabular}
+\\[2pt]{\footnotesize Fuente: \citet{e030}.}
 \end{table}
 }
 
-\newcommand{\tabcvcomparison}{
-\begin{table}[t!]
+\newcommand{\tabsuelos}{
+\begin{table}[ht!]
 \centering
-\caption[Controlled comparison: standalone LLM versus \contravis]{Controlled comparison on four contracts with five injected contradictions each. TP: candidates whose evidence spans overlap an injected contradiction; FP: other candidates. $|V|$: number of paragraphs.}
-\label{tab:cv-comparison}
-\footnotesize
-\renewcommand{\arraystretch}{1.15}
-\rowcolors{3}{rowgray}{white}
-\begin{tabular}{@{}cccccccc@{}}
+\caption[Factor de suelo y periodos]{Factor de suelo $S$ por zona y periodos $T_P$ y $T_L$ por perfil (\eo, Tablas N.º 3 y 4).}
+\label{tab:suelos}
+\small
+\begin{tabular}{@{}lcccccc@{}}
 \toprule
-\multirow{2}{*}{\textbf{Contract}} & \multirow{2}{*}{\textbf{Pages}} & \multirow{2}{*}{$|V|$} & \multirow{2}{*}{\textbf{Injected}} & \multicolumn{2}{c}{\textbf{Standalone LLM}} & \multicolumn{2}{c}{\textbf{\contravis}} \\
-\cmidrule(lr){5-6}\cmidrule(lr){7-8}
-& & & & \textbf{TP} & \textbf{FP} & \textbf{TP} & \textbf{FP} \\
+& \multicolumn{4}{c}{\textbf{Factor $S$}} & & \\
+\cmidrule(lr){2-5}
+\textbf{Perfil} & \textbf{Z4} & \textbf{Z3} & \textbf{Z2} & \textbf{Z1} & $\boldsymbol{T_P}$ \textbf{[s]} & $\boldsymbol{T_L}$ \textbf{[s]} \\
 \midrule
-$\mathcal{C}^{*}_{1}$ & 15 & 208 & 5 & 3 & 1 & 4 & 2 \\
-$\mathcal{C}^{*}_{2}$ & 31 & 270 & 5 & 3 & 2 & 4 & 4 \\
-$\mathcal{C}^{*}_{3}$ & 47 & 517 & 5 & 1 & 1 & 3 & 4 \\
-$\mathcal{C}^{*}_{4}$ & 55 & 403 & 5 & 1 & 2 & 4 & 3 \\
-\midrule
-\multicolumn{4}{@{}l}{\textbf{Total}} & 8/20 & 6 & 15/20 & 13 \\
+S0 Roca dura & 0.80 & 0.80 & 0.80 & 0.80 & 0.3 & 3.0 \\
+S1 Roca o suelos muy rígidos & 1.00 & 1.00 & 1.00 & 1.00 & 0.4 & 2.5 \\
+S2 Suelos intermedios & 1.05 & 1.15 & 1.20 & 1.60 & 0.6 & 2.0 \\
+S3 Suelos blandos & 1.10 & 1.20 & 1.40 & 2.00 & 1.0 & 1.6 \\
 \bottomrule
 \end{tabular}
+\\[2pt]{\footnotesize Fuente: \citet{e030}.}
 \end{table}
 }
 
-\newcommand{\tabcvlikert}{
-\begin{table}[t!]
+\newcommand{\tabusos}{
+\begin{table}[ht!]
 \centering
-\caption[Expert questionnaire responses]{Questionnaire responses of the three experts (five-point Likert scale). SD: strongly disagree; D: disagree; N: neutral; A: agree; SA: strongly agree.}
-\label{tab:cv-likert}
+\caption[Categorías de uso implementadas]{Categorías de uso implementadas: factor $U$ (\eo, Tabla N.º 5), carga viva mínima (\edos) y porcentaje de carga viva del peso sísmico (\eo, art. 26).}
+\label{tab:usos}
+\small
+\begin{tabular}{@{}llccc@{}}
+\toprule
+\textbf{Uso} & \textbf{Categoría} & $\boldsymbol{U}$ & \textbf{CV [kPa]} & \textbf{\% CV en $P$} \\
+\midrule
+Vivienda & C (común) & 1.0 & 2.0 & 25 \\
+Oficinas & C (común) & 1.0 & 2.5 & 25 \\
+Comercio (tiendas) & B (importante) & 1.3 & 5.0 & 50 \\
+Educación (aulas) & A2 (esencial) & 1.5 & 2.5 & 50 \\
+\bottomrule
+\end{tabular}
+\\[2pt]{\footnotesize Fuente: \citet{e030,e020}.}
+\end{table}
+}
+
+\newcommand{\tabsistemas}{
+\begin{table}[ht!]
+\centering
+\caption[Sistemas estructurales de concreto armado]{Sistemas estructurales de concreto armado: coeficiente $R_0$ (\eo, Tabla N.º 7) y coeficiente $C_T$ del periodo empírico (art. 28.4).}
+\label{tab:sistemas}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Sistema} & $\boldsymbol{R_0}$ & $\boldsymbol{C_T}$ \\
+\midrule
+Pórticos & 8 & 35 \\
+Dual & 7 & 60 \\
+Muros estructurales & 6 & 60 \\
+Muros de ductilidad limitada & 4 & 60 \\
+\bottomrule
+\end{tabular}
+\\[2pt]{\footnotesize Fuente: \citet{e030}.}
+\end{table}
+}
+
+\newcommand{\tabirregularidades}{
+\begin{table}[ht!]
+\centering
+\caption[Irregularidades consideradas]{Irregularidades consideradas y sus factores (\eo, Tablas N.º 8 y 9).}
+\label{tab:irregularidades}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.3cm} X c@{}}
+\toprule
+\textbf{Irregularidad} & \textbf{Condición} & \textbf{Factor} \\
+\midrule
+Rigidez (piso blando) & $K_i < 0.70\,K_{i+1}$ o $K_i < 0.80\,\overline{K}_{i+1..i+3}$ & $I_a = 0.75$ \\
+Rigidez extrema & $K_i < 0.60\,K_{i+1}$ o $K_i < 0.70\,\overline{K}_{i+1..i+3}$ & $I_a = 0.50$ \\
+Torsional & $\Delta_{\max} > 1.3\,\Delta_{\text{prom}}$, si $\Delta_{\max} > 0.5\,\Delta_{\text{perm}}$ & $I_p = 0.75$ \\
+Torsional extrema & $\Delta_{\max} > 1.5\,\Delta_{\text{prom}}$, si $\Delta_{\max} > 0.5\,\Delta_{\text{perm}}$ & $I_p = 0.60$ \\
+\bottomrule
+\end{tabularx}
+\\[2pt]{\footnotesize Fuente: \citet{e030}. $\overline{K}_{i+1..i+3}$: promedio de las rigideces de los tres entrepisos superiores.}
+\end{table}
+}
+
+% =========================================================
+% Capítulo 3 -- Metodología
+% =========================================================
+\newcommand{\tabvariables}{
+\begin{table}[ht!]
+\centering
+\caption[Operacionalización de variables]{Operacionalización de las variables.}
+\label{tab:variables}
 \footnotesize
 \renewcommand{\arraystretch}{1.15}
-\rowcolors{2}{white}{rowgray}
-\begin{tabularx}{\linewidth}{@{}l X ccc@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{3.6cm} X >{\raggedright\arraybackslash}p{1.6cm}@{}}
 \toprule
-& \textbf{Item} & \textbf{P1} & \textbf{P2} & \textbf{P3} \\
+\textbf{Variable} & \textbf{Dimensión} & \textbf{Indicador} & \textbf{Unidad} \\
 \midrule
-US1 & Was the interface easy to learn? & SA & SA & A \\
-US2 & Was the navigation between paragraphs, relationship structure, and contradiction panel clear? & SA & A & A \\
-US3 & Was the presented evidence easy to interpret? & A & A & A \\
-UF1 & Is the tool useful for supporting real contract review? & A & A & A \\
-UF2 & Did the contradiction explanations help with my legal validation? & A & SA & A \\
-UF3 & Would I use \contravis in my workflow? & A & N & D \\
+\multirow{5}{2.6cm}{\raggedright Independientes (parámetros del edificio y del sitio)}
+ & Suelo & perfil (S0--S3), módulo de corte $G$ & --, kPa \\
+ & Interacción suelo-estructura & base empotrada / resortes & -- \\
+ & Altura & número de pisos (2 a 12) & -- \\
+ & Irregularidad en planta & excentricidad de masa $e$ (0 a 30~\%) & \% \\
+ & Irregularidad en altura & altura del primer piso $h_1$ (3.0 a 6.0~m) & m \\
+\midrule
+\multirow{5}{2.6cm}{\raggedright Dependientes (verificación según la \eo)}
+ & Dinámica & periodo fundamental $T$; masa efectiva & s; \% \\
+ & Fuerzas & cortante basal estático y dinámico; escala & kN; -- \\
+ & Desplazamientos & deriva inelástica máxima & \% \\
+ & Regularidad & $K_i/K_{i+1}$; $\Delta_{\max}/\Delta_{\text{prom}}$; $I_a$, $I_p$, $R$ & -- \\
+ & Cimentación & presión máxima en el suelo & kPa \\
+\midrule
+\multirow{2}{2.6cm}{\raggedright Indicadores de la plataforma}
+ & Exactitud & error relativo frente a la referencia & \% \\
+ & Rapidez & tiempo de análisis completo & s \\
+\bottomrule
+\end{tabularx}
+\end{table}
+}
+
+\newcommand{\tabreferencia}{
+\begin{table}[ht!]
+\centering
+\caption[Edificio de referencia]{Edificio de referencia (valores por defecto de la plataforma).}
+\label{tab:referencia}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.4cm} X X@{}}
+\toprule
+\textbf{Parámetro} & \textbf{Pórtico plano (2D)} & \textbf{Pórtico espacial (3D)} \\
+\midrule
+Pisos y vanos & 4 pisos, 3 vanos & 5 pisos, $3\times2$ vanos \\
+Luces & 6.0~m & 6.0~m en $X$, 5.0~m en $Y$ \\
+Alturas & 3.5~m (1.er piso), 3.0~m (demás) & 3.5~m (1.er piso), 3.0~m (demás) \\
+Concreto & $f'_c = 28$~MPa & $f'_c = 28$~MPa \\
+Columnas & $60\times60$~cm & $55\times55$~cm \\
+Vigas & $30\times60$~cm & $30\times60$~cm \\
+Cargas & CM = 4.0~kPa, CV = 2.0~kPa, ancho tributario 5.0~m & CM = 4.0~kPa, CV = 2.0~kPa \\
+Uso y sistema & vivienda (C, $U=1.0$), pórticos ($R_0=8$) & vivienda (C, $U=1.0$), pórticos ($R_0=8$) \\
+Sitio & zona 4, grava densa (S2) & zona 4, grava densa (S2), sismo en $Y$ \\
+Zapatas & $2.5\times2.5$~m & $2.5\times2.5$~m \\
 \bottomrule
 \end{tabularx}
 \end{table}
 }
 
 % =========================================================
-% Chapter 5 -- Contract knowledge graph
+% Capítulo 4 -- Desarrollo
 % =========================================================
-\newcommand{\tabkgnodes}{
-\begin{table}[t!]
+\newcommand{\tabapi}{
+\begin{table}[ht!]
 \centering
-\caption[Node types of the contract knowledge graph]{Node types of the contract knowledge graph and the fields that distinguish them. The three deontic statement types are shaded.}
-\label{tab:kg-nodes}
-\footnotesize
-\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\linewidth}{@{}l X >{\raggedright\arraybackslash}p{4.3cm}@{}}
-\toprule
-\textbf{Type} & \textbf{What it represents} & \textbf{Distinguishing fields} \\
-\midrule
-Party & An entity that signs, or on whose behalf the contract is signed & name, role, aliases \\
-Clause & A numbered clause or section & reference (\eg ``Section 3.2''), heading, level \\
-\rowcolor{rowgray} Obligation & A duty the bearer \emph{must} fulfil & burden party, benefit party, deadline, frequency \\
-\rowcolor{rowgray} Right & A power or permission the holder \emph{may} exercise & same as above \\
-\rowcolor{rowgray} Prohibition & A restriction the bearer \emph{must not} breach & same as above \\
-Condition & A requirement that gates a statement & trigger, operator (\textsc{if}, \textsc{unless}, \textsc{until}, \textsc{upon}), gated statement \\
-Value & A quantity (amount, percentage, duration) & value type, amount, unit, quantified statement \\
-DefinedTerm & A term with its own contractual definition & term, verbatim definition, defining clause \\
-Reference & An external citation (a law, a standard) & name, citation, citing clause \\
-\bottomrule
-\end{tabularx}
-\end{table}
-}
-
-\newcommand{\tabkgedges}{
-\begin{table}[t!]
-\centering
-\caption[Edge types of the contract knowledge graph]{Edge types, separated by how they are obtained. Derived edges are deterministic; extracted edges are produced by the LLM and can only point to identifiers that already exist.}
-\label{tab:kg-edges}
-\footnotesize
-\renewcommand{\arraystretch}{1.2}
+\caption[Servicios de la API]{Servicios de la interfaz de programación (\acs{API}) REST.}
+\label{tab:api}
+\small
 \begin{tabularx}{\linewidth}{@{}l l X@{}}
 \toprule
-\textbf{Origin} & \textbf{Edge} & \textbf{Meaning / source} \\
+\textbf{Método} & \textbf{Ruta} & \textbf{Descripción} \\
 \midrule
-\multirow{5}{*}{Derived} & \texttt{is\_part\_of} (statement $\to$ clause) & The clause a statement belongs to \\
-& \texttt{is\_part\_of} (clause $\to$ clause) & The numbered clause tree \\
-& \texttt{assigns\_obligation\_to} & Bearer of an obligation or prohibition \\
-& \texttt{grants\_right\_to} & Holder of a right \\
-& \texttt{defines} & Clause where a term is literally defined \\
-\midrule
-\multirow{5}{*}{Extracted} & \texttt{uses} & A clause invokes a defined term \\
-& \texttt{references} & A clause neutrally mentions another clause \\
-& \texttt{depends\_on} & Whether a clause applies depends on another clause \\
-& \texttt{modifies} & A clause changes what another means, or whether it applies \\
-& \texttt{supersedes} / \texttt{contradicts} & A clause prevails over, or conflicts with, another \\
+GET & \texttt{/api/v1/health} & estado del servicio y versión de \opensees \\
+GET & \texttt{/api/v1/catalog} & suelos, registros, zonas, usos y sistemas de la norma \\
+POST & \texttt{/api/v1/analyses} & análisis completo del pórtico plano \\
+POST & \texttt{/api/v1/analyses3d} & análisis completo del pórtico espacial \\
 \bottomrule
 \end{tabularx}
 \end{table}
 }
 
-\newcommand{\tabkgextraction}{
-\begin{table}[t!]
+\newcommand{\tabsueloscatalogo}{
+\begin{table}[ht!]
 \centering
-\caption[Extraction experiments on SteelVault]{Extraction experiments on the SteelVault contract, measured against a manually annotated reference. Each configuration with three runs reports the median and, in parentheses, the worst and best run. \emph{Conditions}: breach conditions correctly linked to their consequence (out of 17).}
-\label{tab:kg-extraction}
+\caption[Suelos disponibles y rigideces de cimentación]{Suelos disponibles, perfil de la \eo y rigideces de los resortes para una zapata de $2.5\times2.5$~m (ecuación~\eqref{eq:resortes}).}
+\label{tab:suelos-catalogo}
 \footnotesize
-\renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\linewidth}{@{}l X cccc@{}}
+\begin{tabular}{@{}lccccccc@{}}
 \toprule
-\textbf{Model} & \textbf{Configuration} & \textbf{Recall} & \textbf{Precision} & \textbf{Conditions} & \textbf{Cost} \\
+\textbf{Suelo} & \textbf{Perfil} & $\boldsymbol{V_s}$ & $\boldsymbol{G}$ & $\boldsymbol\nu$ & $\boldsymbol{q_{\text{adm}}}$ & $\boldsymbol{K_x}$, $\boldsymbol{K_z}$ & $\boldsymbol{K_\theta}$ \\
+ & & [m/s] & [MPa] & & [kPa] & [MN/m] & [MN$\cdot$m/rad] \\
 \midrule
-\texttt{gpt-4.1} & Baseline: chunks merged by text & 81\% & 87\% & 8 & -- \\
-\texttt{gpt-6-luna} & Skeleton fixed before extraction (1 run) & 78\% & 72\% & 11 & \$0.01 \\
-\midrule
-\texttt{gpt-6-luna} & Block + whole contract & 83\% (78--87) & 76\% (74--78) & 11--14 & \$0.010 \\
-\texttt{gpt-6-luna} & Block + neighbors & 91\% (88--93) & 83\% (80--85) & 10--11 & \$0.009 \\
-\texttt{gpt-6.1-sol} & Block + whole contract & 100\% (100--100) & 85\% (81--89) & 16 & \$0.25 \\
-\texttt{gpt-6.1-sol} & Block + neighbors & 100\% (100--100) & 88\% (83--91) & 16 & \$0.21 \\
-\midrule
-\texttt{gpt-6.1-sol} & \textbf{Final}: block + neighbors + boilerplate rule & \textbf{100\%} (99--100) & \textbf{94\%} (94--95) & \textbf{16} & \$0.19 \\
+Empotrado (roca dura) & S0 & -- & -- & -- & -- & $\infty$ & $\infty$ \\
+Roca o suelo muy rígido & S1 & 760 & 1200 & 0.25 & 1000 & 7737, 9027 & 12394 \\
+Grava densa & S2 & 400 & 320 & 0.30 & 300 & 2124, 2579 & 3541 \\
+Arena media / arcilla firme & S2 & 250 & 120 & 0.35 & 150 & 821, 1042 & 1430 \\
+Arcilla blanda & S3 & 130 & 30 & 0.45 & 60 & 218, 308 & 423 \\
 \bottomrule
-\end{tabularx}
+\end{tabular}
+\\[2pt]{\footnotesize Las capacidades admisibles son referenciales; la \ecinco exige obtenerlas de un estudio de mecánica de suelos.}
 \end{table}
 }
 
-\newcommand{\tabkgediets}{
-\begin{table}[t!]
+% =========================================================
+% Capítulo 5 -- Resultados
+% =========================================================
+\newcommand{\tabverificacion}{
+\begin{table}[ht!]
 \centering
-\caption[Verification on a second contract (Ediets)]{Verification of the final configuration on a second contract (Ediets), without any further tuning. These indicators detect omissions that the text reveals; they do not measure precision.}
-\label{tab:kg-ediets}
+\caption[Verificación del modelo de elementos finitos]{Verificación del modelo frente a la solución analítica de un pórtico de un piso y un vano (columnas de $40\times40$~cm, $h = 3$~m, vigas de 30~cm de ancho, $f'_c = 28$~MPa, base empotrada).}
+\label{tab:verificacion}
+\small
+\begin{tabular}{@{}cccrrrcccr@{}}
+\toprule
+$\boldsymbol{L}$ & $\boldsymbol{h_v}$ & $\boldsymbol\rho$ & \multicolumn{3}{c}{\textbf{Rigidez $k$ [kN/m]}} & & \multicolumn{3}{c}{\textbf{Periodo $T$ [s]}} \\
+\cmidrule(lr){4-6}\cmidrule(lr){8-10}
+[m] & [m] & & \textbf{analítica} & \textbf{plataforma} & $\boldsymbol\varepsilon$ \textbf{[\%]} & & \textbf{analítico} & \textbf{plataforma} & $\boldsymbol\varepsilon$ \textbf{[\%]} \\
+\midrule
+6 & 0.30 & 0.079 & 18\,574 & 18\,566 & $-0.04$ & & 0.1710 & 0.1711 & $+0.02$ \\
+4 & 0.40 & 0.281 & 27\,977 & 27\,879 & $-0.35$ & & 0.1138 & 0.1140 & $+0.18$ \\
+6 & 0.60 & 0.633 & 34\,958 & 34\,868 & $-0.26$ & & 0.1247 & 0.1248 & $+0.13$ \\
+8 & 0.80 & 1.125 & 39\,076 & 39\,006 & $-0.18$ & & 0.1362 & 0.1363 & $+0.09$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+}
+
+\newcommand{\tabmanual}{
+\begin{table}[ht!]
+\centering
+\caption[Cálculo manual del análisis estático frente a la plataforma]{Análisis estático equivalente del edificio de referencia 2D: cálculo manual con las ecuaciones de la \eo frente a la plataforma.}
+\label{tab:manual}
+\small
+\begin{tabular}{@{}llcc@{}}
+\toprule
+\textbf{Cantidad} & \textbf{Cálculo manual} & \textbf{Manual} & \textbf{Plataforma} \\
+\midrule
+Peso sísmico $P$ [kN] & $(4.0 + 0.25\times2.0)\times5.0\times18\times4$ & 1620.0 & 1620.0 \\
+Periodo $T$ [s] & análisis modal & -- & 0.381 \\
+Factor $C$ & $T = 0.381 < T_P = 0.6 \Rightarrow 2.5$ & 2.50 & 2.50 \\
+$C/R$ & $2.5/8 = 0.3125 \ge 0.11$ & 0.3125 & 0.3125 \\
+$ZUCS/R$ & $0.45\times1.0\times2.5\times1.05/8$ & 0.14766 & 0.14766 \\
+Cortante $V$ [kN] & $0.14766\times1620$ & 239.20 & 239.20 \\
+Exponente $k$ & $T \le 0.5$~s & 1.0 & 1.0 \\
+$F_1$ [kN] & $239.20\times(405\times3.5)/(405\times32)$ & 26.16 & 26.16 \\
+$F_2$ [kN] & $239.20\times6.5/32$ & 48.59 & 48.59 \\
+$F_3$ [kN] & $239.20\times9.5/32$ & 71.01 & 71.01 \\
+$F_4$ [kN] & $239.20\times12.5/32$ & 93.44 & 93.44 \\
+$\sum$ reacciones horizontales [kN] & $= V$ & 239.20 & 239.20 \\
+$\sum$ reacciones verticales [kN] & $(4.0+2.0)\times5.0\times18\times4$ & 2160.0 & 2160.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+}
+
+\newcommand{\tabmodos}{
+\begin{table}[ht!]
+\centering
+\caption[Modos de vibración de los edificios de referencia]{Modos de vibración de los edificios de referencia: periodo y masa efectiva en la dirección indicada.}
+\label{tab:modos}
+\small
+\begin{tabular}{@{}ccc@{\hspace{1.2cm}}cccc@{}}
+\toprule
+\multicolumn{3}{c}{\textbf{Pórtico plano (2D)}} & \multicolumn{4}{c}{\textbf{Pórtico espacial (3D)}} \\
+\cmidrule(r{1.2cm}){1-3}\cmidrule(l){4-7}
+\textbf{Modo} & $\boldsymbol T$ \textbf{[s]} & $\boldsymbol{M^*/M}$ \textbf{[\%]} & \textbf{Modo} & $\boldsymbol T$ \textbf{[s]} & \textbf{Dirección} & $\boldsymbol{M^*/M}$ \textbf{[\%]} \\
+\midrule
+1 & 0.381 & 85.2 & 1 & 0.414 & $X$ & 85.1 \\
+2 & 0.112 & 10.9 & 2 & 0.411 & $Y$ & 85.0 \\
+3 & 0.056 & 3.2  & 3 & 0.301 & $\theta_z$ & 85.5 \\
+6 & 0.035 & 0.7  & 4 & 0.128 & $X$ & 10.1 \\
+  &       &      & 5 & 0.126 & $Y$ & 10.3 \\
+  &       &      & 6 & 0.093 & $\theta_z$ & 9.9 \\
+\midrule
+\multicolumn{2}{l}{Suma (8 modos)} & 100.0 & \multicolumn{3}{l}{Suma en $Y$ (12 modos)} & 99.7 \\
+\bottomrule
+\end{tabular}
+\\[2pt]{\footnotesize En 2D, los modos 4, 5, 7 y 8 son verticales y no tienen masa efectiva horizontal.}
+\end{table}
+}
+
+\newcommand{\tabcasobase}{
+\begin{table}[ht!]
+\centering
+\caption[Cortantes y derivas del edificio de referencia 2D]{Cortantes de entrepiso y derivas inelásticas del edificio de referencia 2D: análisis estático equivalente frente a modal espectral (\acs{CQC}).}
+\label{tab:casobase}
+\small
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+& \multicolumn{2}{c}{\textbf{Cortante [kN]}} & & \multicolumn{2}{c}{\textbf{Deriva inelástica [\%]}} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){5-6}
+\textbf{Entrepiso} & \textbf{Estático} & \textbf{Dinámico} & \textbf{Razón} & \textbf{Estático} & \textbf{Dinámico} & \textbf{Límite} \\
+\midrule
+4 & 93.4  & 79.9  & 0.86 & 0.299 & 0.230 & 0.70 \\
+3 & 164.4 & 141.1 & 0.86 & 0.414 & 0.352 & 0.70 \\
+2 & 213.0 & 183.9 & 0.86 & 0.506 & 0.422 & 0.70 \\
+1 & 239.2 & 205.8 & 0.86 & 0.356 & 0.309 & 0.70 \\
+\bottomrule
+\end{tabular}
+\end{table}
+}
+
+\newcommand{\tabcasobasetresd}{
+\begin{table}[ht!]
+\centering
+\caption[Derivas del edificio de referencia 3D]{Derivas inelásticas del edificio de referencia 3D con sismo en $Y$: estático con excentricidad accidental (centro de masas y borde más desplazado) y modal espectral en los bordes.}
+\label{tab:casobase3d}
+\small
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+& \multicolumn{2}{c}{\textbf{Estático [\%]}} & & & \\
+\cmidrule(lr){2-3}
+\textbf{Entrepiso} & \textbf{Centro} & \textbf{Borde} & $\boldsymbol{\Delta_{\max}/\Delta_{\text{prom}}}$ & \textbf{Dinámico, borde [\%]} & \textbf{Límite [\%]} \\
+\midrule
+5 & 0.210 & 0.235 & 1.116 & 0.174 & 0.70 \\
+4 & 0.334 & 0.374 & 1.120 & 0.278 & 0.70 \\
+3 & 0.433 & 0.486 & 1.122 & 0.366 & 0.70 \\
+2 & 0.482 & 0.542 & 1.123 & 0.410 & 0.70 \\
+1 & 0.358 & 0.404 & 1.126 & 0.307 & 0.70 \\
+\bottomrule
+\end{tabular}
+\end{table}
+}
+
+\newcommand{\tabsuelosres}{
+\begin{table}[ht!]
+\centering
+\caption[Resultados por tipo de suelo]{Edificio de referencia 2D sobre cada suelo: parámetros de la \eo, cortantes, deriva inelástica (modal espectral) y presión en el suelo, con \acs{ISE} y con base empotrada para el mismo perfil.}
+\label{tab:suelosres}
 \footnotesize
-\renewcommand{\arraystretch}{1.15}
-\rowcolors{2}{white}{rowgray}
-\begin{tabularx}{\linewidth}{@{}X cc@{}}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccccccccccc@{}}
 \toprule
-\textbf{Indicator} & \textbf{Previous graph} & \textbf{Final configuration} \\
+& & & \multicolumn{2}{c}{$\boldsymbol T$ \textbf{[s]}} & & \multicolumn{2}{c}{$\boldsymbol V$ \textbf{[kN]}} & \multicolumn{2}{c}{\textbf{Deriva [\%]}} & \multicolumn{2}{c}{\textbf{Techo [mm]}} & $\boldsymbol{q_{\max}/q_{\text{adm}}}$ \\
+\cmidrule(lr){4-5}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(lr){11-12}
+\textbf{Suelo} & $\boldsymbol S$ & $\boldsymbol{T_P}$ & \textbf{ISE} & \textbf{emp.} & $\boldsymbol C$ & \textbf{est.} & \textbf{din.} & \textbf{ISE} & \textbf{emp.} & \textbf{ISE} & \textbf{emp.} & \textbf{[kPa]} \\
 \midrule
-Statements extracted & 166 & 300 \\
-Statements with their bearing party & 87\% & 98\% \\
-Rights with the party that bears them & 75\% & 97\% \\
-Reciprocal clauses split into one statement per party & 50\% & 100\% \\
-Breach paragraphs with their condition & 75\% & 83\% \\
-Paragraphs with figures that have their value & 59\% & 97\% \\
-Statements with their verbatim text & 96\% & 100\% \\
-Spurious parties & 2 & 0 \\
-Statements without a clause & 38 & 0 \\
-Paragraphs with \emph{shall} or \emph{may} and no statement & 22 & 14 \\
+S0 roca dura & 0.80 & 0.3 & 0.376 & 0.376 & 2.00 & 145.5 & 125.1 & 0.253 & 0.253 & 24.1 & 24.1 & 155 / -- \\
+S1 roca & 1.00 & 0.4 & 0.377 & 0.376 & 2.50 & 227.8 & 195.1 & 0.397 & 0.396 & 38.1 & 37.8 & 176 / 1000 \\
+S2 grava densa & 1.05 & 0.6 & 0.381 & 0.376 & 2.50 & 239.2 & 205.8 & 0.422 & 0.415 & 40.7 & 39.7 & 178 / 300 \\
+S2 arena media & 1.05 & 0.6 & 0.388 & 0.376 & 2.50 & 239.2 & 207.4 & 0.431 & 0.415 & 42.3 & 39.7 & \textcolor{redc}{175 / 150} \\
+S3 arcilla blanda & 1.10 & 1.0 & 0.417 & 0.376 & 2.50 & 250.6 & 222.5 & 0.486 & 0.435 & 50.6 & 41.6 & \textcolor{redc}{171 / 60} \\
 \bottomrule
-\end{tabularx}
+\end{tabular}
+\\[2pt]{\footnotesize Techo: desplazamiento inelástico del último nivel (modal espectral). En rojo, presiones que superan la capacidad admisible.}
 \end{table}
 }
 
-\newcommand{\tabkgcorpus}{
-\begin{table}[t!]
+\newcommand{\tabexcentricidad}{
+\begin{table}[ht!]
 \centering
-\caption[Knowledge graphs in the study corpus]{Knowledge graphs built for the study corpus. $|P|$: paragraphs; Pa: parties; Cl: clauses; DT: defined terms; Ob, Ri, Pr: obligations, rights, prohibitions; Co: conditions; Va: values; $|E|$: edges.}
-\label{tab:kg-corpus}
-\scriptsize
-\renewcommand{\arraystretch}{1.15}
+\caption[Efecto de la excentricidad de masa]{Efecto de la excentricidad de masa en el edificio de referencia 3D (sismo en $Y$, zona 4).}
+\label{tab:excentricidad}
+\small
+\begin{tabular}{@{}cccccccl@{}}
+\toprule
+$\boldsymbol e$ \textbf{[\%]} & $\boldsymbol{\Delta_{\max}/\Delta_{\text{prom}}}$ & \textbf{Clase} & $\boldsymbol{I_p}$ & $\boldsymbol R$ & $\boldsymbol V$ \textbf{[kN]} & \textbf{Deriva [\%]} & \textbf{Estado} \\
+\midrule
+0  & 1.126 & regular & 1.00 & 8.0 & 598.0 & 0.542 & cumple \\
+5  & 1.252 & regular & 1.00 & 8.0 & 598.0 & 0.601 & cumple \\
+10 & 1.378 & irregular & 0.75 & 6.0 & 797.3 & 0.749 & no cumple (deriva) \\
+15 & 1.503 & extrema & 0.60 & 4.8 & 996.7 & 0.816 & no permitida (zona 4) \\
+20 & 1.629 & extrema & 0.60 & 4.8 & 996.7 & 0.884 & no permitida (zona 4) \\
+25 & 1.754 & extrema & 0.60 & 4.8 & 996.7 & 0.951 & no permitida (zona 4) \\
+30 & 1.880 & extrema & 0.60 & 4.8 & 996.7 & 1.020 & no permitida (zona 4) \\
+\bottomrule
+\end{tabular}
+\end{table}
+}
+
+\newcommand{\tabpisoblando}{
+\begin{table}[ht!]
+\centering
+\caption[Efecto de la altura del primer piso]{Efecto de la altura del primer piso en el pórtico de referencia 2D (demás pisos de 3.0~m).}
+\label{tab:pisoblando}
+\small
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+$\boldsymbol{h_1}$ \textbf{[m]} & $\boldsymbol{K_1/K_2}$ & $\boldsymbol{K_1/\overline{K}_{2..4}}$ & \textbf{Clase} & $\boldsymbol{I_a}$ & $\boldsymbol R$ & $\boldsymbol V$ \textbf{[kN]} & \textbf{Deriva [\%]} \\
+\midrule
+3.0 & 1.785 & 2.044 & regular & 1.00 & 8 & 239.2 & 0.392 \\
+3.5 & 1.370 & 1.530 & regular & 1.00 & 8 & 239.2 & 0.422 \\
+4.0 & 1.080 & 1.178 & regular & 1.00 & 8 & 239.2 & 0.450 \\
+4.5 & 0.870 & 0.928 & regular & 1.00 & 8 & 239.2 & 0.478 \\
+5.0 & 0.714 & 0.746 & irregular & 0.75 & 6 & 318.9 & 0.585 \\
+5.5 & 0.595 & 0.610 & extrema & 0.50 & 4 & 478.4 & 0.676 \\
+6.0 & 0.503 & 0.506 & extrema & 0.50 & 4 & 478.4 & 0.774 \\
+\bottomrule
+\end{tabular}
+\end{table}
+}
+
+\newcommand{\tabth}{
+\begin{table}[ht!]
+\centering
+\caption[Análisis tiempo-historia frente a modal espectral]{Análisis tiempo-historia con el registro de Tabas escalado al espectro elástico de la \eo (20~s, $\xi = 5$~\%) frente al análisis modal espectral elástico ($R = 1$) del edificio de referencia 2D.}
+\label{tab:th}
+\small
 \setlength{\tabcolsep}{4pt}
-\rowcolors{2}{white}{rowgray}
-\begin{tabular}{@{}l l r r r r r r r r r r@{}}
+\begin{tabular}{@{}lccccccccc@{}}
 \toprule
-\textbf{Contract} & \textbf{Source} & $|P|$ & \textbf{Pa} & \textbf{Cl} & \textbf{DT} & \textbf{Ob} & \textbf{Ri} & \textbf{Pr} & \textbf{Co} & \textbf{Va} & $|E|$ \\
+& & & & \multicolumn{3}{c}{\textbf{Techo [mm]}} & \multicolumn{3}{c}{\textbf{Cortante basal [kN]}} \\
+\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+\textbf{Suelo} & $\boldsymbol T$ \textbf{[s]} & \textbf{Escala} & \textbf{PGA [g]} & \textbf{T-H} & \textbf{espectral} & \textbf{razón} & \textbf{T-H} & \textbf{espectral} & \textbf{razón} \\
 \midrule
-SteelVault (affiliate) & CUAD & 52 & 2 & 26 & 10 & 52 & 19 & 19 & 32 & 16 & 278 \\
-Bellicum (supply) & CUAD & 403 & 2 & 120 & 105 & 409 & 180 & 42 & 328 & 104 & 2867 \\
-Halverson--Corvin (reseller) & Synthetic & 39 & 3 & 22 & 5 & 30 & 9 & 12 & 18 & 21 & 196 \\
-Orvane--Talvera (supply) & Synthetic & 91 & 2 & 58 & 13 & 57 & 29 & 5 & 37 & 43 & 370 \\
-RF-10 & Red-flag dataset & 65 & 2 & 30 & 1 & 45 & 15 & 3 & 43 & 16 & 213 \\
-RF-166 & Red-flag dataset & 37 & 2 & 11 & 0 & 24 & 5 & 1 & 11 & 12 & 84 \\
-RF-201 & Red-flag dataset & 39 & 2 & 9 & 0 & 22 & 17 & 0 & 18 & 7 & 111 \\
-Credit card terms (PT) & Real & 183 & 2 & 90 & 11 & 93 & 101 & 8 & 110 & 29 & 717 \\
-Service contract (ES) & Real & 24 & 2 & 15 & 0 & 14 & 8 & 1 & 11 & 21 & 80 \\
+S0 roca dura & 0.376 & 0.588 & 0.530 & 48.5 & 32.2 & 1.51 & 1537 & 1001 & 1.54 \\
+S2 grava densa & 0.381 & 0.864 & 0.777 & 72.0 & 54.3 & 1.33 & 2357 & 1646 & 1.43 \\
+S2 arena media & 0.388 & 0.835 & 0.752 & 72.3 & 56.4 & 1.28 & 2377 & 1660 & 1.43 \\
+\bottomrule
+\end{tabular}
+\\[2pt]{\footnotesize Espectral: análisis modal espectral con el espectro elástico ($R = 1$). PGA: aceleración máxima del registro escalado.}
+\end{table}
+}
+
+\newcommand{\tabrendimiento}{
+\begin{table}[ht!]
+\centering
+\caption[Tiempo de análisis]{Tiempo de un análisis completo (modal, estático, irregularidades, modal espectral y verificaciones), sin y con análisis tiempo-historia de 20~s.}
+\label{tab:rendimiento}
+\small
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+& \multicolumn{2}{c}{\textbf{Pórtico plano (3 vanos)}} & \multicolumn{2}{c}{\textbf{Pórtico espacial ($3\times2$ vanos)}} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+\textbf{Pisos} & \textbf{sin T-H [s]} & \textbf{con T-H [s]} & \textbf{sin T-H [s]} & \textbf{con T-H [s]} \\
+\midrule
+4  & 0.003 & 0.065 & 0.048 & 0.294 \\
+8  & 0.015 & 0.173 & 0.034 & 0.513 \\
+12 & 0.026 & 0.251 & 0.060 & 0.752 \\
 \bottomrule
 \end{tabular}
 \end{table}
 }
 
 % =========================================================
-% Chapter 6 -- Risk inspection
+% Capítulo 6 -- Discusión
 % =========================================================
-\newcommand{\tabcareqtasks}{
-\begin{table}[t!]
+\newcommand{\tabhipotesis}{
+\begin{table}[ht!]
 \centering
-\caption[\clauseanalyzer requirements and tasks]{Requirements (D1--D4) and analytical tasks (A1--A5) of deontic risk inspection, and the component of the \clauseanalyzer that supports each task.}
-\label{tab:ca-req-tasks}
+\caption[Contrastación de hipótesis]{Contrastación de las hipótesis.}
+\label{tab:hipotesis}
 \footnotesize
 \renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.2cm} X >{\raggedright\arraybackslash}p{3.4cm}@{}}
+\begin{tabularx}{\linewidth}{@{}l X X c@{}}
 \toprule
-\textbf{Requirement} & \textbf{Analytical tasks} & \textbf{Component} \\
+\textbf{Hipótesis} & \textbf{Criterio} & \textbf{Evidencia} & \textbf{Resultado} \\
 \midrule
-\textbf{D1:} See who carries what across the contract
- & \textbf{A1:} Compare the deontic load of each party, per type and per clause
- & Tabs, matrix, ``You are'' \\
-\midrule
-\textbf{D2:} Separate what always holds from what is conditional
- & \textbf{A2:} Identify conditional statements and who triggers their conditions
- & Condition mode, detail row \\
-\midrule
-\textbf{D3:} Read a clause together with the clauses that change it
- & \textbf{A3:} Follow one-hop \texttt{modifies}, \texttt{depends\_on}, \texttt{references} relations
- & \emph{Linked} column, margin connectors \\
-\midrule
-\textbf{D4:} Triage risks without losing the source text
- & \textbf{A4:} Locate statements judged risky and their type\newline
-   \textbf{A5:} Verify each risk against the verbatim statement in the document
- & Risk control, outlines, tooltip, document highlighting \\
-\bottomrule
-\end{tabularx}
-\end{table}
-}
-
-\newcommand{\tabrisktypes}{
-\begin{table}[t!]
-\centering
-\caption[Risk types of the validation taxonomy]{The 17 red-flag types annotated by lawyers in the reference dataset \citep{leivaditi2020lease}, used to instantiate the risk taxonomy $\mathcal{T}$ for validation. Types marked with $\dagger$ are described by \emph{topic} (everything the statement says about the subject); the others keep the benchmark's narrower definition because they are rarely annotated.}
-\label{tab:risk-types}
-\footnotesize
-\renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.0cm} X@{}}
-\toprule
-\textbf{Group} & \textbf{Types} \\
-\midrule
-About the contract & break option$^\dagger$, extension period, special stipulations \\
-Landlord obligations & compulsory reconstruction, damage$^\dagger$, expansion, landlord repairs$^\dagger$, service charges$^\dagger$, warranties of the owner, transferable guarantee (deposit)$^\dagger$ \\
-Tenant obligations and permissions & assignment permitted$^\dagger$, sublease permitted$^\dagger$, no obligation to operate, reinstatement$^\dagger$, right of first refusal to purchase$^\dagger$, right of first refusal to lease$^\dagger$ \\
-Miscellaneous & change of control$^\dagger$ \\
-\midrule
-\emph{Explicitly not a topic} & rent and payment dates, rent-free periods, description, handover and use of the premises, tenant alterations, term, taxes and insurance premiums, notices, disputes, governing law, signature \\
-\bottomrule
-\end{tabularx}
-\end{table}
-}
-
-\newcommand{\tabriskiterations}{
-\begin{table}[t!]
-\centering
-\caption[Iterations of the risk detector]{Iterations of the risk detector on the three annotated contracts that have a knowledge graph. $A$: risk squares that carry a red-flag dot (maximum 38); $C$: risk squares without a dot. Ranges over two runs (five for versions 3 and 4).}
-\label{tab:risk-iterations}
-\footnotesize
-\renewcommand{\arraystretch}{1.15}
-\rowcolors{2}{white}{rowgray}
-\begin{tabularx}{\linewidth}{@{}c X ccc@{}}
-\toprule
-\textbf{\#} & \textbf{Change} & \textbf{$A$ (of 38)} & \textbf{$C$} & \textbf{Kept} \\
-\midrule
-0 & Initial detector (paper definitions) & 14--15 & 5--7 & -- \\
-1 & Risk types described by topic, as annotators mark them & 35--36 & 39--40 & yes \\
-2 & Model labels each mark \emph{core} or \emph{related}; only \emph{core} kept & 32--33 & 28--31 & yes \\
-3 & Rare types back to the paper's definition; explicit list of non-topics & 31--34 & 19--26 & yes \\
-4 & Linked clauses summarized, with a rule to use them & 31--32 & 17--23 & no \\
-5 & One call per statement type & 32--33 & 19--23 & no \\
-7 & Same model with low-effort reasoning & 35--36 & 23--26 & no \\
-\bottomrule
-\end{tabularx}
-\end{table}
-}
-
-\newcommand{\tabriskresults}{
-\begin{table}[t!]
-\centering
-\caption[Risk detection results per contract]{Risk detection on the three annotated contracts, before and after the iterations of \autoref{tab:risk-iterations}, read as ``$A/R + C$'': $A$ risk squares that match a red flag, $R$ red flags annotated in the contract, $C$ risk squares without a red flag.}
-\label{tab:risk-results}
-\footnotesize
-\renewcommand{\arraystretch}{1.15}
-\rowcolors{2}{white}{rowgray}
-\begin{tabular}{@{}lccc@{}}
-\toprule
-\textbf{Contract} & \textbf{Red flags $R$} & \textbf{Initial detector} & \textbf{Final detector} \\
-\midrule
-RF-10 & 13 & 7/13 + 4 & 15/13 + 11 \\
-RF-166 & 5 & 1/5 + 2 & 6/5 + 8 \\
-RF-201 & 14 & 6/14 + 1 & 14/14 + 2 \\
-\midrule
-\textbf{Total} & 32 & 14 + 7 & 35 + 21 \\
-\bottomrule
-\end{tabular}
-\end{table}
-}
-
-% =========================================================
-% Chapter 7 -- Discussion
-% =========================================================
-\newcommand{\tabcomparisonlevels}{
-\begin{table}[t!]
-\centering
-\caption[What each level lets the analyst see]{What each representation level lets the analyst see and verify, and what it leaves implicit.}
-\label{tab:comparison-levels}
-\footnotesize
-\renewcommand{\arraystretch}{1.25}
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.1cm} X X@{}}
-\toprule
-& \textbf{Paragraph graph} & \textbf{Deontic knowledge graph} \\
-\midrule
-Visible to the analyst & Which paragraphs are related, and whether by reference or by similarity & Who must, may, or must not do what; under which condition; which clause changes which \\
-Left implicit & Who is bound; whether a relation is a rule, an exception, or a refinement & Paragraphs that carry no deontic statement; relations the model did not emit \\
-Cost of building & Seconds, no LLM & One LLM call per block (\$0.19--\$2.82 per contract) \\
-Error that matters most & A missing or spurious edge & A statement assigned to the wrong party or type \\
-How errors are caught & Reading the neighborhood & Verbatim spans and document highlighting \\
+HE1 & error $< 1$~\% frente a la referencia & rigidez $\le 0.35$~\%, periodo $\le 0.18$~\%, cortante y fuerzas 0.00~\% (Tablas~\ref{tab:verificacion} y~\ref{tab:manual}) & se acepta \\
+HE2 & con ISE, $T$ y deriva aumentan y $V$ no disminuye & $T$ +0.4 a +10.9~\%, deriva +0.4 a +11.6~\%, $V$ estático sin cambio (\autoref{tab:suelosres}) & se acepta \\
+HE3 & irregularidad $\Rightarrow$ $V$ +30~\% o más & torsional +33~\% y +67~\%; rigidez +33~\% y +100~\% (Tablas~\ref{tab:excentricidad} y~\ref{tab:pisoblando}) & se acepta \\
+General & error $< 1$~\% y análisis $< 1$~s & HE1 y tiempos de 0.003 a 0.75~s (\autoref{tab:rendimiento}) & se acepta \\
 \bottomrule
 \end{tabularx}
 \end{table}

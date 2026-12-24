@@ -22,8 +22,7 @@ class FakeSolver(StructuralSolver):
     def run_modal(self, frame, springs, n_modes):
         return ModalResult(
             tuple(
-                Mode(k, 10.0 * k, {n: (0.0, 0.0, 0.0) for n in frame.structural_node_ids})
-                for k in range(1, n_modes + 1)
+                Mode(k, 10.0 * k, {n.id: (0.1 * n.level, 0.0, 0.0) for n in frame.nodes}) for k in range(1, n_modes + 1)
             )
         )
 
