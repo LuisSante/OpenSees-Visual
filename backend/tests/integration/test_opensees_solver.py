@@ -50,3 +50,9 @@ def test_soft_soil_lengthens_period():
     )
     assert soft.summary.fundamental_period > rigid.summary.fundamental_period
     assert soft.static.footings[1].settlement_mm > 0
+
+
+def test_target_pga_scales_the_record():
+    req = AnalysisRequest.model_validate({"dynamics": {"time_history": {"pga": 0.45, "duration": 20}}})
+    th = AnalysisService(SOLVER, get_records()).analyze(req).time_history
+    assert th.pga == pytest.approx(0.45, rel=1e-6)

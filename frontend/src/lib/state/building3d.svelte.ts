@@ -29,6 +29,7 @@ export function default3DForm() {
 			enabled: true,
 			record: 'tabas_fn',
 			scale: 0.3,
+			pga: 0.27,
 			duration: 20,
 			damping: 0.05,
 			direction: 'y' as Direction

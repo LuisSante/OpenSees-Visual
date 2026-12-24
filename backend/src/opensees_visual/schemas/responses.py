@@ -172,10 +172,18 @@ class RecordOut(BaseModel):
     pga: float
 
 
+class IntensityOut(BaseModel):
+    mmi: int
+    roman: str
+    label: str
+    pga: float
+
+
 class CatalogOut(BaseModel):
     soils: list[SoilOut]
     exposures: list[ExposureOut]
     records: list[RecordOut]
+    intensities: list[IntensityOut]
 
 
 class HealthOut(BaseModel):

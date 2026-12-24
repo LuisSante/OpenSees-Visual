@@ -1,0 +1,84 @@
+\renewcommand{\ABNTEXchapterfont}{\fontfamily{ptm}\fontseries{b}\selectfont}
+
+\addto\captionsbrazil{%
+\def\bibname{REFERENCES}%
+\renewcommand{\figurename}{Figure}
+\renewcommand{\tablename}{Table}
+\renewcommand{\listfigurename}{List of Figures}
+\renewcommand{\listtablename}{List of Tables}
+\renewcommand{\contentsname}{Contents}
+\renewcommand\chaptername{Chapter}
+}
+
+\newcommand{\jorge}[1]{{\color{brown} [Jorge: {#1}]}}
+\newcommand{\updated}[1]{{\color{blue}{#1}}}
+
+\newcommand{\ie}{\emph{i.e.}\xspace}
+\newcommand{\eg}{\emph{e.g.}\xspace}
+\newcommand{\ea}{\emph{et. al.}\xspace}
+\newcommand{\myparagraph}[1]{\smallskip\noindent\textbf{#1}\xspace}
+
+\newcommand{\squishlist}{
+	\begin{list}{$\bullet$}
+		{ \setlength{\itemsep}{0pt}      \setlength{\parsep}{3pt}
+			\setlength{\topsep}{3pt}       \setlength{\partopsep}{0pt}
+			\setlength{\leftmargin}{1.5em} \setlength{\labelwidth}{1em}
+			\setlength{\labelsep}{0.5em} } }
+	
+\newcommand{\squishlisttwo}{
+  \begin{list}{$\bullet$}
+    { \setlength{\itemsep}{0pt}    \setlength{\parsep}{0pt}
+      \setlength{\topsep}{0pt}     \setlength{\partopsep}{0pt}
+      \setlength{\leftmargin}{2em} \setlength{\labelwidth}{1.5em}
+      \setlength{\labelsep}{0.5em} } }
+  
+\newcommand{\squishend}{	\end{list}  }
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{hypothesis}{Hypothesis}[section]
+
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{conjecture}{Conjecture}[section]
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+% ---------- editorial helper ----------
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+
+% ---------- convenience macros ----------
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cN}{\mathcal{N}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\cP}{\mathcal{P}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\hF}{\hat{F}}
+\newcommand{\Ec}{{\cE_c}}
+
+\definecolor{lightgray}{RGB}{245,245,245}
+\definecolor{rowgray}{RGB}{242,242,242}
+\definecolor{oblred}{RGB}{200,60,60}
+\definecolor{rightgreen}{RGB}{46,125,50}
+\definecolor{prohorange}{RGB}{230,126,34}
+\definecolor{refblue}{RGB}{51,102,153}
+\definecolor{semviolet}{RGB}{123,77,163}
+\definecolor{barblue}{RGB}{70, 130, 180}
+\definecolor{groupgray}{RGB}{100, 100, 100}
+\definecolor{linkred}{RGB}{180, 50, 50}
+\definecolor{thesisblue}{RGB}{51, 102, 153}
+
+% ---------- system and artifact names ----------
+\newcommand{\contravis}{\textsc{ContraVis}\xspace}
+\newcommand{\clauseanalyzer}{\textit{Clause Analyzer}\xspace}
+\newcommand{\ckg}{contract knowledge graph\xspace}
+
+% ----------------------------------------
+% ---------- placeholder for figures still to be produced ----------
+% \figorplaceholder{file}{width}{text shown while the file does not exist}
+\newcommand{\figorplaceholder}[3]{%
+  \IfFileExists{#1}{\includegraphics[width=#2]{#1}}{%
+    \fbox{\parbox[c][5cm][c]{0.9\linewidth}{\centering\color{red}\textbf{[FIGURE TO ADD: \texttt{#1}]}\\[4pt]\small #3}}}}

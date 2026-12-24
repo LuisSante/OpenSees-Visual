@@ -5,6 +5,7 @@
 	import Panel from './Panel.svelte';
 	import SelectField from './SelectField.svelte';
 	import SwitchField from './SwitchField.svelte';
+	import IntensityField from './IntensityField.svelte';
 
 	const d = building.form.dynamics;
 	const records = $derived(
@@ -18,13 +19,13 @@
 <Panel
 	value="dynamics"
 	title="Dinámica y sismo"
-	aside={d.time_history.enabled ? `${d.time_history.scale}× registro` : 'sin sismo'}
+	aside={d.time_history.enabled ? `PGA ${d.time_history.pga} g` : 'sin sismo'}
 >
 	<NumberField label="Modos a mostrar" bind:value={d.modes} min={0} max={10} />
 	<SwitchField label="Análisis sísmico en el tiempo" bind:checked={d.time_history.enabled} />
 	{#if d.time_history.enabled}
 		<SelectField label="Registro" bind:value={d.time_history.record} options={records} />
-		<NumberField label="Factor de escala" unit="×" bind:value={d.time_history.scale} step={0.1} />
+		<IntensityField bind:pga={d.time_history.pga} />
 		<NumberField label="Duración" unit="s" bind:value={d.time_history.duration} />
 		<NumberField label="Amortiguamiento ξ" bind:value={d.time_history.damping} step={0.01} />
 	{/if}

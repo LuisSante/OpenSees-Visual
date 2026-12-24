@@ -8,6 +8,7 @@
 	import SelectField from '$lib/components/form/SelectField.svelte';
 	import SoilPicker from '$lib/components/form/SoilPicker.svelte';
 	import SwitchField from '$lib/components/form/SwitchField.svelte';
+	import IntensityField from '$lib/components/form/IntensityField.svelte';
 	import * as Accordion from '$lib/components/ui/accordion';
 	import * as Alert from '$lib/components/ui/alert';
 	import { Button } from '$lib/components/ui/button';
@@ -151,12 +152,10 @@
 						bind:value={f.time_history.direction}
 						options={directionOptions}
 					/>
-					<NumberField label="Escala del registro" bind:value={f.time_history.scale} step={0.1} />
+					<IntensityField bind:pga={f.time_history.pga} />
 					<NumberField label="Duración" unit="s" bind:value={f.time_history.duration} step={5} />
 					<NumberField label="Amortiguamiento ξ" bind:value={f.time_history.damping} step={0.01} />
-					<Field.Description class="text-xs">
-						Registro de Tabas en la base. Con excentricidad de masa, el edificio también gira.
-					</Field.Description>
+					<Field.Description class="text-xs">Con excentricidad de masa, el edificio también gira.</Field.Description>
 				{/if}
 			</Panel>
 		</Accordion.Root>

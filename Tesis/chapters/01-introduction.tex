@@ -1,0 +1,102 @@
+\chapter{Introduction}
+\label{cha:introduction}
+
+% Pipeline: (1) contracts fix commitments -> (2) they are long and their meaning is distributed
+% -> (3) that network is their structure; review reconstructs it -> (4) LLMs leave it implicit and hide their context
+% -> (5) findings must be verified, so context must be visible (VA) -> (6) explicit graph with a dual role (RQ)
+% -> (7) structure has levels: what is related vs. how (F2) -> (8) ContraVis and KG/Clause Analyzer.
+
+Contracts specify what parties must do, what they may do, and the conditions under which those commitments apply; they determine what each party owes, what it can claim, and what happens when something goes wrong~\citep{hart1988incomplete}.
+They are also long and demanding to read.
+Commercial agreements often span dozens of pages~\citep{cuad}, and understanding a single provision frequently requires reading beyond it: its meaning may depend on a term defined elsewhere, on a clause it refers to, or on an exception or condition written in a distant part of the document~\citep{survey_legalcont_singh}.
+Phrases such as ``subject to Section~11'', ``except as provided in Article~5'', or ``upon termination under Section~14.2'' ask the reader to keep several regions of the contract in mind at once~\citep{chen-etal-2025-think,braun_hiddenstructure}.
+
+These definitions, references, exceptions, and conditions form the \emph{structure} of a contract: a network of relations between provisions, only part of which is made explicit by the numbering of its sections.
+Reviewing a contract therefore involves reconstructing that structure---tracing the relations around a provision and bringing the relevant provisions together---before assessing what they mean and whether they are consistent.
+This reconstruction is a substantial part of the effort of review, an effort that the creators of CUAD describe as a large share of the work of law firms and that has motivated sustained research on its automation~\citep{cuad,zhong2020legalai}.
+
+\section{Motivation}
+\label{sec:motivation}
+
+Natural language processing has made steady progress on legal text~\citep{zhong2020legalai,chalkidis2022lexglue} and on contracts in particular~\citep{survey_legalcont_singh}.
+Expert-annotated corpora such as CUAD~\citep{cuad} and ContractNLI~\citep{contranli} made it possible to train and evaluate models for clause extraction and document-level inference, and earlier work extracted contract elements and obligations automatically~\citep{chalkidis2017contract,chalkidis2018obligation}.
+Large Language Models (\acsp{LLM}) now read legal language fluently---GPT-4 passes the bar exam~\citep{katz2024gpt4bar}---and can be asked, in plain words, whether two provisions conflict or whether a provision is risky for one of the parties.
+
+How these models receive a contract, however, matters as much as how well they read.
+A long contract is typically either supplied whole or cut into fixed-size chunks that are retrieved by similarity, as in Retrieval-Augmented Generation (\acs{RAG})~\citep{lewis2020rag}.
+In the first case, information far from the beginning or the end of a long input is easily missed~\citep{liu2024lost}; in the second, two provisions that must be read together may fall into different chunks and never be seen together.
+In both cases the structure that a reviewer would reconstruct remains implicit in the input, and model behavior is known to be sensitive to how document structure is presented~\citep{braun_hiddenstructure}.
+Even strong models remain unreliable in risk-sensitive legal reasoning~\citep{contracteval,LegalBench} and can state legal content that the sources do not support, including in commercial legal tools~\citep{dahl2024legalfictions,magesh2024hallucinationfree}.
+
+For these reasons, a finding produced by a model---``Section~9 contradicts Section~4'', ``this obligation is risky for the supplier''---has to be checked against the provisions that support it.
+That check is only possible if the analyst can see which provisions the model considered and how they relate.
+In standard pipelines, this context is internal to the model call and hidden from the person who must act on the result.
+Visual analytics offers a different stance: instead of replacing the analyst's judgment with a prediction, it combines automated analysis with interactive visual representations so that people can examine the evidence, steer the analysis, and calibrate their trust in its results~\citep{keim2008va,sacha2014knowledge}.
+Legal visualization systems have shown the value of exposing the structure of legal documents~\citep{legalvis,viana,carvalho-transforming}, but they have rarely been coupled with the reasoning of a language model.
+
+\section{Problem Statement and Research Questions}
+\label{sec:research-questions}
+
+These two needs---giving the model the structure that relates provisions, and letting the analyst inspect the context behind each finding---can be served by the same object.
+We argue that an explicit graph of the contract can do both.
+A graph built from the contract can select, for each unit under analysis, a small and structurally meaningful context for the \ac{LLM}; and the same graph can be drawn, filtered, and linked to the document, so that the analyst inspects exactly what the model was given.
+We call this the \emph{dual role} of the contract graph.
+A graph does not guarantee that the context is complete or that the model interprets it correctly; it makes the context explicit and inspectable, so that its gaps and errors can be noticed.
+The central research question of this dissertation is:
+
+\begin{quote}
+\textbf{RQ.} \emph{How can an explicit graph representation of a contract both condition LLM-assisted analysis and serve as the representation the analyst inspects, so that the evidence behind each finding remains verifiable?}
+\end{quote}
+
+Which graph, though, depends on what structure is made explicit, and contract structure has levels.
+At the first level, nodes are paragraphs and edges capture explicit cross-references and semantic similarity: the graph says \emph{which} provisions are related, which is what is needed to search for contradictions between distant provisions.
+Our first system, built at this level, showed its limit: lawyers who evaluated it needed to know \emph{how} two related provisions relate---which party a provision binds, whether one is a rule and the other its exception, under which condition each applies---and a paragraph graph cannot say.
+At the second level, therefore, nodes are the parties, clauses, and deontic statements of the contract---its obligations, rights, and prohibitions---together with their conditions, and edges record who bears each statement and which clauses modify or depend on others; this is what is needed to judge which commitments are risky, and for whom.
+The two levels give rise to three specific questions:
+
+\begin{description}
+  \item[RQ1.] \emph{Paragraph level.} Can a typed paragraph graph that combines explicit references and semantic similarity improve the discovery of contradictions in long contracts, and support lawyers in validating them? (Chapter~\ref{cha:contravis})
+  \item[RQ2.] \emph{Deontic level.} Can an \ac{LLM} extract a knowledge graph of parties, clauses, and obligations, rights, and prohibitions that is accurate and fully traceable to the contract text? (Chapter~\ref{cha:kg})
+  \item[RQ3.] \emph{Risk inspection.} How can such a deontic knowledge graph be visualized so that analysts compare what each party carries, and can it condition an \ac{LLM} to flag the statements that are risky? (Chapter~\ref{cha:risk})
+\end{description}
+
+The two levels are not presented as a baseline and an improvement: they target different tasks, were evaluated on different data, and are related in this dissertation as a progression of questions rather than of scores.
+Chapter~\ref{cha:discussion} returns to the central question and compares what each level lets an analyst see and verify.
+
+\section{Contributions}
+\label{sec:contributions}
+
+This dissertation makes the following contributions.
+
+\begin{enumerate}
+  \item \textbf{A framework for graph-grounded contract review} (Chapter~\ref{cha:framework}). We formalize contract review with \acp{LLM} as a pipeline in which a graph representation of the contract determines the local context of each model call and is, at the same time, the structure exposed in the interface. The framework names the shared design principles of both systems---traceable evidence, local context, candidates instead of verdicts, the document as source of truth---and makes explicit how the two representation levels differ.
+
+  \item \textbf{\contravis, a visual analytics system for contradiction review} (Chapter~\ref{cha:contravis}). We characterize contradiction review as an evidence-grounded, human-in-the-loop task, derive requirements and analytical tasks from discussions with contract lawyers, and present a system built on a typed paragraph graph. A controlled comparison on contracts with injected contradictions shows that graph-conditioned analysis recovers more contradictions than standalone \ac{LLM} analysis as contracts grow, and a formative study with three contract lawyers indicates that in-context evidence comparison is what supports validation. This work was published at SIBGRAPI~2026.
+
+  \item \textbf{A provenance-backed contract knowledge graph} (Chapter~\ref{cha:kg}). We define an ontology of nine node types and ten edge types centered on obligations, rights, and prohibitions, and an extraction pipeline in which parties, clauses, and defined terms are fixed before any statement is extracted, every statement keeps the paragraph identifiers and verified verbatim spans it comes from, and deterministic edges are derived rather than predicted. On a manually annotated contract the final configuration recovers all statements with 94\% precision.
+
+  \item \textbf{The \clauseanalyzer and graph-conditioned risk inspection} (Chapter~\ref{cha:risk}). We present a matrix-based view of the deontic knowledge graph that shows, per clause and per party, the obligations, rights, and prohibitions each party carries, which of them are conditional, and which clauses modify or depend on others. On top of it, an \ac{LLM} reads one clause at a time, as the graph stores it, and flags the statements that are risky according to a given taxonomy of risk types. The method does not depend on the contract type: the taxonomy is an input. On three publicly available contracts annotated by lawyers with red flags~\citep{leivaditi2020lease}, the detector recovers 35 of the 38 red-flag squares, and the interface keeps every flag next to its verbatim statement.
+\end{enumerate}
+
+\section{Publications}
+\label{sec:publications}
+
+The work in Chapter~\ref{cha:contravis} was published as:
+
+\begin{itemize}
+  \item L. F. Sante Taipe et al. \emph{\contravis: Evidence-Grounded Visual Analytics for Contradiction Review in Legal Contracts}. In: Proceedings of the 39th Conference on Graphics, Patterns and Images (SIBGRAPI), 2026. \todo{complete authors and pages.}
+\end{itemize}
+
+The work in Chapters~\ref{cha:kg} and~\ref{cha:risk} is unpublished at the time of writing. \todo{update if submitted.}
+
+\section{Outline}
+\label{sec:outline}
+
+The remainder of this dissertation is organized as follows.
+Chapter~\ref{cha:background} introduces the background on contracts and contract review, \ac{NLP} and \acp{LLM} for legal documents, knowledge graphs, contradiction detection, and visual analytics, and positions this work with respect to them.
+Chapter~\ref{cha:framework} presents the common framework and the two representation levels.
+Chapter~\ref{cha:contravis} presents \contravis and its evaluation.
+Chapter~\ref{cha:kg} presents the contract knowledge graph, its ontology, its extraction pipeline, and its evaluation.
+Chapter~\ref{cha:risk} presents the \clauseanalyzer and graph-conditioned risk detection.
+Chapter~\ref{cha:discussion} discusses both levels together, answers the research questions, and states the limitations of this work.
+Chapter~\ref{cha:conclusions} concludes and outlines future work.

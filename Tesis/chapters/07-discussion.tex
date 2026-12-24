@@ -1,0 +1,124 @@
+\chapter{Discussion}
+\label{cha:discussion}
+
+This chapter considers the two systems together.
+Section~\ref{sec:disc-rqs} answers the research questions.
+Section~\ref{sec:disc-levels} compares what each representation level lets the analyst see and verify.
+Section~\ref{sec:disc-dual} reflects on the dual role of the contract graph, and Section~\ref{sec:disc-trust} on trust and over-reliance.
+Section~\ref{sec:disc-limitations} states the limitations of this dissertation.
+
+% =========================================================
+\section{Answers to the Research Questions}
+\label{sec:disc-rqs}
+
+\myparagraph{RQ1 --- Paragraph level.}
+\emph{Can a typed paragraph graph that combines explicit references and semantic similarity improve the discovery of contradictions in long contracts, and support lawyers in validating them?}
+Within the limits of a small controlled comparison, yes.
+On four contracts with injected contradictions, graph-conditioned analysis recovered 15 of 20 contradictions against 8 for the same model without the graph, and the gap widened with contract length (Chapter~\ref{cha:contravis}).
+The gain came with more candidates beyond the injected ones, which the interface presents for validation.
+In the formative study, lawyers singled out in-context evidence comparison as what made validation possible, which is the interaction the graph enables.
+The same study showed the limit of this level: lawyers needed to know \emph{how} two related provisions relate, and the paragraph graph could not tell them.
+
+\myparagraph{RQ2 --- Deontic level.}
+\emph{Can an \ac{LLM} extract a knowledge graph of parties, clauses, and deontic statements that is accurate and fully traceable to the contract text?}
+On the annotated reference contract, the final pipeline recovered every statement with 94\% precision and placed all of them in the right clause, and on a second contract every omission indicator improved without retuning (Chapter~\ref{cha:kg}).
+Every statement carries paragraph identifiers and verified verbatim spans.
+Two design decisions mattered more than the choice of model: fixing parties, clauses, and terms before extracting statements, and giving each block a small structured context rather than the whole contract.
+The answer is positive for the nodes; it is weaker for extracted relations, which the model produced sparsely and, for \texttt{supersedes} and \texttt{contradicts}, never.
+
+\myparagraph{RQ3 --- Risk inspection.}
+\emph{How can a deontic knowledge graph be visualized so that analysts compare what each party carries, and can it condition an \ac{LLM} to flag the statements that lawyers consider risky?}
+The \clauseanalyzer shows the graph as a matrix of clauses by parties, one tab per deontic type, with conditions and clause relations available on demand and every square linked to its sentence (Chapter~\ref{cha:risk}).
+Conditioning a model on one row at a time recovered 35 of 38 red-flag squares on three contracts annotated by lawyers.
+The evidence is encouraging but not conclusive: the detector was tuned on the contracts on which it was measured, and the \clauseanalyzer has not yet been evaluated with lawyers.
+
+\myparagraph{Central question.}
+\emph{How can an explicit graph representation of a contract both condition LLM-assisted analysis and serve as the representation the analyst inspects, so that the evidence behind each finding remains verifiable?}
+Both systems give a positive, constructive answer: in each, a single graph defines the local context of every model call and the structure of the view the analyst explores, and every finding is tied to verbatim text (Chapter~\ref{cha:framework}).
+In both, small structured contexts outperformed large unstructured ones---the standalone model on long contracts in \contravis, the whole-contract variant in extraction---which suggests that the dual role is not only a matter of transparency but also of analysis quality.
+What changes between the two levels is what ``verifiable'' means, which is the subject of the next section.
+
+% =========================================================
+\section{Two Levels, Two Kinds of Verification}
+\label{sec:disc-levels}
+
+\tabcomparisonlevels
+
+\autoref{tab:comparison-levels} compares the two levels from the point of view of the analyst.
+
+At the paragraph level, the graph is built by rules and can be trusted as an index of the document; verification is about the \emph{finding}.
+The analyst reads the two evidence snippets of a candidate and its neighborhood, and decides whether they conflict.
+The structure is simple and the interpretive work is left entirely to the analyst and the model.
+
+At the deontic level, the graph is itself an interpretation, produced by a model; verification is about the finding \emph{and} the representation.
+A risk mark is only as good as the statement it is attached to: if an obligation has been assigned to the wrong party, or a condition to the wrong statement, the view will show a confident but wrong picture of who carries what.
+This is why provenance is a first-class requirement at the second level (G1) and why every square is one click from its sentence.
+In exchange, the analyst receives much more: the distribution of commitments between the parties, the conditions under which they hold, and the relations that may modify them---information that, at the first level, the analyst had to reconstruct by reading.
+
+The two levels are complementary rather than ordered.
+The paragraph graph is cheap, deterministic, and covers every paragraph, including those with no deontic content; it is well suited to tasks that depend on topical proximity, such as contradiction search.
+The deontic graph is expensive and imperfect but explicit about parties, modalities, and conditions; it is suited to tasks that depend on who is bound, such as risk review for one party.
+A natural combination, discussed in Chapter~\ref{cha:conclusions}, is to search for contradictions between deontic statements of the same party and topic, which would address finding F2 of \contravis---telling an exception from a contradiction---with the conditions and \texttt{modifies} relations of the knowledge graph.
+
+% =========================================================
+\section{The Dual Role, Revisited}
+\label{sec:disc-dual}
+
+The dual role was introduced in Chapter~\ref{cha:framework} as a property of the system's architecture.
+The two systems suggest three refinements.
+
+\myparagraph{The view must match the model's context, not just the graph.}
+It is not enough that the view and the model use the same graph; they must use the same \emph{part} of it.
+In \contravis the Related Paragraph Explorer draws exactly $\mathcal{N}(v_i)$; in the risk detector the model reads exactly one row, with the same statements, conditions, and linked clauses the analyst sees.
+When the two diverge---for example, if the model were given the whole contract and the analyst only a row---the analyst would no longer see what the model saw.
+
+\myparagraph{The dual role constrains the context.}
+Because the context must be readable by a person, it must be small and structured.
+This turned out to be a useful constraint rather than a cost: in neither system did a larger context improve the model's output, and in both a structured local context outperformed it.
+
+\myparagraph{The dual role does not explain the model.}
+Showing what the model read does not show how it reasoned.
+A model can read the right context and still return a wrong reason; we observed this in risk detection.
+The dual role bounds the input on which a finding depends and makes it inspectable; the judgment of whether the finding follows from that input remains with the analyst (P5).
+
+% =========================================================
+\section{Trust and Over-Reliance}
+\label{sec:disc-trust}
+
+Both systems present model output as candidates, and both deliberately favor recall.
+This choice has a cost that the evaluations only partially capture: each additional candidate requires reading, and a reviewer faced with many weak candidates may start to skim.
+In \contravis the self-reported confidence score was meant as a triage cue, but it is not calibrated; in the risk detector the \emph{core}/\emph{related} role plays a similar part and proved more useful than asking the model to be strict.
+Lawyers in the \contravis study explicitly warned against over-reliance on generated explanations.
+We see two safeguards in the current designs: evidence is always verbatim and located in the document, so a wrong candidate is cheap to reject; and the system never aggregates candidates into a score or a verdict that would invite acceptance without reading.
+Measuring whether these safeguards are sufficient---how often reviewers accept wrong candidates, and how long verification takes---requires task-based studies that this dissertation did not perform.
+
+% =========================================================
+\section{Limitations}
+\label{sec:disc-limitations}
+
+\myparagraph{Evaluation scale.}
+The \contravis comparison covers four contracts and one baseline, and its expert study involved three lawyers from a single firm.
+Extraction precision was measured on a single annotated contract, and risk detection on three annotated contracts with a single risk taxonomy.
+None of these results supports general claims about effectiveness; they characterize the behavior of the systems and motivate the designs.
+
+\myparagraph{Synthetic and tuned evaluations.}
+Contradictions in \contravis were injected, filtered, and reviewed; despite these precautions they may not capture the ambiguity of real disputes.
+The risk detector was refined on the contracts on which it is reported.
+Both evaluations are therefore optimistic in different ways, and an independent test set would be needed for an unbiased estimate.
+
+\myparagraph{No user evaluation of the second level.}
+The \clauseanalyzer was designed through iterations with the advisor and has not been evaluated with lawyers.
+Its requirements were articulated by the designers, not elicited from domain experts as in \contravis.
+
+\myparagraph{Dependence on proprietary models.}
+Both systems rely on commercial language models whose versions change over time and whose outputs are not deterministic.
+Results may not be reproducible with later model versions, and the cost figures reported reflect the prices at the time of the experiments.
+
+\myparagraph{Language and contract types.}
+Most experiments were conducted on English commercial contracts.
+The pipeline ran on a Portuguese and a Spanish contract, but no evaluation was performed in those languages, and risk detection was validated with a single external taxonomy; a general-purpose taxonomy for any contract type remains to be defined and evaluated.
+
+\myparagraph{Representation limits.}
+The paragraph graph depends on segmentation, embedding quality, and the similarity threshold $\tau$, whose sensitivity was not analyzed.
+The knowledge graph cannot express statements whose bearer depends on a role or a future event, nor non-party signatories, and an empty party field cannot be distinguished from an extraction failure.
+Clause-to-clause relations, which both the interface and the risk detector use, are sparse.

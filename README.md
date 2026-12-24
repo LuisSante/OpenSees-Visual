@@ -122,6 +122,14 @@ Pórtico espacial con ejes en X e Y. Se cambia entre 2D y 3D con el selector de 
   aceleración del suelo, el desplazamiento y el giro del techo.
 - **Pendiente:** registros con dos componentes simultáneas y cortes 2D enlazados.
 
+## Intensidad del sismo
+
+En lugar de un factor de escala, el sismo se define por su **intensidad de Mercalli** (V a X) o por su
+**PGA** (aceleración máxima del suelo, en g). Las dos entradas están enlazadas mediante
+Wald et al. (1999): MMI = 3.66·log10(PGA [cm/s²]) − 1.66. El backend escala el registro para que su pico
+alcance la PGA pedida (`time_history.pga`). Es una correlación aproximada, útil para explorar y no para
+diseñar.
+
 ## API
 
 | Método | Ruta | Descripción |

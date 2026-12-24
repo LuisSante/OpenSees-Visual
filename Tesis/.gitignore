@@ -1,0 +1,31 @@
+## Core LaTeX auxiliary files
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+## Bibliography and indexing
+*.bbl
+*.blg
+*.idx
+*.ind
+*.ilg
+*.bcf
+*.run.xml
+
+## Lists and tables
+*.lof
+*.lot
+*.nav
+*.snm
+*.vrb
+
+## Common PDF outputs (Uncomment if you want to ignore your PDF)
+
+*.pdf
+
+# Others
+*.md

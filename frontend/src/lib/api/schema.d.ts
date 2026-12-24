@@ -221,6 +221,8 @@ export interface components {
             exposures: components["schemas"]["ExposureOut"][];
             /** Records */
             records: components["schemas"]["RecordOut"][];
+            /** Intensities */
+            intensities: components["schemas"]["IntensityOut"][];
         };
         /** CheckOut */
         CheckOut: {
@@ -480,6 +482,17 @@ export interface components {
             status: "ok";
             /** Solver Version */
             solver_version: string;
+        };
+        /** IntensityOut */
+        IntensityOut: {
+            /** Mmi */
+            mmi: number;
+            /** Roman */
+            roman: string;
+            /** Label */
+            label: string;
+            /** Pga */
+            pga: number;
         };
         /** Loads3DIn */
         Loads3DIn: {
@@ -922,6 +935,11 @@ export interface components {
              */
             scale: number;
             /**
+             * Pga
+             * @description PGA objetivo [g]; si se indica, reemplaza a scale
+             */
+            pga?: number | null;
+            /**
              * Duration
              * @description [s]
              * @default 20
@@ -991,6 +1009,11 @@ export interface components {
              * @default 0.3
              */
             scale: number;
+            /**
+             * Pga
+             * @description PGA objetivo [g]; si se indica, reemplaza a scale
+             */
+            pga?: number | null;
             /**
              * Duration
              * @description [s]

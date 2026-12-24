@@ -4,6 +4,7 @@ from collections.abc import Sequence
 
 from opensees_visual.domain.builders import FrameBuilder
 from opensees_visual.domain.checks import DEFAULT_CHECKS, Check, CheckContext
+from opensees_visual.domain.loads.intensity import record_scale
 from opensees_visual.domain.postprocessing import footing_responses, member_responses, story_drifts
 from opensees_visual.domain.soil import foundation_model_for, get_soil
 from opensees_visual.records import GroundMotionRepository
@@ -50,7 +51,10 @@ class AnalysisService:
                 frame,
                 springs,
                 TimeHistoryRequest(
-                    motion=motion, scale=th_cfg.scale, duration=th_cfg.duration, damping_ratio=th_cfg.damping
+                    motion=motion,
+                    scale=record_scale(motion.pga, th_cfg.scale, th_cfg.pga),
+                    duration=th_cfg.duration,
+                    damping_ratio=th_cfg.damping,
                 ),
                 omegas=(modal.modes[0].omega, modal.modes[1].omega),
             )

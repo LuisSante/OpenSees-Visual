@@ -1,0 +1,417 @@
+% =========================================================
+% TABLES
+% Each table is defined once as a command and called from the text.
+% =========================================================
+
+% =========================================================
+% Chapter 2 -- Background
+% =========================================================
+\newcommand{\tabrelatedwork}{
+\begin{table}[t!]
+\centering
+\caption[Positioning with respect to related work]{Positioning of this dissertation with respect to representative lines of work. \emph{Structure}: the method uses an explicit document or knowledge structure. \emph{Evidence}: outputs are tied to verbatim spans of the source. \emph{Inspectable context}: the analyst can see the context that conditioned the model. \emph{Interactive}: findings are explored and validated in an interface.}
+\label{tab:related-work}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\rowcolors{2}{white}{rowgray}
+\begin{tabularx}{\linewidth}{@{}X cccc@{}}
+\toprule
+\textbf{Line of work} & \textbf{Structure} & \textbf{Evidence} & \textbf{Inspectable context} & \textbf{Interactive} \\
+\midrule
+Clause extraction and contract benchmarks \citep{cuad,leivaditi2020lease} & -- & \checkmark & -- & -- \\
+Document-level contract inference \citep{contranli} & -- & \checkmark & -- & -- \\
+Contradiction detection in long documents \citep{contradoc,lattimer-etal-2023-fast,legalwiz} & -- & partial & -- & -- \\
+Deontic statement extraction \citep{chalkidis2018obligation} & partial & \checkmark & -- & -- \\
+Retrieval and graph-based RAG \citep{lewis2020rag,edge2024graphrag} & \checkmark & partial & -- & -- \\
+Legal visualization \citep{legalvis,viana,carvalho-transforming} & \checkmark & -- & n/a & \checkmark \\
+\midrule
+\contravis (Chapter~\ref{cha:contravis}) & paragraph graph & \checkmark & \checkmark & \checkmark \\
+\clauseanalyzer (Chapters~\ref{cha:kg}--\ref{cha:risk}) & deontic KG & \checkmark & \checkmark & \checkmark \\
+\bottomrule
+\end{tabularx}
+\end{table}
+}
+
+% =========================================================
+% Chapter 3 -- Framework
+% =========================================================
+\newcommand{\tablevels}{
+\begin{table}[t!]
+\centering
+\caption[The two representation levels]{The two representation levels studied in this dissertation, described with the components of the framework in \autoref{fig:framework}.}
+\label{tab:levels}
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.6cm} X X@{}}
+\toprule
+& \textbf{Level 1: paragraph graph (\contravis)} & \textbf{Level 2: deontic knowledge graph (\clauseanalyzer)} \\
+\midrule
+Review task & Find contradictions between provisions & Find risky obligations, rights, and prohibitions \\
+Nodes & Paragraphs & Parties, clauses, deontic statements, conditions, values, defined terms, references \\
+Edges & Explicit cross-references (rules) and semantic similarity (embeddings) & Ownership and containment (derived); \texttt{modifies}, \texttt{depends\_on}, \texttt{references}, \texttt{uses} (LLM) \\
+How the graph is built & Deterministic: regular expressions and a similarity threshold & LLM extraction constrained to fixed identifiers, with verified verbatim spans \\
+Unit of analysis $x$ & A paragraph & A clause \\
+Context $\mathcal{N}(x)$ & All referential neighbors and the top-5 semantic neighbors & The clause's statements per party, with conditions and values, plus one-hop linked clauses \\
+Model output & Contradiction candidates: category, scope, confidence, two evidence snippets & Risky statements: risk type, role (core/related), one-sentence reason \\
+Main view & Node-link neighborhood beside the document & Clause $\times$ party matrix beside the document \\
+Main source of uncertainty & Similarity threshold and segmentation & Extraction errors in the graph itself \\
+\bottomrule
+\end{tabularx}
+\end{table}
+}
+
+% =========================================================
+% Chapter 4 -- ContraVis
+% =========================================================
+\newcommand{\tabcvreqtasks}{
+\begin{table}[t!]
+\centering
+\caption[\contravis requirements and analytical tasks]{\contravis requirements (R1--R4) and the analytical tasks (T1--T5) that address them.}
+\label{tab:cv-req-tasks}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\rowcolors{2}{white}{rowgray}
+\begin{tabularx}{\linewidth}{@{} X ccccc @{}}
+\toprule
+\textbf{Requirement} & \textbf{T1} & \textbf{T2} & \textbf{T3} & \textbf{T4} & \textbf{T5} \\
+\midrule
+\textbf{R1:} Structure-aware contradiction discovery in long contracts & \checkmark & \checkmark & \checkmark & & \\
+\textbf{R2:} Contextual inspection of potentially risky clauses & \checkmark & \checkmark & & \checkmark & \\
+\textbf{R3:} Grounded legal interpretation and exploration & & & & \checkmark & \checkmark \\
+\textbf{R4:} Evidence-grounded validation of findings & & \checkmark & \checkmark & & \checkmark \\
+\bottomrule
+\end{tabularx}
+\end{table}
+}
+
+\newcommand{\tabcvinterface}{
+\begin{table}[t!]
+\centering
+\caption[\contravis views and analytical tasks]{\contravis views and the analytical tasks each one supports.}
+\label{tab:cv-interface}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{8pt}
+\rowcolors{2}{white}{rowgray}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+\textbf{View} & \textbf{T1} & \textbf{T2} & \textbf{T3} & \textbf{T4} & \textbf{T5} \\
+\midrule
+Document View & \checkmark & & & & \\
+Contradiction Analysis & & & \checkmark & & \checkmark \\
+Related Paragraph Explorer & & \checkmark & & & \\
+Grounded Legal Chat & & & & \checkmark & \\
+\bottomrule
+\end{tabular}
+\end{table}
+}
+
+\newcommand{\tabcvcomparison}{
+\begin{table}[t!]
+\centering
+\caption[Controlled comparison: standalone LLM versus \contravis]{Controlled comparison on four contracts with five injected contradictions each. TP: candidates whose evidence spans overlap an injected contradiction; FP: other candidates. $|V|$: number of paragraphs.}
+\label{tab:cv-comparison}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\rowcolors{3}{rowgray}{white}
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+\multirow{2}{*}{\textbf{Contract}} & \multirow{2}{*}{\textbf{Pages}} & \multirow{2}{*}{$|V|$} & \multirow{2}{*}{\textbf{Injected}} & \multicolumn{2}{c}{\textbf{Standalone LLM}} & \multicolumn{2}{c}{\textbf{\contravis}} \\
+\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+& & & & \textbf{TP} & \textbf{FP} & \textbf{TP} & \textbf{FP} \\
+\midrule
+$\mathcal{C}^{*}_{1}$ & 15 & 208 & 5 & 3 & 1 & 4 & 2 \\
+$\mathcal{C}^{*}_{2}$ & 31 & 270 & 5 & 3 & 2 & 4 & 4 \\
+$\mathcal{C}^{*}_{3}$ & 47 & 517 & 5 & 1 & 1 & 3 & 4 \\
+$\mathcal{C}^{*}_{4}$ & 55 & 403 & 5 & 1 & 2 & 4 & 3 \\
+\midrule
+\multicolumn{4}{@{}l}{\textbf{Total}} & 8/20 & 6 & 15/20 & 13 \\
+\bottomrule
+\end{tabular}
+\end{table}
+}
+
+\newcommand{\tabcvlikert}{
+\begin{table}[t!]
+\centering
+\caption[Expert questionnaire responses]{Questionnaire responses of the three experts (five-point Likert scale). SD: strongly disagree; D: disagree; N: neutral; A: agree; SA: strongly agree.}
+\label{tab:cv-likert}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\rowcolors{2}{white}{rowgray}
+\begin{tabularx}{\linewidth}{@{}l X ccc@{}}
+\toprule
+& \textbf{Item} & \textbf{P1} & \textbf{P2} & \textbf{P3} \\
+\midrule
+US1 & Was the interface easy to learn? & SA & SA & A \\
+US2 & Was the navigation between paragraphs, relationship structure, and contradiction panel clear? & SA & A & A \\
+US3 & Was the presented evidence easy to interpret? & A & A & A \\
+UF1 & Is the tool useful for supporting real contract review? & A & A & A \\
+UF2 & Did the contradiction explanations help with my legal validation? & A & SA & A \\
+UF3 & Would I use \contravis in my workflow? & A & N & D \\
+\bottomrule
+\end{tabularx}
+\end{table}
+}
+
+% =========================================================
+% Chapter 5 -- Contract knowledge graph
+% =========================================================
+\newcommand{\tabkgnodes}{
+\begin{table}[t!]
+\centering
+\caption[Node types of the contract knowledge graph]{Node types of the contract knowledge graph and the fields that distinguish them. The three deontic statement types are shaded.}
+\label{tab:kg-nodes}
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}l X >{\raggedright\arraybackslash}p{4.3cm}@{}}
+\toprule
+\textbf{Type} & \textbf{What it represents} & \textbf{Distinguishing fields} \\
+\midrule
+Party & An entity that signs, or on whose behalf the contract is signed & name, role, aliases \\
+Clause & A numbered clause or section & reference (\eg ``Section 3.2''), heading, level \\
+\rowcolor{rowgray} Obligation & A duty the bearer \emph{must} fulfil & burden party, benefit party, deadline, frequency \\
+\rowcolor{rowgray} Right & A power or permission the holder \emph{may} exercise & same as above \\
+\rowcolor{rowgray} Prohibition & A restriction the bearer \emph{must not} breach & same as above \\
+Condition & A requirement that gates a statement & trigger, operator (\textsc{if}, \textsc{unless}, \textsc{until}, \textsc{upon}), gated statement \\
+Value & A quantity (amount, percentage, duration) & value type, amount, unit, quantified statement \\
+DefinedTerm & A term with its own contractual definition & term, verbatim definition, defining clause \\
+Reference & An external citation (a law, a standard) & name, citation, citing clause \\
+\bottomrule
+\end{tabularx}
+\end{table}
+}
+
+\newcommand{\tabkgedges}{
+\begin{table}[t!]
+\centering
+\caption[Edge types of the contract knowledge graph]{Edge types, separated by how they are obtained. Derived edges are deterministic; extracted edges are produced by the LLM and can only point to identifiers that already exist.}
+\label{tab:kg-edges}
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\textbf{Origin} & \textbf{Edge} & \textbf{Meaning / source} \\
+\midrule
+\multirow{5}{*}{Derived} & \texttt{is\_part\_of} (statement $\to$ clause) & The clause a statement belongs to \\
+& \texttt{is\_part\_of} (clause $\to$ clause) & The numbered clause tree \\
+& \texttt{assigns\_obligation\_to} & Bearer of an obligation or prohibition \\
+& \texttt{grants\_right\_to} & Holder of a right \\
+& \texttt{defines} & Clause where a term is literally defined \\
+\midrule
+\multirow{5}{*}{Extracted} & \texttt{uses} & A clause invokes a defined term \\
+& \texttt{references} & A clause neutrally mentions another clause \\
+& \texttt{depends\_on} & Whether a clause applies depends on another clause \\
+& \texttt{modifies} & A clause changes what another means, or whether it applies \\
+& \texttt{supersedes} / \texttt{contradicts} & A clause prevails over, or conflicts with, another \\
+\bottomrule
+\end{tabularx}
+\end{table}
+}
+
+\newcommand{\tabkgextraction}{
+\begin{table}[t!]
+\centering
+\caption[Extraction experiments on SteelVault]{Extraction experiments on the SteelVault contract, measured against a manually annotated reference. Each configuration with three runs reports the median and, in parentheses, the worst and best run. \emph{Conditions}: breach conditions correctly linked to their consequence (out of 17).}
+\label{tab:kg-extraction}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}l X cccc@{}}
+\toprule
+\textbf{Model} & \textbf{Configuration} & \textbf{Recall} & \textbf{Precision} & \textbf{Conditions} & \textbf{Cost} \\
+\midrule
+\texttt{gpt-4.1} & Baseline: chunks merged by text & 81\% & 87\% & 8 & -- \\
+\texttt{gpt-6-luna} & Skeleton fixed before extraction (1 run) & 78\% & 72\% & 11 & \$0.01 \\
+\midrule
+\texttt{gpt-6-luna} & Block + whole contract & 83\% (78--87) & 76\% (74--78) & 11--14 & \$0.010 \\
+\texttt{gpt-6-luna} & Block + neighbors & 91\% (88--93) & 83\% (80--85) & 10--11 & \$0.009 \\
+\texttt{gpt-6.1-sol} & Block + whole contract & 100\% (100--100) & 85\% (81--89) & 16 & \$0.25 \\
+\texttt{gpt-6.1-sol} & Block + neighbors & 100\% (100--100) & 88\% (83--91) & 16 & \$0.21 \\
+\midrule
+\texttt{gpt-6.1-sol} & \textbf{Final}: block + neighbors + boilerplate rule & \textbf{100\%} (99--100) & \textbf{94\%} (94--95) & \textbf{16} & \$0.19 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+}
+
+\newcommand{\tabkgediets}{
+\begin{table}[t!]
+\centering
+\caption[Verification on a second contract (Ediets)]{Verification of the final configuration on a second contract (Ediets), without any further tuning. These indicators detect omissions that the text reveals; they do not measure precision.}
+\label{tab:kg-ediets}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\rowcolors{2}{white}{rowgray}
+\begin{tabularx}{\linewidth}{@{}X cc@{}}
+\toprule
+\textbf{Indicator} & \textbf{Previous graph} & \textbf{Final configuration} \\
+\midrule
+Statements extracted & 166 & 300 \\
+Statements with their bearing party & 87\% & 98\% \\
+Rights with the party that bears them & 75\% & 97\% \\
+Reciprocal clauses split into one statement per party & 50\% & 100\% \\
+Breach paragraphs with their condition & 75\% & 83\% \\
+Paragraphs with figures that have their value & 59\% & 97\% \\
+Statements with their verbatim text & 96\% & 100\% \\
+Spurious parties & 2 & 0 \\
+Statements without a clause & 38 & 0 \\
+Paragraphs with \emph{shall} or \emph{may} and no statement & 22 & 14 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+}
+
+\newcommand{\tabkgcorpus}{
+\begin{table}[t!]
+\centering
+\caption[Knowledge graphs in the study corpus]{Knowledge graphs built for the study corpus. $|P|$: paragraphs; Pa: parties; Cl: clauses; DT: defined terms; Ob, Ri, Pr: obligations, rights, prohibitions; Co: conditions; Va: values; $|E|$: edges.}
+\label{tab:kg-corpus}
+\scriptsize
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\rowcolors{2}{white}{rowgray}
+\begin{tabular}{@{}l l r r r r r r r r r r@{}}
+\toprule
+\textbf{Contract} & \textbf{Source} & $|P|$ & \textbf{Pa} & \textbf{Cl} & \textbf{DT} & \textbf{Ob} & \textbf{Ri} & \textbf{Pr} & \textbf{Co} & \textbf{Va} & $|E|$ \\
+\midrule
+SteelVault (affiliate) & CUAD & 52 & 2 & 26 & 10 & 52 & 19 & 19 & 32 & 16 & 278 \\
+Bellicum (supply) & CUAD & 403 & 2 & 120 & 105 & 409 & 180 & 42 & 328 & 104 & 2867 \\
+Halverson--Corvin (reseller) & Synthetic & 39 & 3 & 22 & 5 & 30 & 9 & 12 & 18 & 21 & 196 \\
+Orvane--Talvera (supply) & Synthetic & 91 & 2 & 58 & 13 & 57 & 29 & 5 & 37 & 43 & 370 \\
+RF-10 & Red-flag dataset & 65 & 2 & 30 & 1 & 45 & 15 & 3 & 43 & 16 & 213 \\
+RF-166 & Red-flag dataset & 37 & 2 & 11 & 0 & 24 & 5 & 1 & 11 & 12 & 84 \\
+RF-201 & Red-flag dataset & 39 & 2 & 9 & 0 & 22 & 17 & 0 & 18 & 7 & 111 \\
+Credit card terms (PT) & Real & 183 & 2 & 90 & 11 & 93 & 101 & 8 & 110 & 29 & 717 \\
+Service contract (ES) & Real & 24 & 2 & 15 & 0 & 14 & 8 & 1 & 11 & 21 & 80 \\
+\bottomrule
+\end{tabular}
+\end{table}
+}
+
+% =========================================================
+% Chapter 6 -- Risk inspection
+% =========================================================
+\newcommand{\tabcareqtasks}{
+\begin{table}[t!]
+\centering
+\caption[\clauseanalyzer requirements and tasks]{Requirements (D1--D4) and analytical tasks (A1--A5) of deontic risk inspection, and the component of the \clauseanalyzer that supports each task.}
+\label{tab:ca-req-tasks}
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.2cm} X >{\raggedright\arraybackslash}p{3.4cm}@{}}
+\toprule
+\textbf{Requirement} & \textbf{Analytical tasks} & \textbf{Component} \\
+\midrule
+\textbf{D1:} See who carries what across the contract
+ & \textbf{A1:} Compare the deontic load of each party, per type and per clause
+ & Tabs, matrix, ``You are'' \\
+\midrule
+\textbf{D2:} Separate what always holds from what is conditional
+ & \textbf{A2:} Identify conditional statements and who triggers their conditions
+ & Condition mode, detail row \\
+\midrule
+\textbf{D3:} Read a clause together with the clauses that change it
+ & \textbf{A3:} Follow one-hop \texttt{modifies}, \texttt{depends\_on}, \texttt{references} relations
+ & \emph{Linked} column, margin connectors \\
+\midrule
+\textbf{D4:} Triage risks without losing the source text
+ & \textbf{A4:} Locate statements judged risky and their type\newline
+   \textbf{A5:} Verify each risk against the verbatim statement in the document
+ & Risk control, outlines, tooltip, document highlighting \\
+\bottomrule
+\end{tabularx}
+\end{table}
+}
+
+\newcommand{\tabrisktypes}{
+\begin{table}[t!]
+\centering
+\caption[Risk types of the validation taxonomy]{The 17 red-flag types annotated by lawyers in the reference dataset \citep{leivaditi2020lease}, used to instantiate the risk taxonomy $\mathcal{T}$ for validation. Types marked with $\dagger$ are described by \emph{topic} (everything the statement says about the subject); the others keep the benchmark's narrower definition because they are rarely annotated.}
+\label{tab:risk-types}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.0cm} X@{}}
+\toprule
+\textbf{Group} & \textbf{Types} \\
+\midrule
+About the contract & break option$^\dagger$, extension period, special stipulations \\
+Landlord obligations & compulsory reconstruction, damage$^\dagger$, expansion, landlord repairs$^\dagger$, service charges$^\dagger$, warranties of the owner, transferable guarantee (deposit)$^\dagger$ \\
+Tenant obligations and permissions & assignment permitted$^\dagger$, sublease permitted$^\dagger$, no obligation to operate, reinstatement$^\dagger$, right of first refusal to purchase$^\dagger$, right of first refusal to lease$^\dagger$ \\
+Miscellaneous & change of control$^\dagger$ \\
+\midrule
+\emph{Explicitly not a topic} & rent and payment dates, rent-free periods, description, handover and use of the premises, tenant alterations, term, taxes and insurance premiums, notices, disputes, governing law, signature \\
+\bottomrule
+\end{tabularx}
+\end{table}
+}
+
+\newcommand{\tabriskiterations}{
+\begin{table}[t!]
+\centering
+\caption[Iterations of the risk detector]{Iterations of the risk detector on the three annotated contracts that have a knowledge graph. $A$: risk squares that carry a red-flag dot (maximum 38); $C$: risk squares without a dot. Ranges over two runs (five for versions 3 and 4).}
+\label{tab:risk-iterations}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\rowcolors{2}{white}{rowgray}
+\begin{tabularx}{\linewidth}{@{}c X ccc@{}}
+\toprule
+\textbf{\#} & \textbf{Change} & \textbf{$A$ (of 38)} & \textbf{$C$} & \textbf{Kept} \\
+\midrule
+0 & Initial detector (paper definitions) & 14--15 & 5--7 & -- \\
+1 & Risk types described by topic, as annotators mark them & 35--36 & 39--40 & yes \\
+2 & Model labels each mark \emph{core} or \emph{related}; only \emph{core} kept & 32--33 & 28--31 & yes \\
+3 & Rare types back to the paper's definition; explicit list of non-topics & 31--34 & 19--26 & yes \\
+4 & Linked clauses summarized, with a rule to use them & 31--32 & 17--23 & no \\
+5 & One call per statement type & 32--33 & 19--23 & no \\
+7 & Same model with low-effort reasoning & 35--36 & 23--26 & no \\
+\bottomrule
+\end{tabularx}
+\end{table}
+}
+
+\newcommand{\tabriskresults}{
+\begin{table}[t!]
+\centering
+\caption[Risk detection results per contract]{Risk detection on the three annotated contracts, before and after the iterations of \autoref{tab:risk-iterations}, read as ``$A/R + C$'': $A$ risk squares that match a red flag, $R$ red flags annotated in the contract, $C$ risk squares without a red flag.}
+\label{tab:risk-results}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\rowcolors{2}{white}{rowgray}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Contract} & \textbf{Red flags $R$} & \textbf{Initial detector} & \textbf{Final detector} \\
+\midrule
+RF-10 & 13 & 7/13 + 4 & 15/13 + 11 \\
+RF-166 & 5 & 1/5 + 2 & 6/5 + 8 \\
+RF-201 & 14 & 6/14 + 1 & 14/14 + 2 \\
+\midrule
+\textbf{Total} & 32 & 14 + 7 & 35 + 21 \\
+\bottomrule
+\end{tabular}
+\end{table}
+}
+
+% =========================================================
+% Chapter 7 -- Discussion
+% =========================================================
+\newcommand{\tabcomparisonlevels}{
+\begin{table}[t!]
+\centering
+\caption[What each level lets the analyst see]{What each representation level lets the analyst see and verify, and what it leaves implicit.}
+\label{tab:comparison-levels}
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.1cm} X X@{}}
+\toprule
+& \textbf{Paragraph graph} & \textbf{Deontic knowledge graph} \\
+\midrule
+Visible to the analyst & Which paragraphs are related, and whether by reference or by similarity & Who must, may, or must not do what; under which condition; which clause changes which \\
+Left implicit & Who is bound; whether a relation is a rule, an exception, or a refinement & Paragraphs that carry no deontic statement; relations the model did not emit \\
+Cost of building & Seconds, no LLM & One LLM call per block (\$0.19--\$2.82 per contract) \\
+Error that matters most & A missing or spurious edge & A statement assigned to the wrong party or type \\
+How errors are caught & Reading the neighborhood & Verbatim spans and document highlighting \\
+\bottomrule
+\end{tabularx}
+\end{table}
+}

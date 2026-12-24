@@ -21,7 +21,7 @@ export const defaultForm = (): BuildingForm => ({
 	foundation: { soil: 'medium', footing_width: 2, footing_length: 2 },
 	dynamics: {
 		modes: 3,
-		time_history: { enabled: true, record: 'tabas_fn', scale: 0.3, duration: 20, damping: 0.05 }
+		time_history: { enabled: true, record: 'tabas_fn', scale: 0.3, pga: 0.27, duration: 20, damping: 0.05 }
 	}
 });
 

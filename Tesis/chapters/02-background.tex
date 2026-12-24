@@ -1,0 +1,144 @@
+\chapter{Background and Related Work}
+\label{cha:background}
+
+This chapter introduces the concepts on which the rest of the dissertation builds and positions the two works with respect to prior research.
+Section~\ref{sec:bg-contracts} describes what makes contracts hard to review and introduces the deontic vocabulary used in Chapters~\ref{cha:kg} and~\ref{cha:risk}.
+Section~\ref{sec:bg-nlp} reviews \ac{NLP} and \ac{LLM} approaches to contract understanding.
+Section~\ref{sec:bg-contradiction} covers contradiction detection, and Section~\ref{sec:bg-risk} risk and unfair-clause detection.
+Section~\ref{sec:bg-graphs} discusses retrieval, knowledge graphs, and their combination with \acp{LLM}.
+Section~\ref{sec:bg-va} introduces visual analytics and legal visualization, and Section~\ref{sec:bg-positioning} summarizes where this dissertation stands.
+
+% =========================================================
+\section{Legal Contracts and Contract Review}
+\label{sec:bg-contracts}
+
+A contract is a written agreement that creates legally enforceable commitments between parties.
+Commercial contracts of any type---supply, distribution, licensing, services, affiliate agreements---share a recognizable organization: a preamble that names the parties, recitals that explain why the agreement exists, a definitions section, numbered operative clauses, and boilerplate provisions on notices, governing law, severability, and entire agreement.
+Three properties of this organization make review difficult.
+
+\myparagraph{Meaning is distributed.}
+The interpretation of a clause often depends on text elsewhere in the document.
+Defined terms carry meaning established in a definitions section; cross-references (``subject to Section~11'') import conditions or limits from distant clauses; and general clauses are refined or overridden by specific ones.
+A reviewer must therefore read the contract as a network of provisions rather than as a linear text.
+
+\myparagraph{Commitments are conditional and asymmetric.}
+Many provisions apply only if, unless, until, or upon some event: a party may terminate \emph{if} the other breaches, a fee is refunded \emph{unless} the service was used, a license continues \emph{until} the agreement expires.
+Commitments are also distributed unevenly: one party may carry most of the obligations while the other holds most of the rights.
+Whether a contract is balanced, or risky for one side, depends on this distribution.
+
+\myparagraph{Errors are costly and silent.}
+Inconsistencies such as a payment deadline stated with two values, or a permission granted in one clause and revoked in another, are easy to introduce when contracts are drafted from templates and negotiated over many rounds, and hard to notice when the conflicting provisions are far apart.
+A missed inconsistency becomes a latent legal risk that surfaces only in a dispute.
+
+\subsection{Deontic Statements}
+\label{sec:bg-deontic}
+
+The normative content of a contract can be described with the vocabulary of deontic logic, the logic of obligation and permission~\citep{vonwright1951}.
+Three modalities suffice for most contractual provisions:
+an \emph{obligation} states what a party must do (``the Supplier shall deliver the Products within 30 days of each order''),
+a \emph{permission} or \emph{right} states what a party may do (``the Buyer may audit the Supplier's records upon ten days' notice''),
+and a \emph{prohibition} states what a party must not do (``neither Party shall assign this Agreement without the other Party's written consent'').
+\citet{hohfeld1913} observed that these positions come in correlative pairs: a duty of one party corresponds to a claim of the other, and a privilege of one corresponds to the absence of a claim of the other.
+This correlativity is the reason why the knowledge graph of Chapter~\ref{cha:kg} records, for each statement, both the party that bears it and the party that benefits from it.
+
+Formal languages for contracts build on this vocabulary to enable automated reasoning, for instance the detection of conflicts between norms~\citep{governatori2005ruleml,prisacariu2007cl}.
+These approaches require contracts to be translated into a formal representation, which has traditionally been done by hand.
+Our use of the deontic vocabulary is deliberately lighter: we extract obligations, rights, and prohibitions as typed nodes with provenance, without committing to a formal semantics, and use them as an organizing structure for inspection and for conditioning a language model.
+
+% =========================================================
+\section{NLP and LLMs for Contract Understanding}
+\label{sec:bg-nlp}
+
+Research on contract analysis evolved from clause extraction toward broader reasoning tasks~\citep{survey_legalcont_singh}.
+Early work extracted contract elements such as parties, dates, and amounts with feature-based and neural sequence models~\citep{chalkidis2017contract}, and classified sentences as obligations or prohibitions with hierarchical recurrent networks~\citep{chalkidis2018obligation}.
+CUAD~\citep{cuad} provided more than 500 commercial contracts annotated by lawyers with 41 clause categories, and became the reference corpus for clause extraction; the contracts used in Chapter~\ref{cha:contravis} and part of those used in Chapter~\ref{cha:kg} come from it.
+ContractNLI~\citep{contranli} framed contract understanding as document-level natural language inference over a fixed set of hypotheses and showed that the task remains hard for models, especially when evidence spans are far apart.
+Other work addressed metadata extraction, open-domain question answering, and the identification of what a reader should attend to in a contract~\citep{nawar-etal-open,extraction_metadata,sancheti_what_read}.
+
+\acp{LLM} changed the landscape by making many of these tasks available through prompting.
+Benchmarks such as LegalBench~\citep{LegalBench} and ContractEval~\citep{contracteval} show, however, that legal reasoning remains a weak spot, particularly in risk-sensitive settings.
+Two properties of \acp{LLM} are especially relevant here.
+First, they may generate fluent statements that are not supported by the input, a phenomenon known as hallucination~\citep{ji2023hallucination}; in legal review, an unsupported claim is worse than no claim.
+Second, their behavior depends on how the document is presented: structural and formatting cues influence both accuracy and evidence localization~\citep{braun_hiddenstructure,ruiyu}.
+Both properties motivate the design choices of this dissertation: requiring verbatim evidence for every finding, and controlling which part of the contract each model call reads.
+
+% =========================================================
+\section{Contradiction Detection}
+\label{sec:bg-contradiction}
+
+Contradiction detection has been studied across factual, regulatory, and legal text~\citep{detection_schumann}.
+Natural language inference (\acs{NLI}) models classify a pair of sentences as entailment, neutral, or contradiction, and have been applied to contract clauses to classify their logical relation~\citep{ichida_detecting_logical}.
+Document-level work studies self-contradictions within a single long document~\citep{contradoc}, inconsistency detection by chunking the document and comparing chunks~\citep{lattimer-etal-2023-fast}, and the use of explicit references to find the provisions that should be compared~\citep{chen-etal-2025-think}.
+LegalWiz~\citep{legalwiz} proposed a multi-agent workflow and a taxonomy of contradiction types for legal text, which we adopt in Chapter~\ref{cha:contravis}: \emph{temporal}, \emph{numerical}, \emph{authority}, \emph{process}, \emph{policy reversal}, and \emph{specificity}.
+
+These approaches share a limitation from the point of view of a reviewer: they are end-to-end predictors.
+They return a label for a pair or a chunk, but the context that determined the label is not exposed, and a flagged pair cannot be traced back to the contractual structure that makes it relevant.
+Moreover, the absence of a public benchmark of naturally occurring contradictions in contracts forces evaluations to rely on synthetic or pair-level data, a limitation we also face.
+
+% =========================================================
+\section{Risk and Red-Flag Detection}
+\label{sec:bg-risk}
+
+A second family of work identifies provisions that deserve a reviewer's attention because they may harm one of the parties.
+CLAUDETTE~\citep{lippi2019claudette} detects potentially unfair clauses in online terms of service, using categories grounded in European consumer law.
+In commercial contracts, many of the clause categories of CUAD~\citep{cuad}---termination for convenience, change of control, anti-assignment, exclusivity, non-compete, caps on liability, uncapped liability, liquidated damages---are precisely the provisions a reviewer flags as potentially risky.
+Annotations at the level of \emph{red flags}, sentences that a party should examine carefully before signing, are rarer; \citet{leivaditi2020lease} released a set of contracts annotated by lawyers with red-flag sentences and their types, which we use in Chapter~\ref{cha:risk} as an external reference to validate risk detection.
+In both cases the notion of risk is relative to a taxonomy of risk types chosen by experts, and the taxonomy changes with the contract type and with the party being represented.
+Like contradiction detection, red-flag detection has mostly been framed as sentence classification.
+What a sentence-level classifier cannot express is \emph{whose} risk a sentence is and \emph{how} it relates to other provisions---for example, that a permission to terminate is gated by a condition triggered by the other party, or that an obligation is limited by a liability cap in another clause.
+The deontic knowledge graph of Chapter~\ref{cha:kg} makes this information explicit.
+
+% =========================================================
+\section{Retrieval, Graphs, and LLMs}
+\label{sec:bg-graphs}
+
+\subsection{Retrieval-Augmented Generation}
+Retrieval-Augmented Generation~\citep{lewis2020rag} conditions a generator on passages retrieved from an external corpus, reducing hallucination and enabling the use of documents longer than the model's context window.
+In document analysis, the document is usually split into fixed-size chunks that are embedded and retrieved by similarity to a query.
+Chunking is effective for question answering but fragments the structure of a document: two provisions that must be read together can fall into different chunks and never be seen together by the model (\autoref{fig:cv-chunking}).
+Graph-aware retrieval and reranking address this by exploiting document connectivity~\citep{re2g,jialin_dontforgetconnectimproving,mesgar_graph_coherence}, and GraphRAG~\citep{edge2024graphrag} builds an entity graph over a corpus to answer global questions.
+In all these settings, however, the retrieved context is an internal artifact of the pipeline: it conditions the model but is not shown to the user.
+
+\subsection{Knowledge Graphs}
+A knowledge graph represents knowledge as a graph of entities and typed relations, often governed by a schema or ontology~\citep{hogan2021kg}.
+Knowledge graphs and \acp{LLM} complement each other: \acp{LLM} can populate knowledge graphs from text, and knowledge graphs can ground \acp{LLM} with explicit, structured, and verifiable facts~\citep{pan2024unifying}.
+Two properties make knowledge graphs attractive for contracts.
+First, a schema makes the representation \emph{auditable}: every node has a type and every edge a meaning, so errors are local and checkable.
+Second, a graph supports \emph{local} reasoning: the context of a clause can be defined as its neighborhood, rather than as the passages most similar to a query.
+Chapter~\ref{cha:kg} builds such a graph for individual contracts, with an ontology centered on deontic statements and with provenance attached to every node.
+
+% =========================================================
+\section{Visual Analytics}
+\label{sec:bg-va}
+
+Visual analytics is ``the science of analytical reasoning facilitated by interactive visual interfaces''; it combines automated analysis with interactive visualization so that humans can steer the analysis and build understanding from data~\citep{keim2008va}.
+The knowledge generation model of \citet{sacha2014knowledge} describes this as a loop in which analysts form hypotheses, verify findings against the data, and accumulate trust in---or skepticism about---what the system shows them.
+For systems that integrate \acp{LLM}, this loop is critical: model outputs are hypotheses to be verified, not answers.
+
+Two methodological references shape the design work in this dissertation.
+The nested model of \citet{munzner2009nested} separates domain problem characterization, data and task abstraction, visual encoding and interaction, and algorithm design, each with its own validation.
+The design study methodology of \citet{sedlmair_designstudy} describes how visualization researchers collaborate with domain experts to characterize a problem and design a solution, and distinguishes early stages (problem characterization and abstraction) from deployment and reflection.
+Both works in this dissertation are early-stage design studies: their contributions lie mainly at the levels of problem characterization and task abstraction.
+
+Two encoding choices recur in Chapters~\ref{cha:contravis} and~\ref{cha:risk}.
+Node-link diagrams are readable for small, sparse graphs and make paths explicit, while adjacency matrices scale better to dense graphs and support comparisons along rows and columns~\citep{ghoniem2004readability}.
+\contravis shows small one-hop neighborhoods and therefore uses a node-link view; the \clauseanalyzer shows a bipartite relation between clauses and parties for every clause of a contract and therefore uses a matrix.
+Both follow the principle of overview first, then details on demand~\citep{shneiderman1996eyes}: the overview orients the analyst, and the verbatim text is always one interaction away.
+
+\subsection{Visualization of Legal Documents}
+Prior legal visualization work shows that structural relations matter for legal reasoning.
+LegalVis~\citep{legalvis} explores citation and binding-precedent relations in court decisions, other systems support legal analytics over large corpora~\citep{legalanalytics,viana}, and \citet{carvalho-transforming} discusses how visualization can transform legal practice.
+Human-computer interaction research on contracts argues for moving beyond static documents toward interactive, explorable contracts~\citep{living_contracts}.
+Outside the legal domain, visual analytics systems have begun to couple graph structure with \ac{LLM} reasoning so that generated explanations remain inspectable~\citep{graphllm_anomalies}.
+What these systems do not address is the specific coupling studied here: using the structure that is shown to the analyst as the structure that conditions the model.
+
+% =========================================================
+\section{Positioning}
+\label{sec:bg-positioning}
+
+\tabrelatedwork
+
+\autoref{tab:related-work} summarizes the position of this dissertation.
+Contract \ac{NLP} provides evidence-level annotations and tasks but no inspectable context; retrieval and graph-based \ac{RAG} provide structure but keep it hidden; legal visualization provides interaction but not model reasoning.
+The two systems presented here combine the three: an explicit structure, verbatim evidence for every finding, and an interface in which the structure that conditioned the model is the one the analyst explores.
+They differ in the level at which that structure is defined---paragraphs and their links in \contravis, parties and deontic statements in the \clauseanalyzer---which is the subject of the next chapter.

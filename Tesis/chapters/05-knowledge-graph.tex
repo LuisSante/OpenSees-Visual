@@ -1,0 +1,293 @@
+\chapter{A Provenance-Backed Contract Knowledge Graph}
+\label{cha:kg}
+
+This chapter presents the second representation level of this dissertation and answers RQ2: whether a language model can extract, from a single contract, a knowledge graph of its parties, clauses, and deontic statements that is accurate and fully traceable to the text.
+Section~\ref{sec:kg-goals} states the design goals that follow from Chapter~\ref{cha:contravis}.
+Section~\ref{sec:kg-ontology} defines the ontology.
+Section~\ref{sec:kg-pipeline} describes the extraction pipeline and Section~\ref{sec:kg-evidence} the verification of evidence.
+Section~\ref{sec:kg-evaluation} evaluates extraction quality and cost, and Section~\ref{sec:kg-corpus} describes the graphs built for the study corpus.
+Chapter~\ref{cha:risk} builds the \clauseanalyzer and risk detection on top of this graph.
+
+% =========================================================
+\section{Design Goals}
+\label{sec:kg-goals}
+
+The reflection at the end of Chapter~\ref{cha:contravis} identified what the paragraph level leaves out: who is bound, by what kind of commitment, under which condition, and which provision changes which.
+Representing that information requires interpretation, and interpretation, at the scale of a whole contract, requires a language model.
+This changes the status of the graph.
+At the paragraph level the graph was built by rules and could be trusted as a faithful index of the document; at the deontic level the graph is itself a model output, and its errors propagate to everything built on it.
+Four goals follow.
+
+\begin{description}
+  \item[G1 --- Every node is traceable.] Every node stores the paragraph identifiers it was extracted from, and every statement stores its verbatim text. Without provenance there is no evidence to show (P1), and no way for an analyst to catch an extraction error.
+  \item[G2 --- Identifiers are chosen, not invented.] Parties, clauses, and defined terms are fixed before any statement is extracted, and statements may only refer to them. This prevents the duplication and mis-merging of entities that occurs when independent chunks each produce their own.
+  \item[G3 --- Derive what can be derived.] Edges that follow deterministically from node fields (which clause a statement belongs to, which party bears it) are computed, not requested from the model. Only relations that require interpretation are extracted.
+  \item[G4 --- A small, fixed ontology.] The schema is kept small and frozen. Adding a node type changes every downstream view and metric; new information is accommodated within existing types whenever possible.
+\end{description}
+
+% =========================================================
+\section{Ontology}
+\label{sec:kg-ontology}
+
+\figkgschema
+
+\subsection{Node Types}
+
+\tabkgnodes
+
+The graph has nine node types (\autoref{tab:kg-nodes}, \autoref{fig:kg-schema}).
+\emph{Party}, \emph{Clause}, and \emph{DefinedTerm} form the skeleton of the contract.
+\emph{Obligation}, \emph{Right}, and \emph{Prohibition} are the \emph{deontic statements}: what the contract asserts about what each party must, may, or must not do.
+\emph{Condition}, \emph{Value}, and \emph{Reference} describe statements or clauses: when a statement applies, what quantities it involves, and which external norms it cites.
+
+\myparagraph{Two parties per statement.}
+Each deontic statement records two parties: the \emph{burden party}, who bears an obligation or is restricted by a prohibition, and the \emph{benefit party}, who holds a right or is the counterpart of another party's duty.
+This mirrors Hohfeld's correlatives~\citep{hohfeld1913}: a duty of one party is a claim of the other.
+When the text does not say to whom something is owed, the field is left empty.
+
+\myparagraph{Warranties are obligations.}
+Representations and warranties (``the Affiliate represents and warrants that\dots'') have no type of their own; they are extracted as obligations of the warranting party towards the other.
+Whoever declares that something is true answers if it is not.
+Leaving warranties out would lose an asymmetry that matters in practice: in the SteelVault affiliate agreement one party warrants three things and the other one, the single warranty of the latter is disclaimed by a later clause, and the indemnification clause is triggered by ``breach of any warranties''.
+Symmetrically, a disclaimer or limitation of liability is extracted as a right of the party it protects.
+
+\myparagraph{What the schema cannot express.}
+Because the burden party is a pointer to a single \emph{Party} node, three situations are represented imperfectly.
+\emph{Reciprocal} provisions (``each Party shall keep confidential\dots'') bind both parties; the pipeline emits one statement per party, with the same text and the other party as beneficiary.
+\emph{Role-conditioned} provisions (``the breaching party shall submit a remedy plan'') name no party, because the bearer depends on a future event; the field is left empty.
+\emph{Non-party signatories}, such as a personal guarantor who signs to back a company's obligations, are not modeled as parties, and their statements also have an empty burden.
+In all three cases an empty field is indistinguishable from an extraction failure, a limitation we return to in Chapter~\ref{cha:discussion}.
+
+\subsection{Edge Types}
+
+\tabkgedges
+
+Edges are separated by how they are obtained, which determines how much they can be trusted (\autoref{tab:kg-edges}).
+
+\myparagraph{Derived edges} follow from node fields:
+\texttt{is\_part\_of} from the clause of a statement, \texttt{assigns\_obligation\_to} and \texttt{grants\_right\_to} from its burden and benefit parties, \texttt{defines} from the clause where a term is literally defined, and \texttt{is\_part\_of} between clauses from the numbered clause tree.
+They are deterministic given the nodes.
+
+\myparagraph{Extracted edges} are requested from the model:
+\texttt{uses} (a clause invokes a defined term), \texttt{references} (a clause neutrally mentions another), \texttt{depends\_on} (whether a clause applies depends on another), \texttt{modifies} (a clause changes what another means or whether it applies), \texttt{supersedes} (a clause prevails over another in case of conflict), and \texttt{contradicts}.
+The target of each extracted edge must be an identifier that already exists; the response schema does not admit free text.
+An earlier version let the model write the target as text (``Section~2'') and matched it afterwards, which sent references to ``Section~2'' to the second recital whenever recitals were numbered like sections.
+
+\myparagraph{Pointer fields.}
+Conditions, values, and external references attach to a statement or a clause through fields (\texttt{gatesId}, \texttt{quantifiesId}, \texttt{citedById}) that duplicate the corresponding \texttt{is\_part\_of} edges.
+A statement is \emph{conditional} if at least one condition gates it, and \emph{firm} otherwise.
+
+\subsection{Formal Definition}
+
+In the notation of Chapter~\ref{cha:framework}, the contract knowledge graph is
+\begin{equation}
+  \mathcal{K}=\rho_{\mathrm{KG}}(\mathcal{C})=(V,E,\tau_V,\tau_E),\qquad V=V_{\mathrm{P}}\cup V_{\mathrm{Cl}}\cup V_{\mathrm{T}}\cup V_{\mathrm{S}}\cup V_{\mathrm{Co}}\cup V_{\mathrm{Va}}\cup V_{\mathrm{R}},
+\end{equation}
+where $V_{\mathrm{S}}=V_{\mathrm{Ob}}\cup V_{\mathrm{Ri}}\cup V_{\mathrm{Pr}}$ are the deontic statements.
+Each statement $s\in V_{\mathrm{S}}$ has a clause $\kappa(s)\in V_{\mathrm{Cl}}$, an \emph{owner}
+\begin{equation}
+  \omega(s)=\begin{cases}\text{benefit party of }s & \text{if } s\in V_{\mathrm{Ri}},\\ \text{burden party of }s & \text{if } s\in V_{\mathrm{Ob}}\cup V_{\mathrm{Pr}},\end{cases}
+  \label{eq:kg-owner}
+\end{equation}
+a set of gating conditions $\gamma(s)\subseteq V_{\mathrm{Co}}$, a verbatim text, and a provenance $\pi(s)$ of paragraph identifiers.
+The owner is the party a statement \emph{belongs to}: the one who must comply with an obligation or prohibition, or who may exercise a right.
+It is the notion used to place statements in the \clauseanalyzer (Chapter~\ref{cha:risk}).
+
+% =========================================================
+\section{Extraction Pipeline}
+\label{sec:kg-pipeline}
+
+\figkgpipeline
+
+\autoref{fig:kg-pipeline} summarizes the pipeline, which runs offline, once per contract.
+
+\subsection{Paragraphs with Stable Identifiers}
+
+Contracts enter the system as Word documents.
+A rendering engine in the web client parses the document's XML and produces two outputs at once: a faithful, paginated HTML rendering of the contract, and the list of its paragraphs, each with its text, page, and an identifier.
+The identifier is assigned at the moment the paragraph element is created and written both into the HTML (as a data attribute) and into the paragraph list.
+Because the paragraph in the rendered document and the paragraph in the data are born with the same identifier, every node of the graph---which stores paragraph identifiers as provenance---can be drawn back onto the document without re-rendering it.
+This shared identifier is the technical basis of P4: the knowledge graph is a layer of annotations on the document, not a replacement for it.
+
+\subsection{Skeleton Call}
+
+A first \ac{LLM} call reads the whole contract once and returns its \emph{skeleton}:
+the parties (only those who sign or on whose behalf the contract is signed, with their aliases),
+the roles that parties play in turn (\emph{Receiving Party}, \emph{Indemnified Party}) together with who plays them,
+the defined terms with their verbatim definitions,
+and a proposed heading for each clause.
+Clauses themselves are not proposed by the model: the clause tree is read from the numbering of the paragraph list, and a heading proposed by the model is accepted only if the clause actually begins with it---the model names, the text decides.
+The skeleton is serialized as plain text, for instance:
+
+\begin{lstlisting}
+PARTIES:
+- party-1: Equidata, Inc. (also called: Equidata)
+- party-2: National Credit Report.com, LLC (also called: Marketing Affiliate)
+DEFINED TERMS:
+- term-2 "Services": certain personal credit, fraud detection, credit scoring services ...
+CLAUSES:
+- clause-1: 1 Compensation
+- clause-2: 2 Disputes
+...
+\end{lstlisting}
+
+From this point on, these are the only party, clause, and term identifiers that any call may use (G2).
+
+\subsection{Block Calls}
+
+The contract is then divided into blocks of consecutive clauses of about 5{,}000 characters, always cut at a clause boundary.
+Each block is processed by an independent call that reads three things: the skeleton, the block, and its \emph{neighbors}.
+The neighbors are the paragraphs immediately before and after the block and, when the block starts in the middle of a clause, the lead-in sentence of that clause.
+Without that lead-in, a sub-item such as ``8.2 The information \dots\ is accurate'' has no subject; the subject is in ``Marketing Affiliate represents and warrants that:''.
+Statements the model extracts only from a neighbor are discarded, since they are extracted by the block they belong to.
+
+Each call returns the obligations, rights, prohibitions, conditions, values, and references of its block, with their verbatim text, and the extracted clause-to-clause relations.
+The prompt encodes, beyond the definitions of the three deontic types, a short list of rules learned during development:
+
+\begin{itemize}
+  \item parties, clauses, and terms are given and must be chosen, not invented;
+  \item a warranty is an obligation of the warrantor, and a liability exclusion is a right of the party it protects;
+  \item nothing is extracted from the recitals, nor from boilerplate that only says how the contract operates (governing law, severability, ``deemed'' clauses, entire agreement);
+  \item each provision goes into exactly one list---a duty, a right, or a prohibition, not several.
+\end{itemize}
+
+\subsection{Merge and Derivation}
+
+Because every block uses the identifiers of the skeleton, merging is a union by identifier, with no text matching.
+Derived edges are then computed from node fields (G3).
+The instructions and the skeleton are identical across all block calls of a contract, so the provider bills them as cached input, which is roughly twenty times cheaper; caching reduces cost but does not give the model memory across calls.
+
+% =========================================================
+\section{Evidence Verification}
+\label{sec:kg-evidence}
+
+Language models paraphrase and elide even when asked to quote.
+Instead of trusting the verbatim text returned for each statement, a post-processing pass verifies it against the source paragraphs and records the result in two fields, \texttt{evidenceVerified} and \texttt{evidenceSpans}.
+
+\begin{algorithm}[t!]
+\DontPrintSemicolon
+\KwIn{Span $t$ returned by the model; paragraphs $\{(i,p_i)\}$}
+\KwOut{Verified spans, their paragraph ids, and a verification flag}
+\SetKwFunction{Loc}{Locate}
+\If{$\Loc(t)=i$}{\Return{$([t],[i],\text{true})$}}
+split $t$ at ellipses into fragments $t_1,\dots,t_m$ of at least 15 characters\;
+\If{$m<2$}{\Return{$([\,],[\,],\text{false})$}}
+\If{$\Loc(t_j)$ succeeds for every $j$}{\Return{$([t_1,\dots,t_m],\{\Loc(t_j)\}_j,\text{true})$}}
+\Return{$([\,],[\,],\text{false})$}\;
+\BlankLine
+\textbf{function} \Loc{$u$}: match $u$ against each $p_i$ with a whitespace-insensitive, case-insensitive pattern; return the first $i$ that matches\;
+\caption{Verification of a verbatim span.}
+\label{alg:kg-evidence}
+\end{algorithm}
+
+\autoref{alg:kg-evidence} describes the procedure.
+A span is verified if it occurs in some paragraph up to whitespace and case.
+If it does not, and the model elided part of it with an ellipsis, each fragment of at least 15 characters is located independently; the span is verified only if every fragment is found.
+Verified spans are the ones the interface highlights in the document; an unverified statement is still shown, but without highlighted evidence, which signals to the analyst that its text should be read with care.
+
+% =========================================================
+\section{Evaluation of Extraction}
+\label{sec:kg-evaluation}
+
+\subsection{Reference Annotation and Metrics}
+
+Extraction quality was measured on the SteelVault affiliate agreement, a CUAD contract between a credit-data provider and a marketing affiliate, for which a reference reading was annotated by hand.
+\todo{state who annotated the reference and whether it was reviewed by a second person.}
+We report four measures against that reference:
+\emph{recall}, the fraction of reference statements that the graph contains;
+\emph{precision}, the fraction of extracted statements that correspond to a reference statement;
+\emph{clause accuracy}, the fraction of statements placed in the correct clause;
+and \emph{condition linking}, the number of breach conditions (out of 17) correctly attached to the statement they trigger.
+The last measure matters for risk analysis, because breach $\rightarrow$ consequence chains are where a party's exposure is defined.
+
+Because the same prompt on the same text does not yield the same graph twice, each configuration was run three times.
+A configuration was considered better than another when its worst run exceeded the other's best run on one measure without falling behind on the other.
+
+\subsection{Diagnosis of the Initial Pipeline}
+
+The initial pipeline used \texttt{gpt-4.1}, split the contract into chunks of 5{,}000 characters that each produced their own parties and clauses, and merged them by comparing names and numbers.
+It reached 81\% recall and 87\% precision, but the analysis of its errors showed that the problem lay less in the model than in how the graph was assembled and what the prompt asked for.
+
+\begin{itemize}
+  \item \textbf{Merging by text was fragile.} SteelVault numbers its recitals ``1. 2. 3.'' like its sections. The first section, \emph{Compensation}, absorbed the first recital, and every reference to ``Section~2'' resolved to the second recital.
+  \item \textbf{The prompt asked for what it should not.} Governing law and ``notice is deemed effective'' were extracted as rights.
+  \item \textbf{The prompt was silent where it mattered.} It did not say what to do with ``represents and warrants'', and the four warranties of Section~8 were lost.
+\end{itemize}
+
+These diagnoses led to the skeleton (G2), the identifier-based merge, and the extraction rules of Section~\ref{sec:kg-pipeline}.
+
+\subsection{Results}
+
+\tabkgextraction
+
+\autoref{tab:kg-extraction} reports the sequence of experiments.
+Fixing parties and clauses before extraction removed the merging errors but, with a small model and the old rules, did not by itself improve recall or precision.
+The new rules were then evaluated with two models and two ways of giving context to each block: the block with its neighbors, or the block with the entire contract.
+Three results stand out.
+
+\myparagraph{The larger model finds everything.}
+\texttt{gpt-6.1-sol} recovered 100\% of the reference statements in every run, against 83--93\% for \texttt{gpt-6-luna}, and linked 16 of the 17 breach conditions against 10--14.
+The smaller model costs twenty times less, but it also failed to split reciprocal clauses, placed the same provision in two lists, and left parties unassigned.
+
+\myparagraph{More context does not help.}
+Giving each block the whole contract never improved the results: with the larger model it tied on recall and lost precision, with the smaller one it lost on both.
+It also makes cost grow quadratically with contract length, since every block carries the full text.
+The skeleton already conveys what a block needs to know about the rest of the contract; the remaining text mostly adds distraction.
+This mirrors the observation of Chapter~\ref{cha:contravis} (P2): a small, structured context outperformed a large, unstructured one.
+
+\myparagraph{Boilerplate is the main source of false positives.}
+Adding the rule that boilerplate is not extracted raised precision from 88\% to 94\% without affecting recall.
+The final configuration reaches 100\% recall (99--100), 94\% precision (94--95), 100\% clause accuracy, and 16 of 17 condition links, at US\$0.19 per extraction.
+
+\subsection{Verification on a Second Contract}
+
+\tabkgediets
+
+To check that the configuration did not overfit SteelVault, it was applied without changes to a second CUAD contract, a co-branding agreement (Ediets), about three times longer.
+Ediets has no reference annotation, so we measured indicators that reveal omissions when the text betrays them---for example, a paragraph containing ``shall'' or ``may'' with no statement extracted from it, or a paragraph containing a figure with no \emph{Value} node.
+These indicators do not measure precision.
+\autoref{tab:kg-ediets} shows that every indicator improved in the same direction as in SteelVault: 98\% of statements have their bearing party (87\% before), all reciprocal clauses are split per party (50\% before), no spurious parties remain, and no statement lacks a clause.
+The number of extracted statements nearly doubled, from 166 to 300.
+
+\subsection{Cost and Context Size}
+
+No call in the pipeline approaches the long-context regime in which providers charge higher rates.
+A block call carries only the instructions, the skeleton, and its block---about 6{,}500 tokens for SteelVault.
+The only call that reads a whole contract is the skeleton call; the longest contract in CUAD has about 85{,}000 tokens, and none of its 510 contracts exceeds 100{,}000.
+Measured extraction costs were US\$0.19 for SteelVault (4.3k tokens, 27th percentile of CUAD length), US\$0.86 for Ediets (14.8k tokens, 71st percentile), and US\$2.82 for Bellicum (45.9k tokens, 96th percentile).
+
+% =========================================================
+\section{The Study Corpus}
+\label{sec:kg-corpus}
+
+\tabkgcorpus
+
+\autoref{tab:kg-corpus} lists the knowledge graphs built for this dissertation.
+The corpus mixes four sources:
+two CUAD contracts (SteelVault, the extraction reference, and Bellicum, a long supply agreement);
+two synthetic contracts written for development, which allow controlled inspection;
+three contracts from the red-flag dataset of \citet{leivaditi2020lease}, which carry lawyer-annotated red flags and are used only to validate risk detection in Chapter~\ref{cha:risk};
+and two real consumer and service contracts in Portuguese and Spanish, which show that the pipeline is not tied to English.
+
+Three observations about the graphs inform the design of the next chapter.
+
+\myparagraph{Deontic content is asymmetric.}
+In SteelVault, the marketing affiliate carries 29 obligations and the data provider 15; the provider holds 14 rights and the affiliate 3.
+Such asymmetries are the first thing a reviewer acting for one party wants to see, and they are invisible in the paragraph graph.
+
+\myparagraph{Conditions are pervasive.}
+Between a third and a half of the statements between the two parties are gated by a condition: 29 of 84 in SteelVault and 275 of 616 in Bellicum.
+A view that counted statements without distinguishing firm from conditional ones would overstate what each party is bound to.
+
+\myparagraph{Extracted relations are sparse.}
+Derived edges are abundant, but the model emits few clause-to-clause relations: in SteelVault, 6 \texttt{modifies} edges between distinct clauses and no \texttt{depends\_on} or \texttt{references}; in the three lease contracts, between 0 and 2 \texttt{depends\_on} edges each.
+\texttt{supersedes} and \texttt{contradicts} were never emitted in any graph, and in a development contract \texttt{modifies} and \texttt{supersedes} were absent in three independent runs.
+Describing a relation in the instructions is not enough for the model to produce it.
+The sparsity of these edges limits how much the next chapter can rely on them, and is the reason the \contravis-style contradiction task was not simply transferred to this level (Chapter~\ref{cha:discussion}).
+
+\subsection{Limitations of Extraction}
+
+Beyond the schema limits of Section~\ref{sec:kg-ontology}, three limitations should be kept in mind.
+First, precision was measured on a single annotated contract; the second contract was checked only for omissions.
+Second, the clause tree depends on clean numbering: unnumbered clauses are left out, and annexes fall under the last numbered clause---in Ediets, 75 of the 300 statements come from annexes and are attached to the entire-agreement clause.
+Third, extraction is not deterministic, so two runs on the same contract may differ in a few statements; the system stores one graph per contract and builds every view and analysis on it.

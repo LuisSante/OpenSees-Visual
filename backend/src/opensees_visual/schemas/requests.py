@@ -63,6 +63,7 @@ class TimeHistoryIn(_In):
     enabled: bool = True
     record: str = "tabas_fn"
     scale: float = Field(0.3, gt=0, le=3)
+    pga: float | None = Field(None, gt=0, le=2, description="PGA objetivo [g]; si se indica, reemplaza a scale")
     duration: float = Field(20.0, gt=0, le=60, description="[s]")
     damping: float = Field(0.05, ge=0, le=0.3, description="ξ de Rayleigh")
 

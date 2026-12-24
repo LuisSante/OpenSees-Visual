@@ -1,0 +1,112 @@
+\chapter{Graph-Grounded Contract Review: A Common Framework}
+\label{cha:framework}
+
+The two systems presented in this dissertation were designed for different review tasks---finding contradictions and finding risks---and are built on different graphs.
+They nevertheless follow the same pattern: a graph derived from the contract decides what the language model reads, and the same graph decides what the analyst sees.
+This chapter makes that pattern explicit.
+Section~\ref{sec:fw-task} characterizes contract review as an analytical task.
+Section~\ref{sec:fw-formal} formalizes the pipeline shared by both systems and defines the dual role of the contract graph.
+Section~\ref{sec:fw-levels} introduces the two representation levels, and Section~\ref{sec:fw-principles} states the design principles common to both.
+
+% =========================================================
+\section{Contract Review as an Analytical Task}
+\label{sec:fw-task}
+
+Contract review is often framed in \ac{NLP} as classification: given a clause, or a pair of clauses, predict a label.
+The lawyers we worked with described their practice differently.
+They read a provision, look for the other provisions that affect it, compare the texts side by side, decide whether what they see is a problem or an intended exception, and only then write a comment or propose a revision.
+The output of review is not a label but a \emph{justified judgment}: a statement about the contract together with the text that supports it.
+
+From this description we abstract four generic activities, which both systems support in their own terms:
+
+\begin{enumerate}
+  \item \textbf{Locate}: find the regions of the contract that deserve attention (triage).
+  \item \textbf{Relate}: bring together the provisions that must be read jointly, even when they are far apart.
+  \item \textbf{Verify}: check a candidate finding against the verbatim text of every provision involved.
+  \item \textbf{Judge}: decide whether the finding is a real problem, a deliberate exception, or a non-issue, and act on it.
+\end{enumerate}
+
+The first two activities are where automated analysis helps most: a model can scan the entire document and an explicit structure can retrieve related provisions.
+The last two belong to the analyst.
+A system that supports review must therefore deliver the results of \emph{locate} and \emph{relate} in a form that makes \emph{verify} and \emph{judge} efficient---which, in practice, means showing findings in their textual context and showing the relations that produced them.
+
+% =========================================================
+\section{Formalization}
+\label{sec:fw-formal}
+
+\figframework
+
+Let a contract be a sequence of paragraphs $\mathcal{C}=\{p_1,\dots,p_n\}$.
+Both systems follow the pipeline of \autoref{fig:framework}, which we describe with four components.
+
+\myparagraph{Representation.}
+A representation function $\rho$ maps the contract to a typed graph $\mathcal{G}=\rho(\mathcal{C})=(V,E,\tau_V,\tau_E)$, where $\tau_V$ and $\tau_E$ assign a type to each node and edge.
+Every node $v\in V$ is anchored in the text through a provenance function $\pi(v)\subseteq\{1,\dots,n\}$ that returns the paragraphs from which $v$ was derived.
+
+\myparagraph{Local context.}
+For a unit of analysis $x$---a paragraph, a clause---a context selector $\mathcal{N}(x)\subseteq V$ returns the part of the graph that is relevant to $x$.
+In both systems $\mathcal{N}$ is local: it contains $x$ and nodes within one hop of it, filtered by edge type.
+Locality is a design decision, not a limitation of the method: one-hop contexts are small enough to be read by a person.
+
+\myparagraph{Graph-conditioned analysis.}
+A language model $f$ receives a serialization of $x$ and $\mathcal{N}(x)$ and returns a set of candidate findings
+\begin{equation}
+  f\big(x,\mathcal{N}(x)\big)=\{(y_k,\,s_k,\,e_k)\}_{k},
+  \label{eq:fw-model}
+\end{equation}
+where $y_k$ is a typed finding (a contradiction category, a risk type), $s_k$ a short justification, and $e_k$ the evidence: verbatim spans that must occur in the paragraphs $\bigcup_{v\in\mathcal{N}(x)}\pi(v)$.
+Findings whose evidence cannot be located in the source are discarded or flagged.
+
+\myparagraph{Visual mapping.}
+A visual mapping $\phi$ renders the contract, the graph, and the findings in coordinated views.
+At least one view is the document itself, and at least one view is derived from $\mathcal{G}$.
+
+\begin{definition}[Dual role of the contract graph]
+A review system gives the contract graph a \emph{dual role} when the context selector $\mathcal{N}$ that conditions the model and the graph-derived view of $\phi$ are defined on the same graph $\mathcal{G}$, so that, for every finding produced from $\mathcal{N}(x)$, the analyst can display $\mathcal{N}(x)$ and the provenance $\pi$ of its nodes.
+\end{definition}
+
+The definition captures the difference with retrieval-augmented pipelines.
+In a standard \ac{RAG} pipeline, the retrieved context plays the role of $\mathcal{N}(x)$ but is not part of what the user sees; the user receives only $y_k$ and $s_k$.
+Under the dual role, the analyst can ask not only ``what did the model find?'' but also ``what did the model look at?'', and can answer the second question with the same interactions used to explore the contract.
+This does not reveal the model's internal reasoning---the model remains a black box---but it bounds the input on which each finding depends, and makes that input inspectable.
+
+% =========================================================
+\section{Two Representation Levels}
+\label{sec:fw-levels}
+
+\tablevels
+
+The framework leaves open the choice of $\rho$, which is where the two systems differ (\autoref{tab:levels}).
+
+\myparagraph{Level 1: paragraph graph.}
+In \contravis (Chapter~\ref{cha:contravis}), $\rho$ produces a typed paragraph graph: nodes are paragraphs and edges are either \emph{referential}, when a paragraph explicitly cites another (``Section~3.2''), or \emph{semantic}, when the embeddings of two paragraphs are similar.
+The graph is built deterministically, in seconds, and requires no language model.
+It captures the \emph{structure} of the contract---which provisions are connected---without interpreting what they say.
+
+\myparagraph{Level 2: deontic knowledge graph.}
+In the \clauseanalyzer (Chapters~\ref{cha:kg} and~\ref{cha:risk}), $\rho$ produces a knowledge graph whose nodes are the parties, clauses, defined terms, and the obligations, rights, and prohibitions of the contract, together with the conditions and values attached to them.
+Edges record which party bears each statement, which clause contains it, and which clauses modify, depend on, or refer to others.
+The graph is extracted by a language model and captures the \emph{normative content} of the contract: who must, may, or must not do what, and under which condition.
+
+\myparagraph{From structure to content.}
+The move from the first level to the second changes what can be asked of the system.
+A paragraph graph can tell an analyst that Section~4 and Section~9 are related; it cannot tell that Section~4 obliges the supplier while Section~9 exempts the buyer, nor whether the relation is a contradiction or an intended exception.
+A deontic knowledge graph can, because its nodes carry the party, the modality, and the conditions of each provision.
+The price is that the representation itself is now produced by a model and may contain errors, which is why provenance becomes a first-class requirement at the second level (Chapter~\ref{cha:kg}).
+
+% =========================================================
+\section{Shared Design Principles}
+\label{sec:fw-principles}
+
+Beyond the dual role, the two systems share five design principles.
+We state them here once and refer back to them in the following chapters.
+
+\begin{description}
+  \item[P1 --- Evidence is verbatim.] Every finding, and at the second level every node of the graph, carries the exact text that supports it. Evidence that cannot be located in the source is not shown as evidence.
+  \item[P2 --- Context is local.] The model reads one unit and its one-hop neighborhood, not the whole contract. Local contexts keep long contracts within reach of the model and keep the context readable by a person.
+  \item[P3 --- Candidates, not verdicts.] The model's output is presented as a set of candidates to validate, with a type and a short reason, never as a decision. Both systems favor recall: in legal review a missed problem is a silent risk, whereas an extra candidate costs bounded review effort.
+  \item[P4 --- The document is the source of truth.] The rendered contract is always one of the views, and every abstraction (a node, a square, a candidate) can be traced back to highlighted text in it.
+  \item[P5 --- The analyst decides.] Interpretation, acceptance, and rejection remain with the analyst; the system's role is to make \emph{locate} and \emph{relate} cheap and \emph{verify} fast.
+\end{description}
+
+The next chapter presents the first instantiation of this framework.

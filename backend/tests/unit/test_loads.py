@@ -29,3 +29,14 @@ def test_static_seismic_base_shear_and_distribution(frame):
 
 def test_no_lateral_load(frame):
     assert NoLateralLoad().compute(frame) == [] and NoLateralLoad().drift_limit is None
+
+
+def test_mercalli_pga_relation():
+    from opensees_visual.domain.loads.intensity import INTENSITY_LEVELS, mmi_from_pga, pga_from_mmi, record_scale
+
+    assert pga_from_mmi(8) == pytest.approx(0.44, abs=0.01)  # Wald et al. 1999
+    assert mmi_from_pga(pga_from_mmi(7.3)) == pytest.approx(7.3)
+    assert [i.roman for i in INTENSITY_LEVELS] == ["V", "VI", "VII", "VIII", "IX", "X"]
+    assert all(a.pga < b.pga for a, b in zip(INTENSITY_LEVELS, INTENSITY_LEVELS[1:], strict=False))
+    assert record_scale(0.9, 0.3, None) == 0.3
+    assert record_scale(0.9, 0.3, 0.45) == pytest.approx(0.5)

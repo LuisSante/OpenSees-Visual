@@ -1,0 +1,72 @@
+\chapter{Contract Knowledge Graph: Risk Detection Prompt}
+\label{app:kg}
+
+\section{System Prompt of the Risk Detector}
+\label{app:kg-risk-prompt}
+
+The system prompt below is the one used in the validation of Section~\ref{sec:ca-evaluation}, where the risk taxonomy $\mathcal{T}$ is instantiated with the types of the reference dataset; its wording refers to the contract type of that dataset. For other contracts, only the taxonomy-specific text (the contract type, the topics, and the non-topics) changes.
+\texttt{\{topics\}} is replaced by the 17 risk types of \autoref{tab:risk-types} with the descriptions of Section~\ref{app:kg-risk-types}, and \texttt{\{not\_topics\}} by the list of non-topics.
+
+\begin{lstlisting}
+You review one clause of a lease contract, given as the obligations, rights
+and prohibitions it sets for each party.
+
+Lease reviewers mark as red flags the statements that deal with certain
+topics, because those are the ones a party must look at before signing.
+A statement is a red flag when it is about one of the topics below, whoever
+it binds or favours, and whether it grants, limits, forbids or conditions
+the thing: a ban on subletting is a red flag just as a permission to
+sublet is.
+
+Topics:
+{topics}
+
+How to decide:
+- Go through every statement of the clause, one by one.
+- For each red flag say its role. "core": the statement itself sets the
+  rule on the topic (who may or must do what, on which terms, with which
+  consequence). "related": it only touches the topic (a procedural detail,
+  a follow-up, a passing mention) and the rule is set elsewhere.
+- When several topics fit, choose the most specific one.
+- Statements about none of the topics are not red flags: {not_topics}.
+- Use only what is given below.
+
+Answer in JSON:
+{"risks": [{"id": "<statement id>", "type": "<one of the topics above>",
+            "role": "core" or "related",
+            "reason": "<one sentence, at most 25 words>"}]}
+List only the statements that are red flags. If none is, answer
+{"risks": []}.
+\end{lstlisting}
+
+\section{Risk Type Descriptions Used in the Validation}
+\label{app:kg-risk-types}
+
+Types described by topic:
+
+\begin{description}
+\item[break\_option] ending the lease before its term: a right of either party to terminate, cancel, rescind or break the contract or to take the premises back, each event or breach that gives that right, the notice it takes, and the penalty or compensation for ending early.
+\item[damage] who answers for damage and loss: damage to the premises or to a party's property, compensation or liquidated damages owed for a breach, and force majeure or other exemptions from liability.
+\item[landlord\_repairs] repairs and maintenance of the premises and their facilities: who must do or pay for them, inspections, the condition or standard they must be kept in, the scope of the repairs and how their cost is shared.
+\item[service\_charges] utilities and building services (water, electricity, gas, heating, TV, telephone, property management or service fees): who pays them, how they are calculated and when they are settled, and a right to refuse extra charges.
+\item[guarantee\_transferable] the security deposit or other guarantee: its amount, payment, interest, deductions and return, and its transfer when the property or the lease changes hands.
+\item[assignment\_permitted] assigning or transferring the lease to someone else: allowed, forbidden or subject to consent.
+\item[sublease\_permitted] subletting, or letting a third party use the premises: allowed, forbidden or subject to consent.
+\item[reinstatement] the state in which the lessee must hand the premises back: restoring them to their original condition, removing alterations or fixtures, and what it owes if it does not.
+\item[right\_of\_first\_refusal\_to\_purchase] the lessee's priority or option to buy the property, and the lessor's duty to tell it of an intended sale.
+\item[right\_of\_first\_refusal\_to\_lease] the lessee's priority or option to renew the lease or to lease the property again.
+\item[change\_of\_control] a change in who owns or controls: the lessor selling, transferring or mortgaging the property, the lease continuing under the new owner, the notice or consent it takes, a change in the control of the lessee, and exchanging or handing the premises over to others.
+\end{description}
+
+Types that keep the benchmark's definition:
+
+\begin{description}
+\item[extension\_period] a clause stating the period by which the lease can be extended.
+\item[special\_stipulations] a clause that supplements and, in certain events, modifies or varies the other provisions of the lease; only when the statement says so in terms.
+\item[compulsory\_reconstruction] a clause about the reconstruction of the leased property in case of complete disaster, such as an earthquake or fire.
+\item[expansion] a clause stating the obligation of the lessor to expand part of the property at its own cost and expense.
+\item[warranties\_of\_the\_owner] a written guarantee by the lessor that it will carry out a specific action on the property, such as a repair, within a set period.
+\item[no\_obligation\_to\_operate] a clause stating that the lessee is not obliged to operate the leased property for its primary intended purpose.
+\end{description}
+
+Non-topics: the rent, rent-free periods and payment dates; the description, handover or permitted use of the premises; the lessee's alterations or decoration; the term; taxes and insurance premiums; notices; disputes; governing law; signing.

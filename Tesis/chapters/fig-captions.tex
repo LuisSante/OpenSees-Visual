@@ -1,0 +1,224 @@
+% =========================================================
+% FIGURES
+% Each figure is defined once as a command and called from the text.
+% =========================================================
+
+% =========================================================
+% Chapter 3 -- Common framework
+% =========================================================
+\newcommand{\figframework}{
+\begin{figure}[t!]
+\centering
+\begin{tikzpicture}[
+    font=\footnotesize,
+    box/.style={draw, rounded corners=2pt, align=center, minimum height=1.0cm, text width=2.1cm, fill=white},
+    lvl/.style={draw=none, align=left, font=\footnotesize\bfseries},
+    arr/.style={-{Stealth[length=2.2mm]}, thick},
+    dual/.style={-{Stealth[length=2.2mm]}, thick, dashed, refblue},
+    node distance=0.55cm and 0.45cm]
+  % shared row
+  \node[box, fill=lightgray] (C) {Contract\\$\mathcal{C}=\{p_1,\dots,p_n\}$};
+  \node[box, right=of C] (G) {Graph\\representation\\$\mathcal{G}=\rho(\mathcal{C})$};
+  \node[box, right=of G] (N) {Local context\\$\mathcal{N}(x)$};
+  \node[box, right=of N] (L) {LLM\\$f(x,\mathcal{N}(x))$};
+  \node[box, right=of L] (K) {Candidates\\with verbatim\\evidence};
+  \node[box, below=1.5cm of K, fill=lightgray] (A) {Analyst\\(validates)};
+  \node[box, below=1.5cm of N, text width=4.6cm] (V) {Coordinated views\\(document + graph-derived view)};
+  \draw[arr] (C) -- (G);
+  \draw[arr] (G) -- (N);
+  \draw[arr] (N) -- (L);
+  \draw[arr] (L) -- (K);
+  \draw[arr] (K) -- (V);
+  \draw[arr] (V) -- (A);
+  \draw[dual] (G.south) |- node[pos=0.25, left, align=right, text width=1.6cm]{same\\structure} (V.west);
+  \draw[arr, groupgray] (A.north) -- node[right, align=left]{accept /\\reject /\\refine} (K.south);
+  % level annotations
+  \node[below=1.6cm of C.south west, align=left, text width=3.0cm, anchor=north west, font=\scriptsize] (lv) {%
+    \textbf{Level 1 (Ch.~\ref{cha:contravis})}: paragraphs, referential + semantic edges $\rightarrow$ contradictions.\\[3pt]
+    \textbf{Level 2 (Ch.~\ref{cha:kg}--\ref{cha:risk})}: parties, clauses, deontic statements $\rightarrow$ risks.};
+\end{tikzpicture}
+\caption[Graph-grounded contract review framework]{Graph-grounded contract review. A contract is mapped to a graph representation $\rho(\mathcal{C})$; a local graph context $\mathcal{N}(x)$ conditions an LLM that returns candidates tied to verbatim evidence. The dashed arrow marks the \emph{dual role} of the graph: the structure that selects the model's context is the same structure the analyst inspects in the coordinated views. The two levels studied in this dissertation instantiate $\rho$, $\mathcal{N}$, and $f$ differently.}
+\label{fig:framework}
+\end{figure}
+}
+
+% =========================================================
+% Chapter 4 -- ContraVis
+% =========================================================
+\newcommand{\figcvworkflow}{
+\begin{figure}[t!]
+    \centering
+    \includegraphics[width=0.95\linewidth]{figures/contravis/workflow_v6.pdf}
+    \caption[\contravis workflow]{\contravis human-in-the-loop workflow. From a contract (A), the system builds a typed paragraph graph (B), performs graph-conditioned LLM analysis to surface contradiction candidates with supporting evidence (C), and analysts validate them through four coordinated views (D).}
+    \label{fig:cv-workflow}
+\end{figure}
+}
+
+\newcommand{\figcvinterface}{
+\begin{figure}[t!]
+  \centering
+  \includegraphics[width=\linewidth]{figures/contravis/ui-interface_v6.pdf}
+    \caption[\contravis interface]{\contravis interface. (A) The \textit{Document View} highlights conflicting evidence spans in the contract text. (B) The \textit{Contradiction Analysis} panel lists candidates with category, scope, assessment, confidence, and evidence. (C) The \textit{Related Paragraph Explorer} brings distant but related paragraphs into a shared comparison space, distinguishing referential and semantic links. (D) The \textit{Grounded Legal Chat} supports explanation and follow-up questions grounded in the selected context.}
+  \label{fig:cv-interface}
+\end{figure}
+}
+
+\newcommand{\figcvsystem}{
+\begin{figure}[t!]
+  \centering
+  \includegraphics[width=\linewidth]{figures/contravis/system_real.pdf}
+  \caption[\contravis prototype on a CUAD contract]{\contravis prototype on a CUAD contract. The \textit{Document View} (left) highlights contradiction evidence; the \textit{Contradiction Analysis} panel (right) lists candidates with their category and confidence, and expands one into its assessment and its two conflicting snippets (A, B).}
+  \label{fig:cv-system}
+\end{figure}
+}
+
+\newcommand{\figcvchunking}{
+\begin{figure}[t!]
+  \centering
+  \includegraphics[width=0.7\linewidth]{figures/contravis/casestudyII_v3.pdf}
+  \caption[Fixed-size chunking versus structure-aware neighborhoods]{Fixed-size chunking versus structure-aware neighborhoods. (A) Contradictory paragraphs that lie far apart fall into different chunks, so a cross-chunk contradiction is never seen by the model as a whole. (B) The typed paragraph graph reconnects them through referential and semantic edges, so both sides of the conflict enter the same context.}
+  \label{fig:cv-chunking}
+\end{figure}
+}
+
+% =========================================================
+% Chapter 5 -- Contract knowledge graph
+% =========================================================
+\newcommand{\figkgschema}{
+\begin{figure}[t!]
+\centering
+\begin{tikzpicture}[
+    font=\scriptsize,
+    nd/.style={draw, rounded corners=3pt, minimum width=1.9cm, minimum height=0.65cm, align=center, fill=white, thick},
+    deon/.style={nd, fill=lightgray},
+    der/.style={-{Stealth[length=1.8mm]}, thick},
+    ext/.style={-{Stealth[length=1.8mm]}, thick, dashed, refblue},
+    fld/.style={-{Stealth[length=1.8mm]}, densely dotted, groupgray},
+    lab/.style={midway, fill=white, inner sep=1pt, font=\tiny}]
+  \node[nd] (party) at (-1.6,0) {Party};
+  \node[deon, text=oblred] (obl) at (3.4,1.3) {Obligation};
+  \node[deon, text=rightgreen] (rig) at (3.4,0) {Right};
+  \node[deon, text=prohorange] (pro) at (3.4,-1.3) {Prohibition};
+  \node[nd] (cla) at (7.2,0) {Clause};
+  \node[nd] (cla2) at (11.6,0) {Clause};
+  \node[nd] (cond) at (3.4,3.0) {Condition};
+  \node[nd] (val) at (3.4,-3.0) {Value};
+  \node[nd] (term) at (7.2,2.6) {DefinedTerm};
+  \node[nd] (ref) at (7.2,-2.6) {Reference};
+  % derived edges
+  \draw[der] (obl) -- node[lab, sloped, above, pos=0.55]{assigns\_obligation\_to} (party);
+  \draw[der] (pro) -- node[lab, sloped, below, pos=0.55]{assigns\_obligation\_to} (party);
+  \draw[der] (rig) -- node[lab, above=1pt, pos=0.55]{grants\_right\_to} (party);
+  \draw[der] (obl) -- node[lab]{is\_part\_of} (cla);
+  \draw[der] (rig) -- (cla);
+  \draw[der] (pro) -- (cla);
+  \draw[der] ([xshift=-4mm]term.south) -- node[lab, left=1pt]{defines} ([xshift=-4mm]cla.north);
+  % extracted edges
+  \draw[ext] (cla) to[bend left=25] node[lab]{modifies / depends\_on} (cla2);
+  \draw[ext] (cla) to[bend right=25] node[lab]{references / supersedes} (cla2);
+  \draw[ext] ([xshift=4mm]cla.north) -- node[lab, right=1pt]{uses} ([xshift=4mm]term.south);
+  % field pointers
+  \draw[fld] (cond) -- node[lab]{gatesId} (obl);
+  \draw[fld] (val) -- node[lab]{quantifiesId} (pro);
+  \draw[fld] (ref) -- node[lab]{citedById} (cla);
+  % legend
+  \begin{scope}[shift={(9.6,-2.6)}]
+    \draw[der] (0,0.5) -- (0.7,0.5) node[right]{derived (from fields)};
+    \draw[ext] (0,0) -- (0.7,0) node[right]{extracted by the LLM};
+    \draw[fld] (0,-0.5) -- (0.7,-0.5) node[right]{pointer field};
+  \end{scope}
+\end{tikzpicture}
+\caption[Contract knowledge graph schema]{Schema of the contract knowledge graph. The three deontic statement types (shaded) are the core of the graph: each belongs to a clause and to the party that bears it (obligations, prohibitions) or holds it (rights). Derived edges (solid) are computed deterministically from node fields; extracted edges (dashed) are produced by the LLM between existing identifiers; conditions, values, and external references attach to statements or clauses through pointer fields (dotted). Every node also stores the paragraph identifiers and verbatim spans from which it was extracted.}
+\label{fig:kg-schema}
+\end{figure}
+}
+
+\newcommand{\figkgpipeline}{
+\begin{figure}[t!]
+\centering
+\begin{tikzpicture}[
+    font=\footnotesize,
+    box/.style={draw, rounded corners=2pt, align=center, minimum height=1.1cm, text width=2.2cm, fill=white},
+    arr/.style={-{Stealth[length=2.2mm]}, thick},
+    node distance=0.5cm and 0.5cm]
+  \node[box, fill=lightgray] (doc) {\texttt{.docx}\\contract};
+  \node[box, right=of doc] (par) {Rendering engine\\paragraphs $p_i$\\with stable ids};
+  \node[box, right=of par] (sk) {Skeleton call\\(whole contract):\\parties, terms,\\clause tree};
+  \node[box, right=of sk, text width=2.6cm] (bl) {Block calls\\(skeleton + neighbors\\+ block $B_j$):\\statements, conditions,\\values, links};
+  \node[box, below=0.9cm of bl, text width=2.6cm] (mg) {Merge by\\existing ids\\(no text matching)};
+  \node[box, left=of mg] (ev) {Evidence\\verification\\(verbatim spans)};
+  \node[box, left=of ev] (der) {Derived edges\\from fields};
+  \node[box, left=of der, fill=lightgray] (kg) {Contract\\knowledge graph\\$\mathcal{K}$};
+  \draw[arr] (doc) -- (par);
+  \draw[arr] (par) -- (sk);
+  \draw[arr] (sk) -- (bl);
+  \draw[arr] (bl) -- (mg);
+  \draw[arr] (mg) -- (ev);
+  \draw[arr] (ev) -- (der);
+  \draw[arr] (der) -- (kg);
+  \draw[arr, dashed, refblue] (par.south) -- ++(0,-0.35) -| (kg.north);
+  \node[font=\scriptsize, text=refblue, align=center, anchor=north] at ($(par.south)+(0,-0.42)$) {paragraph ids shared\\with the rendered HTML};
+\end{tikzpicture}
+\caption[Knowledge graph extraction pipeline]{Extraction pipeline. A rendering engine converts the contract into faithful HTML and a list of paragraphs that carry stable identifiers. A first LLM call reads the whole contract once and fixes the skeleton (parties, defined terms, and the clause index). Each subsequent call reads only the skeleton, a block of consecutive clauses, and its neighboring paragraphs, and may only refer to identifiers that already exist. Results are merged by identifier, every verbatim span is verified against the source paragraphs, and deterministic edges are derived from node fields. The shared paragraph identifiers let the graph be drawn back onto the rendered document.}
+\label{fig:kg-pipeline}
+\end{figure}
+}
+
+% =========================================================
+% Chapter 6 -- Clause Analyzer and risk inspection
+% =========================================================
+\newcommand{\figclauseanalyzerschema}{
+\begin{figure}[t!]
+\centering
+\begin{tikzpicture}[font=\footnotesize, x=1cm, y=0.75cm]
+  % tabs
+  \node[draw, fill=white, text=oblred, font=\scriptsize\bfseries, anchor=west] (t1) at (0,6.1) {Obligations 29 $\cdot$ 15};
+  \node[draw, fill=lightgray, text=rightgreen, font=\scriptsize, anchor=west] (t2) at ([xshift=2mm]t1.east) {Rights 3 $\cdot$ 14};
+  \node[draw, fill=lightgray, text=prohorange, font=\scriptsize, anchor=west] at ([xshift=2mm]t2.east) {Prohibitions 9 $\cdot$ 8};
+  % header
+  \node[anchor=west, font=\footnotesize\bfseries] at (0,5.2) {Clause};
+  \node[font=\footnotesize\bfseries] at (4.5,5.2) {Party A};
+  \node[font=\footnotesize\bfseries] at (6.7,5.2) {Party B};
+  \node[font=\footnotesize\bfseries] at (8.9,5.2) {Linked};
+  \draw (0,4.85) -- (10.2,4.85);
+  % rows
+  \foreach \y/\lab/\a/\b in {4.3/{\S1 Compensation}/11/4, 3.4/{\S8 Warranties}/3/1, 2.5/{\S9 Indemnification}/2/2, 1.6/{\S11 Liability}/0/2, 0.7/{\S14 Termination}/2/1}{
+     \node[anchor=west] at (0,\y) {\lab};
+     \ifnum\a>0 \foreach \i in {1,...,\a}{ \fill[oblred] ({3.4+mod(\i-1,6)*0.33}, {\y+0.15-floor((\i-1)/6)*0.33}) rectangle ++(0.24,-0.24); }\fi
+     \ifnum\b>0 \foreach \i in {1,...,\b}{ \fill[oblred] ({5.9+mod(\i-1,6)*0.33}, {\y+0.15-floor((\i-1)/6)*0.33}) rectangle ++(0.24,-0.24); }\fi
+  }
+  % risk outline example
+  \draw[very thick, black] (3.36,2.69) rectangle ++(0.32,-0.32);
+  \fill[black] (3.52,2.18) circle (0.05);
+  % linked chips
+  \node[draw, rounded corners=2pt, fill=white, font=\tiny, text=semviolet] at (8.6,3.4) {modified by \S11};
+  \node[draw, rounded corners=2pt, fill=white, font=\tiny, text=groupgray] at (8.6,2.5) {depends on \S8};
+  \node[draw, rounded corners=2pt, fill=black, text=white, font=\tiny] at (8.9,1.6) {Needed by 2};
+  % annotations
+  \draw[-{Stealth}, groupgray] (0.8,-0.4) node[below, align=center, font=\scriptsize]{one row\\per clause} -- (0.8,0.4);
+  \draw[-{Stealth}, groupgray] (3.6,-0.4) node[below, align=center, font=\scriptsize]{one square per\\deontic statement} -- (3.6,0.4);
+  \draw[-{Stealth}, groupgray] (6.9,-0.4) node[below, align=center, font=\scriptsize]{outline = risk (system)\\dot = red flag (dataset)} -- (3.75,2.12);
+  \draw[-{Stealth}, groupgray] (9.9,-0.4) node[below, align=center, font=\scriptsize]{clause-to-clause\\relations} -- (9.0,1.35);
+\end{tikzpicture}
+\caption[Visual encoding of the \clauseanalyzer]{Visual encoding of the \clauseanalyzer (illustrative schematic; the tab totals and the row of \S1 follow the SteelVault contract, the other rows are simplified). Each tab holds one deontic type and shows, per party, how many statements of that type the contract assigns to it. Rows are clauses; each party has a column; each square is one statement owned by that party in that clause. The \emph{Linked} column lists one-hop clause-to-clause relations (\texttt{modifies}, \texttt{depends\_on}, \texttt{references}) and how many clauses need this one to be read (``Needed by''). Risk detection adds a black outline to the squares the model judges risky; in contracts with reference annotations, a dot marks the squares that match a dataset red flag.}
+\label{fig:ca-schema}
+\end{figure}
+}
+
+\newcommand{\figclauseanalyzer}{
+\begin{figure}[t!]
+  \centering
+  \figorplaceholder{figures/kg/clause-analyzer.pdf}{\linewidth}{Screenshot of the full interface: rendered document on the left (with evidence bridge and ``modified by'' connectors), \clauseanalyzer on the right (tabs, ``You are'', condition mode, Detect risks).}
+  \caption[\clauseanalyzer interface]{The \clauseanalyzer interface. (A) The contract rendered as a faithful document, where selecting a clause highlights its statements in the color of their deontic type and draws margin connectors to the clauses it depends on or is modified by. (B) The matrix of clauses by parties for the selected deontic type. (C) The condition mode (\emph{All}, \emph{Mark conditional}, \emph{Only firm}) and the risk-detection control. (D) The detail row of a clause, listing each statement with its conditions, values, and deadlines.}
+  \label{fig:ca-interface}
+\end{figure}
+}
+
+\newcommand{\figriskmarks}{
+\begin{figure}[t!]
+  \centering
+  \figorplaceholder{figures/kg/risk-detection.pdf}{\linewidth}{Screenshot of a lease contract after ``Detect risks'': outlined squares, red-flag dots, the ``A/B risks + C'' counter, and the tooltip with ``Risk $\cdot$ type'' and its reason.}
+  \caption[Risk marks in the \clauseanalyzer]{Risk inspection on a contract with reference annotations. Squares outlined in black are the statements the model judged risky; dots mark the squares that coincide with a red flag annotated by lawyers in the reference dataset. The counter reads ``$A/B$ risks $+\,C$'': $A$ outlined squares with a dot, $B$ squares with a dot, and $C$ outlined squares without one. Hovering a square shows the risk type and the one-sentence reason returned by the model, next to the verbatim statement.}
+  \label{fig:ca-risks}
+\end{figure}
+}

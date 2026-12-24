@@ -3,6 +3,7 @@
 from opensees_visual.domain.builders import Building3DSpec, Frame3DBuilder
 from opensees_visual.domain.checks import DEFAULT_CHECKS, CheckContext, CheckResult
 from opensees_visual.domain.checks.base import status_for
+from opensees_visual.domain.loads.intensity import record_scale
 from opensees_visual.domain.loads.lateral3d import LateralCase3D, no_lateral, seismic_case, wind_case
 from opensees_visual.domain.model import Concrete, Footing, Frame3D
 from opensees_visual.domain.postprocessing.response3d import (
@@ -63,7 +64,10 @@ class Analysis3DService:
                 frame,
                 springs,
                 TimeHistoryRequest(
-                    motion=motion, scale=th_cfg.scale, duration=th_cfg.duration, damping_ratio=th_cfg.damping
+                    motion=motion,
+                    scale=record_scale(motion.pga, th_cfg.scale, th_cfg.pga),
+                    duration=th_cfg.duration,
+                    damping_ratio=th_cfg.damping,
                 ),
                 omegas=(modal.modes[0].omega, modal.modes[1].omega),
                 direction=th_cfg.direction,
