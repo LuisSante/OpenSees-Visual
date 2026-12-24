@@ -28,7 +28,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Opciones disponibles (suelos, exposiciones, registros) */
+        /** Opciones disponibles (suelos, registros, parámetros E.030) */
         get: operations["get_catalog_api_v1_catalog_get"];
         put?: never;
         post?: never;
@@ -94,23 +94,26 @@ export interface components {
             material: components["schemas"]["MaterialIn"];
             /** @default {
              *       "column": {
-             *         "b": 0.5,
-             *         "h": 0.5
+             *         "b": 0.55,
+             *         "h": 0.55
              *       },
              *       "beam": {
              *         "b": 0.3,
-             *         "h": 0.55
+             *         "h": 0.6
              *       }
              *     } */
             sections: components["schemas"]["Sections3DIn"];
             /** @default {
-             *       "floor": 5,
+             *       "use": "vivienda",
+             *       "dead": 4,
              *       "mass_eccentricity": 0,
              *       "lateral": "seismic",
              *       "direction": "y",
-             *       "wind_speed": 35,
-             *       "exposure": "suburban",
-             *       "cs": 0.12
+             *       "wind_speed": 75,
+             *       "seismic": {
+             *         "system": "porticos",
+             *         "zone": 4
+             *       }
              *     } */
             loads: components["schemas"]["Loads3DIn"];
             /** @default {
@@ -127,7 +130,7 @@ export interface components {
             /** @default {
              *       "enabled": true,
              *       "record": "tabas_fn",
-             *       "scale": 0.3,
+             *       "scale": 1,
              *       "duration": 20,
              *       "damping": 0.05,
              *       "direction": "y"
@@ -141,6 +144,7 @@ export interface components {
             /** Modes */
             modes: components["schemas"]["Mode3DOut"][];
             time_history: components["schemas"]["TimeHistory3DOut"] | null;
+            seismic: components["schemas"]["SeismicOut"] | null;
             /** Checks */
             checks: components["schemas"]["CheckOut"][];
             summary: components["schemas"]["Summary3DOut"];
@@ -161,33 +165,34 @@ export interface components {
             material: components["schemas"]["MaterialIn"];
             /** @default {
              *       "column": {
-             *         "b": 0.4,
-             *         "h": 0.4
+             *         "b": 0.6,
+             *         "h": 0.6
              *       },
              *       "beam": {
              *         "b": 0.3,
-             *         "h": 0.5
+             *         "h": 0.6
              *       },
              *       "overrides": {}
              *     } */
             sections: components["schemas"]["SectionsIn"];
             /** @default {
-             *       "gravity": 25,
-             *       "lateral": "wind",
+             *       "use": "vivienda",
+             *       "dead": 4,
+             *       "tributary_width": 5,
+             *       "lateral": "seismic",
              *       "wind": {
-             *         "exposure": "suburban",
-             *         "facade_width": 6,
-             *         "speed": 35
+             *         "speed": 75
              *       },
              *       "seismic": {
-             *         "cs": 0.15
+             *         "system": "porticos",
+             *         "zone": 4
              *       }
              *     } */
             loads: components["schemas"]["LoadsIn"];
             /** @default {
-             *       "soil": "medium",
-             *       "footing_width": 2,
-             *       "footing_length": 2
+             *       "soil": "stiff",
+             *       "footing_width": 2.5,
+             *       "footing_length": 2.5
              *     } */
             foundation: components["schemas"]["FoundationIn"];
             /** @default {
@@ -197,7 +202,7 @@ export interface components {
              *         "duration": 20,
              *         "enabled": true,
              *         "record": "tabas_fn",
-             *         "scale": 0.3
+             *         "scale": 1
              *       }
              *     } */
             dynamics: components["schemas"]["DynamicsIn"];
@@ -209,6 +214,7 @@ export interface components {
             /** Modes */
             modes: components["schemas"]["ModeOut"][];
             time_history: components["schemas"]["TimeHistoryOut"] | null;
+            seismic: components["schemas"]["SeismicOut"] | null;
             /** Checks */
             checks: components["schemas"]["CheckOut"][];
             summary: components["schemas"]["SummaryOut"];
@@ -217,12 +223,14 @@ export interface components {
         CatalogOut: {
             /** Soils */
             soils: components["schemas"]["SoilOut"][];
-            /** Exposures */
-            exposures: components["schemas"]["ExposureOut"][];
             /** Records */
             records: components["schemas"]["RecordOut"][];
-            /** Intensities */
-            intensities: components["schemas"]["IntensityOut"][];
+            /** Zones */
+            zones: components["schemas"]["ZoneOut"][];
+            /** Uses */
+            uses: components["schemas"]["UseOut"][];
+            /** Systems */
+            systems: components["schemas"]["SystemOut"][];
         };
         /** CheckOut */
         CheckOut: {
@@ -267,7 +275,7 @@ export interface components {
             /** @default {
              *       "enabled": true,
              *       "record": "tabas_fn",
-             *       "scale": 0.3,
+             *       "scale": 1,
              *       "duration": 20,
              *       "damping": 0.05
              *     } */
@@ -320,15 +328,6 @@ export interface components {
             /** Overridden */
             overridden: boolean;
         };
-        /** ExposureOut */
-        ExposureOut: {
-            /** Key */
-            key: string;
-            /** Label */
-            label: string;
-            /** Alpha */
-            alpha: number;
-        };
         /** Footing3DOut */
         Footing3DOut: {
             /** Node Id */
@@ -378,20 +377,20 @@ export interface components {
         FoundationIn: {
             /**
              * Soil
-             * @default medium
+             * @default stiff
              * @enum {string}
              */
             soil: "rigid" | "rock" | "stiff" | "medium" | "soft";
             /**
              * Footing Width
              * @description B, en el plano del pórtico [m]
-             * @default 2
+             * @default 2.5
              */
             footing_width: number;
             /**
              * Footing Length
              * @description L, perpendicular al pórtico [m]
-             * @default 2
+             * @default 2.5
              */
             footing_length: number;
         };
@@ -483,25 +482,26 @@ export interface components {
             /** Solver Version */
             solver_version: string;
         };
-        /** IntensityOut */
-        IntensityOut: {
-            /** Mmi */
-            mmi: number;
-            /** Roman */
-            roman: string;
-            /** Label */
-            label: string;
-            /** Pga */
-            pga: number;
-        };
         /** Loads3DIn */
         Loads3DIn: {
             /**
-             * Floor
-             * @description carga de losa [kPa]
-             * @default 5
+             * Use
+             * @description uso: fija U (E.030) y la sobrecarga por defecto (E.020)
+             * @default vivienda
+             * @enum {string}
              */
-            floor: number;
+            use: "vivienda" | "oficinas" | "comercio" | "educacion";
+            /**
+             * Dead
+             * @description carga muerta de losa CM [kPa]
+             * @default 4
+             */
+            dead: number;
+            /**
+             * Live
+             * @description carga viva CV [kPa]; vacío = la de la E.020 para el uso
+             */
+            live?: number | null;
             /**
              * Mass Eccentricity
              * @description centro de masa desplazado en X [fracción]
@@ -522,47 +522,57 @@ export interface components {
             direction: "x" | "y";
             /**
              * Wind Speed
-             * @description [m/s]
-             * @default 35
+             * @description velocidad de diseño a 10 m [km/h] (E.020)
+             * @default 75
              */
             wind_speed: number;
-            /**
-             * Exposure
-             * @default suburban
-             * @enum {string}
-             */
-            exposure: "open" | "suburban" | "urban";
-            /**
-             * Cs
-             * @description coeficiente sísmico
-             * @default 0.12
-             */
-            cs: number;
+            /** @default {
+             *       "zone": 4,
+             *       "system": "porticos"
+             *     } */
+            seismic: components["schemas"]["SeismicIn"];
         };
         /** LoadsIn */
         LoadsIn: {
             /**
-             * Gravity
-             * @description carga uniforme sobre vigas [kN/m]
-             * @default 25
+             * Use
+             * @description uso: fija U (E.030) y la sobrecarga por defecto (E.020)
+             * @default vivienda
+             * @enum {string}
              */
-            gravity: number;
+            use: "vivienda" | "oficinas" | "comercio" | "educacion";
+            /**
+             * Dead
+             * @description carga muerta de losa CM [kPa]
+             * @default 4
+             */
+            dead: number;
+            /**
+             * Live
+             * @description carga viva CV [kPa]; vacío = la de la E.020 para el uso
+             */
+            live?: number | null;
+            /**
+             * Tributary Width
+             * @description ancho tributario del pórtico [m]
+             * @default 5
+             */
+            tributary_width: number;
             /**
              * Lateral
-             * @default wind
+             * @default seismic
              * @enum {string}
              */
             lateral: "wind" | "seismic" | "none";
             /** @default {
-             *       "speed": 35,
-             *       "exposure": "suburban",
-             *       "facade_width": 6
+             *       "speed": 75
              *     } */
             wind: components["schemas"]["WindIn"];
             /** @default {
-             *       "cs": 0.15
+             *       "zone": 4,
+             *       "system": "porticos"
              *     } */
-            seismic: components["schemas"]["SeismicStaticIn"];
+            seismic: components["schemas"]["SeismicIn"];
         };
         /** MaterialIn */
         MaterialIn: {
@@ -743,26 +753,26 @@ export interface components {
         /** Sections3DIn */
         Sections3DIn: {
             /** @default {
-             *       "b": 0.5,
-             *       "h": 0.5
+             *       "b": 0.55,
+             *       "h": 0.55
              *     } */
             column: components["schemas"]["SectionIn"];
             /** @default {
              *       "b": 0.3,
-             *       "h": 0.55
+             *       "h": 0.6
              *     } */
             beam: components["schemas"]["SectionIn"];
         };
         /** SectionsIn */
         SectionsIn: {
             /** @default {
-             *       "b": 0.4,
-             *       "h": 0.4
+             *       "b": 0.6,
+             *       "h": 0.6
              *     } */
             column: components["schemas"]["SectionIn"];
             /** @default {
              *       "b": 0.3,
-             *       "h": 0.5
+             *       "h": 0.6
              *     } */
             beam: components["schemas"]["SectionIn"];
             /**
@@ -773,14 +783,75 @@ export interface components {
                 [key: string]: components["schemas"]["SectionIn"];
             };
         };
-        /** SeismicStaticIn */
-        SeismicStaticIn: {
+        /**
+         * SeismicIn
+         * @description Parámetros de la E.030. El perfil de suelo S0–S3 sale del suelo elegido en cimentación.
+         */
+        SeismicIn: {
             /**
-             * Cs
-             * @description coeficiente sísmico
-             * @default 0.15
+             * Zone
+             * @description zona sísmica (Tabla N° 1)
+             * @default 4
+             * @enum {integer}
              */
-            cs: number;
+            zone: 1 | 2 | 3 | 4;
+            /**
+             * System
+             * @description sistema estructural de concreto armado (Tabla N° 7)
+             * @default porticos
+             * @enum {string}
+             */
+            system: "porticos" | "dual" | "muros" | "mdl";
+        };
+        /**
+         * SeismicOut
+         * @description Parámetros y resultado del análisis estático equivalente de la E.030.
+         */
+        SeismicOut: {
+            /** Zone */
+            zone: number;
+            /** Z */
+            Z: number;
+            /** Profile */
+            profile: string;
+            /** Profile Label */
+            profile_label: string;
+            /** S */
+            S: number;
+            /** Tp */
+            TP: number;
+            /** Tl */
+            TL: number;
+            /** Use */
+            use: string;
+            /** Category */
+            category: string;
+            /** U */
+            U: number;
+            /** System */
+            system: string;
+            /** R0 */
+            R0: number;
+            /** Ip */
+            Ip: number;
+            /** R */
+            R: number;
+            /** T */
+            T: number;
+            /** C */
+            C: number;
+            /** K */
+            k: number;
+            /** Coefficient */
+            coefficient: number;
+            /** Weight */
+            weight: number;
+            /** Base Shear */
+            base_shear: number;
+            /** Inelastic Factor */
+            inelastic_factor: number;
+            /** Direction */
+            direction?: ("x" | "y") | null;
         };
         /** SoilOut */
         SoilOut: {
@@ -790,6 +861,8 @@ export interface components {
             name: string;
             /** Color */
             color: string;
+            /** Profile */
+            profile: string;
             /** Shear Modulus */
             shear_modulus: number | null;
             /** Allowable Bearing */
@@ -861,6 +934,8 @@ export interface components {
             center: number;
             /** Max Edge */
             max_edge: number;
+            /** Min Edge */
+            min_edge: number;
             /** Rotation */
             rotation: number;
             /** Torsion Ratio */
@@ -883,6 +958,8 @@ export interface components {
             roof_displacement_mm: number;
             /** Max Drift */
             max_drift: number;
+            /** Drift Factor */
+            drift_factor: number;
             /** Torsion Ratio */
             torsion_ratio: number;
             /** Base Shear */
@@ -904,6 +981,8 @@ export interface components {
             roof_displacement_mm: number;
             /** Max Drift */
             max_drift: number;
+            /** Drift Factor */
+            drift_factor: number;
             /** Base Shear */
             base_shear: number;
             /** Total Weight */
@@ -916,6 +995,15 @@ export interface components {
             fundamental_period: number | null;
             /** Solver Version */
             solver_version: string;
+        };
+        /** SystemOut */
+        SystemOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** R0 */
+            R0: number;
         };
         /** TimeHistory3DIn */
         TimeHistory3DIn: {
@@ -931,14 +1019,10 @@ export interface components {
             record: string;
             /**
              * Scale
-             * @default 0.3
+             * @description factor adicional sobre el escalamiento al espectro E.030
+             * @default 1
              */
             scale: number;
-            /**
-             * Pga
-             * @description PGA objetivo [g]; si se indica, reemplaza a scale
-             */
-            pga?: number | null;
             /**
              * Duration
              * @description [s]
@@ -966,6 +1050,10 @@ export interface components {
             record_name: string;
             /** Pga */
             pga: number;
+            /** Record Scale */
+            record_scale: number;
+            /** Target Sa */
+            target_sa: number;
             /**
              * Direction
              * @enum {string}
@@ -1006,14 +1094,10 @@ export interface components {
             record: string;
             /**
              * Scale
-             * @default 0.3
+             * @description factor adicional sobre el escalamiento al espectro E.030
+             * @default 1
              */
             scale: number;
-            /**
-             * Pga
-             * @description PGA objetivo [g]; si se indica, reemplaza a scale
-             */
-            pga?: number | null;
             /**
              * Duration
              * @description [s]
@@ -1035,6 +1119,10 @@ export interface components {
             record_name: string;
             /** Pga */
             pga: number;
+            /** Record Scale */
+            record_scale: number;
+            /** Target Sa */
+            target_sa: number;
             /** Frame Dt */
             frame_dt: number;
             /** Node Ids */
@@ -1054,6 +1142,21 @@ export interface components {
             /** Max Base Shear */
             max_base_shear: number;
         };
+        /** UseOut */
+        UseOut: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Category */
+            category: string;
+            /** U */
+            U: number;
+            /** Live */
+            live: number;
+            /** Live Fraction */
+            live_fraction: number;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -1071,22 +1174,17 @@ export interface components {
         WindIn: {
             /**
              * Speed
-             * @description velocidad básica [m/s]
-             * @default 35
+             * @description velocidad de diseño a 10 m [km/h], mínimo 75 (E.020)
+             * @default 75
              */
             speed: number;
-            /**
-             * Exposure
-             * @default suburban
-             * @enum {string}
-             */
-            exposure: "open" | "suburban" | "urban";
-            /**
-             * Facade Width
-             * @description ancho tributario de fachada [m]
-             * @default 6
-             */
-            facade_width: number;
+        };
+        /** ZoneOut */
+        ZoneOut: {
+            /** Zone */
+            zone: number;
+            /** Z */
+            Z: number;
         };
     };
     responses: never;

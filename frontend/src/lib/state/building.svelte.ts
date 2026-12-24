@@ -11,17 +11,20 @@ export type BuildingForm = Omit<Required<AnalysisRequest>, 'sections'> & {
 export const defaultForm = (): BuildingForm => ({
 	geometry: { stories: 4, bays: 3, span: 6, story_height: 3, first_story_height: 3.5 },
 	material: { fc: 28 },
-	sections: { column: { b: 0.4, h: 0.4 }, beam: { b: 0.3, h: 0.5 } },
+	sections: { column: { b: 0.6, h: 0.6 }, beam: { b: 0.3, h: 0.6 } },
 	loads: {
-		gravity: 25,
-		lateral: 'wind',
-		wind: { speed: 35, exposure: 'suburban', facade_width: 6 },
-		seismic: { cs: 0.15 }
+		use: 'vivienda',
+		dead: 4,
+		live: 2,
+		tributary_width: 5,
+		lateral: 'seismic',
+		wind: { speed: 75 },
+		seismic: { zone: 4, system: 'porticos' }
 	},
-	foundation: { soil: 'medium', footing_width: 2, footing_length: 2 },
+	foundation: { soil: 'stiff', footing_width: 2.5, footing_length: 2.5 },
 	dynamics: {
 		modes: 3,
-		time_history: { enabled: true, record: 'tabas_fn', scale: 0.3, pga: 0.27, duration: 20, damping: 0.05 }
+		time_history: { enabled: true, record: 'tabas_fn', scale: 1, duration: 20, damping: 0.05 }
 	}
 });
 

@@ -31,4 +31,4 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "N"]
-ignore = ["N806"]  # notación de ingeniería: E, G, I, L
+ignore = ["N802", "N803", "N806"]  # notación de ingeniería y de la E.030: E, G, Z, U, C, S, R, T, Ip

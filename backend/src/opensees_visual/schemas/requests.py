@@ -5,7 +5,8 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 SoilKey = Literal["rigid", "rock", "stiff", "medium", "soft"]
-ExposureKey = Literal["open", "suburban", "urban"]
+UseKey = Literal["vivienda", "oficinas", "comercio", "educacion"]
+SystemKey = Literal["porticos", "dual", "muros", "mdl"]
 LateralKind = Literal["wind", "seismic", "none"]
 
 
@@ -31,39 +32,42 @@ class MaterialIn(_In):
 
 
 class SectionsIn(_In):
-    column: SectionIn = SectionIn(b=0.40, h=0.40)
-    beam: SectionIn = SectionIn(b=0.30, h=0.50)
+    column: SectionIn = SectionIn(b=0.60, h=0.60)
+    beam: SectionIn = SectionIn(b=0.30, h=0.60)
     overrides: dict[int, SectionIn] = Field(default_factory=dict, description="sección por id de elemento")
 
 
 class WindIn(_In):
-    speed: float = Field(35.0, ge=0, le=90, description="velocidad básica [m/s]")
-    exposure: ExposureKey = "suburban"
-    facade_width: float = Field(6.0, gt=0, le=40, description="ancho tributario de fachada [m]")
+    speed: float = Field(75.0, ge=75, le=250, description="velocidad de diseño a 10 m [km/h], mínimo 75 (E.020)")
 
 
-class SeismicStaticIn(_In):
-    cs: float = Field(0.15, ge=0, le=1.5, description="coeficiente sísmico")
+class SeismicIn(_In):
+    """Parámetros de la E.030. El perfil de suelo S0–S3 sale del suelo elegido en cimentación."""
+
+    zone: Literal[1, 2, 3, 4] = Field(4, description="zona sísmica (Tabla N° 1)")
+    system: SystemKey = Field("porticos", description="sistema estructural de concreto armado (Tabla N° 7)")
 
 
 class LoadsIn(_In):
-    gravity: float = Field(25.0, ge=0, le=200, description="carga uniforme sobre vigas [kN/m]")
-    lateral: LateralKind = "wind"
+    use: UseKey = Field("vivienda", description="uso: fija U (E.030) y la sobrecarga por defecto (E.020)")
+    dead: float = Field(4.0, ge=0, le=30, description="carga muerta de losa CM [kPa]")
+    live: float | None = Field(None, ge=0, le=30, description="carga viva CV [kPa]; vacío = la de la E.020 para el uso")
+    tributary_width: float = Field(5.0, gt=0, le=20, description="ancho tributario del pórtico [m]")
+    lateral: LateralKind = "seismic"
     wind: WindIn = WindIn()
-    seismic: SeismicStaticIn = SeismicStaticIn()
+    seismic: SeismicIn = SeismicIn()
 
 
 class FoundationIn(_In):
-    soil: SoilKey = "medium"
-    footing_width: float = Field(2.0, ge=0.5, le=10, description="B, en el plano del pórtico [m]")
-    footing_length: float = Field(2.0, ge=0.5, le=10, description="L, perpendicular al pórtico [m]")
+    soil: SoilKey = "stiff"
+    footing_width: float = Field(2.5, ge=0.5, le=10, description="B, en el plano del pórtico [m]")
+    footing_length: float = Field(2.5, ge=0.5, le=10, description="L, perpendicular al pórtico [m]")
 
 
 class TimeHistoryIn(_In):
     enabled: bool = True
     record: str = "tabas_fn"
-    scale: float = Field(0.3, gt=0, le=3)
-    pga: float | None = Field(None, gt=0, le=2, description="PGA objetivo [g]; si se indica, reemplaza a scale")
+    scale: float = Field(1.0, gt=0, le=3, description="factor adicional sobre el escalamiento al espectro E.030")
     duration: float = Field(20.0, gt=0, le=60, description="[s]")
     damping: float = Field(0.05, ge=0, le=0.3, description="ξ de Rayleigh")
 

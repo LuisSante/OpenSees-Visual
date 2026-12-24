@@ -24,7 +24,10 @@ export type SummaryOut = S['SummaryOut'];
 export type ElementKind = ElementOut['kind'];
 export type LateralKind = NonNullable<NonNullable<AnalysisRequest['loads']>['lateral']>;
 export type SoilKey = NonNullable<NonNullable<AnalysisRequest['foundation']>['soil']>;
-export type ExposureKey = NonNullable<NonNullable<NonNullable<AnalysisRequest['loads']>['wind']>['exposure']>;
+export type UseKey = NonNullable<NonNullable<AnalysisRequest['loads']>['use']>;
+export type SystemKey = NonNullable<NonNullable<NonNullable<AnalysisRequest['loads']>['seismic']>['system']>;
+export type ZoneKey = NonNullable<NonNullable<NonNullable<AnalysisRequest['loads']>['seismic']>['zone']>;
+export type SeismicOut = S['SeismicOut'];
 export type CheckStatus = CheckOut['status'];
 
 // Prototipo 3D

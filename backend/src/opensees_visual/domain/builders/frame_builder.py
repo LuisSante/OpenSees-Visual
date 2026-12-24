@@ -28,7 +28,8 @@ class BuildingSpec:
     concrete: Concrete
     column_section: RectangularSection
     beam_section: RectangularSection
-    gravity_load: float = 0.0
+    gravity_load: float = 0.0  # carga de servicio sobre vigas, CM + CV [kN/m]
+    mass_load: float | None = None  # peso sísmico sobre vigas, CM + %CV (E.030 art. 26) [kN/m]
     section_overrides: Mapping[int, RectangularSection] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
@@ -116,7 +117,7 @@ class FrameBuilder:
         return tuple(elements)
 
     def _masses(self, spec: BuildingSpec) -> tuple[NodalMass, ...]:
-        load = spec.gravity_load or FALLBACK_MASS_LOAD
+        load = (spec.mass_load if spec.mass_load is not None else spec.gravity_load) or FALLBACK_MASS_LOAD
         masses = []
         for level in range(1, spec.stories + 1):
             for axis in range(spec.bays + 1):

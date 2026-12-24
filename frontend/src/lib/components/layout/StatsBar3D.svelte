@@ -27,13 +27,15 @@
 			value={fixed(r.summary.max_drift * 100, 3)}
 			unit="%"
 			status={drift?.status}
-			detail={drift?.limit ? `límite ${fixed(drift.limit * 100, 2)} % · en esquinas` : 'sin carga lateral'}
+			detail={drift?.limit
+				? `límite ${fixed(drift.limit * 100, 2)} %${r.summary.drift_factor > 1 ? ` · inelástica ×${fixed(r.summary.drift_factor, 2)}` : ''} · esquinas`
+				: 'sin carga lateral'}
 		/>
 		<StatCard
 			label="Torsión"
 			value={fixed(r.summary.torsion_ratio, 2)}
 			status={torsion?.status}
-			detail="Δmáx / Δcentro · irregular si > 1.2"
+			detail="Δmáx / Δprom · {torsion?.detail || 'irregular si > 1.3'}"
 		/>
 		<StatCard
 			label="Utilización máxima"

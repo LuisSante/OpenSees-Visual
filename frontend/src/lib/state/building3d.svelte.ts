@@ -1,5 +1,5 @@
 /** Formulario del prototipo 3D. Los valores por defecto coinciden con los del backend. */
-import type { Analysis3DRequest, Direction, ExposureKey, LateralKind, SoilKey } from '$lib/api/types';
+import type { Analysis3DRequest, Direction, LateralKind, SoilKey, SystemKey, UseKey, ZoneKey } from '$lib/api/types';
 
 export function default3DForm() {
 	return {
@@ -13,23 +13,23 @@ export function default3DForm() {
 			first_story_height: 3.5
 		},
 		material: { fc: 28 },
-		sections: { column: { b: 0.5, h: 0.5 }, beam: { b: 0.3, h: 0.55 } },
+		sections: { column: { b: 0.55, h: 0.55 }, beam: { b: 0.3, h: 0.6 } },
 		loads: {
-			floor: 5,
+			use: 'vivienda' as UseKey,
+			dead: 4,
+			live: 2,
 			mass_eccentricity: 0,
 			lateral: 'seismic' as LateralKind,
 			direction: 'y' as Direction,
-			wind_speed: 35,
-			exposure: 'suburban' as ExposureKey,
-			cs: 0.12
+			wind_speed: 75,
+			seismic: { zone: 4 as ZoneKey, system: 'porticos' as SystemKey }
 		},
 		foundation: { soil: 'stiff' as SoilKey, footing_width: 2.5, footing_length: 2.5 },
 		modes: 6,
 		time_history: {
 			enabled: true,
 			record: 'tabas_fn',
-			scale: 0.3,
-			pga: 0.27,
+			scale: 1,
 			duration: 20,
 			damping: 0.05,
 			direction: 'y' as Direction

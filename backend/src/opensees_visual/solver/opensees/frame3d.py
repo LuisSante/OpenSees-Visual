@@ -98,6 +98,10 @@ class Frame3DWriter:
             # una fuerza en el centro geométrico equivale a la misma fuerza en el maestro más un momento torsor
             ex, ey = (0.0, 0.0) if lateral.at_mass_center else (cx - d.x, cy - d.y)
             if lateral.direction == "x":
+                ey += lateral.accidental
+            else:
+                ex += lateral.accidental
+            if lateral.direction == "x":
                 ops.load(d.node_id, f.force, 0.0, 0.0, 0.0, 0.0, -ey * f.force)
             else:
                 ops.load(d.node_id, 0.0, f.force, 0.0, 0.0, 0.0, ex * f.force)

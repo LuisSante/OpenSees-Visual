@@ -1,14 +1,15 @@
 <script lang="ts">
 	import CircleAlert from '@lucide/svelte/icons/circle-alert';
-	import type { Direction, ExposureKey, LateralKind } from '$lib/api/types';
+	import type { Direction, LateralKind } from '$lib/api/types';
 	import NumberField from '$lib/components/form/NumberField.svelte';
 	import PairField from '$lib/components/form/PairField.svelte';
 	import Panel from '$lib/components/form/Panel.svelte';
 	import SegmentedField from '$lib/components/form/SegmentedField.svelte';
-	import SelectField from '$lib/components/form/SelectField.svelte';
 	import SoilPicker from '$lib/components/form/SoilPicker.svelte';
 	import SwitchField from '$lib/components/form/SwitchField.svelte';
-	import IntensityField from '$lib/components/form/IntensityField.svelte';
+	import SeismicFields from '$lib/components/form/SeismicFields.svelte';
+	import UseLoadsFields from '$lib/components/form/UseLoadsFields.svelte';
+	import SeismicSummary from './SeismicSummary.svelte';
 	import * as Accordion from '$lib/components/ui/accordion';
 	import * as Alert from '$lib/components/ui/alert';
 	import { Button } from '$lib/components/ui/button';
@@ -39,12 +40,6 @@
 		{ value: 'x', label: 'X' },
 		{ value: 'y', label: 'Y' }
 	];
-	const exposures = $derived(
-		(analysis.catalog?.exposures ?? [{ key: 'suburban', label: 'Suburbano' }]).map((e) => ({
-			value: e.key as ExposureKey,
-			label: e.label
-		}))
-	);
 	const soils = $derived(analysis.catalog?.soils ?? []);
 	const soilName = $derived(soils.find((s) => s.key === f.foundation.soil)?.name.split(' (')[0] ?? '');
 	const status = $derived(
@@ -98,21 +93,15 @@
 				<Field.Description class="text-xs">En columnas, h va en X; en vigas, h es el peralte.</Field.Description>
 			</Panel>
 
-			<Panel
-				value="loads"
-				title="Cargas"
-				aside="{l.floor} kPa · {l.lateral === 'none' ? 'sin lateral' : `en ${l.direction.toUpperCase()}`}"
-			>
-				<NumberField label="Carga de losa" unit="kPa" bind:value={l.floor} step={0.5} />
+			<Panel value="loads" title="Cargas (E.020 · E.030)" aside="CM {l.dead} · CV {l.live} kPa">
+				<UseLoadsFields bind:use={l.use} bind:dead={l.dead} bind:live={l.live} />
+				<SeismicFields bind:zone={l.seismic.zone} bind:system={l.seismic.system} />
 				<SegmentedField label="Carga lateral" bind:value={l.lateral} options={lateralOptions} />
 				{#if l.lateral !== 'none'}
 					<SegmentedField label="Dirección" bind:value={l.direction} options={directionOptions} />
 				{/if}
 				{#if l.lateral === 'wind'}
-					<NumberField label="Velocidad del viento" unit="m/s" bind:value={l.wind_speed} step={5} />
-					<SelectField label="Terreno" bind:value={l.exposure} options={exposures} />
-				{:else if l.lateral === 'seismic'}
-					<NumberField label="Coeficiente sísmico Cs" bind:value={l.cs} step={0.02} />
+					<NumberField label="Velocidad (E.020)" unit="km/h" bind:value={l.wind_speed} step={5} min={75} />
 				{/if}
 				<Field.Field class="gap-1.5">
 					<div class="flex items-center justify-between">
@@ -123,9 +112,13 @@
 					</div>
 					<Slider id="ecc" type="single" bind:value={l.mass_eccentricity} min={-0.3} max={0.3} step={0.05} />
 					<Field.Description class="text-xs">
-						Desplaza el centro de masa en X: con la carga en Y aparece torsión.
+						Desplaza el centro de masa en X: con la carga en Y aparece torsión. Al sismo estático se le suma la
+						excentricidad accidental del 5 % (E.030).
 					</Field.Description>
 				</Field.Field>
+				{#if l.lateral === 'seismic' && analysis3d.result?.seismic}
+					<SeismicSummary s={analysis3d.result.seismic} />
+				{/if}
 			</Panel>
 
 			<Panel value="foundation" title="Suelo y cimientos" aside={soilName}>
@@ -152,10 +145,13 @@
 						bind:value={f.time_history.direction}
 						options={directionOptions}
 					/>
-					<IntensityField bind:pga={f.time_history.pga} />
+					<NumberField label="Factor sobre el espectro" unit="×" bind:value={f.time_history.scale} step={0.1} />
 					<NumberField label="Duración" unit="s" bind:value={f.time_history.duration} step={5} />
 					<NumberField label="Amortiguamiento ξ" bind:value={f.time_history.damping} step={0.01} />
-					<Field.Description class="text-xs">Con excentricidad de masa, el edificio también gira.</Field.Description>
+					<Field.Description class="text-xs">
+						Registro escalado al espectro elástico de la E.030 (R = 1) entre 0.2·T y 1.5·T. Con excentricidad de masa,
+						el edificio también gira.
+					</Field.Description>
 				{/if}
 			</Panel>
 		</Accordion.Root>

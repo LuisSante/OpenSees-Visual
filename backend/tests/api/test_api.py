@@ -45,7 +45,7 @@ def test_analysis_contract(client):
     r = client.post("/api/v1/analyses", json=NO_TH)
     assert r.status_code == 200
     body = r.json()
-    assert set(body) == {"model", "static", "modes", "time_history", "checks", "summary"}
+    assert set(body) == {"model", "static", "modes", "time_history", "seismic", "checks", "summary"}
     assert len(body["model"]["elements"]) == 28 and body["time_history"] is None
     assert {c["key"] for c in body["checks"]} == {"drift", "stress", "bearing"}
 
@@ -67,4 +67,7 @@ def test_domain_error_maps_to_422(client):
 def test_catalog(client):
     body = client.get("/api/v1/catalog").json()
     assert {s["key"] for s in body["soils"]} == {"rigid", "rock", "stiff", "medium", "soft"}
+    assert {s["profile"] for s in body["soils"]} == {"S0", "S1", "S2", "S3"}
+    assert [z["Z"] for z in body["zones"]] == [0.10, 0.25, 0.35, 0.45]
+    assert {u["key"]: u["U"] for u in body["uses"]}["educacion"] == 1.5
     assert body["records"][0]["key"] == "tabas_fn"

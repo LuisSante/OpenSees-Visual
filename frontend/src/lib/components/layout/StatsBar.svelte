@@ -25,7 +25,9 @@
 			value={fixed(r.summary.max_drift * 100, 3)}
 			unit="%"
 			status={drift?.status}
-			detail={drift?.limit ? `límite ${fixed(drift.limit * 100, 2)} %` : 'sin carga lateral'}
+			detail={drift?.limit
+				? `límite ${fixed(drift.limit * 100, 2)} %${r.summary.drift_factor > 1 ? ` · inelástica ×${fixed(r.summary.drift_factor, 2)}` : ' · referencial'}`
+				: 'sin carga lateral'}
 		/>
 		<StatCard
 			label="Utilización máxima"
@@ -46,7 +48,7 @@
 			value={fixed(r.summary.fundamental_period ?? NaN, 3)}
 			unit="s"
 			detail={r.time_history
-				? `sismo: techo máx ${fixed(r.time_history.max_roof_displacement_mm)} mm`
+				? `sismo E.030: techo máx ${fixed(r.time_history.max_roof_displacement_mm)} mm`
 				: `peso ${fixed(r.summary.total_weight, 0)} kN`}
 		/>
 	{:else}

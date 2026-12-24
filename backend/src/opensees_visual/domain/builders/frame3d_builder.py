@@ -30,7 +30,8 @@ class Building3DSpec:
     concrete: Concrete
     column_section: RectangularSection
     beam_section: RectangularSection
-    floor_load: float = 0.0  # [kPa]
+    floor_load: float = 0.0  # carga de servicio de losa, CM + CV [kPa]
+    mass_load: float | None = None  # peso sísmico de losa, CM + %CV (E.030 art. 26) [kPa]
     mass_eccentricity: float = 0.0  # desplazamiento del centro de masa en X, fracción de la planta
 
     def __post_init__(self) -> None:
@@ -115,7 +116,8 @@ class Frame3DBuilder:
 
     def _diaphragms(self, spec: Building3DSpec, elevations: tuple[float, ...]) -> tuple[Diaphragm, ...]:
         lx, ly = spec.bays_x * spec.span_x, spec.bays_y * spec.span_y
-        mass = spec.floor_load * lx * ly / GRAVITY
+        load = spec.mass_load if spec.mass_load is not None else spec.floor_load
+        mass = load * lx * ly / GRAVITY
         inertia = mass * (lx**2 + ly**2) / 12
         x = lx / 2 + spec.mass_eccentricity * lx
         return tuple(

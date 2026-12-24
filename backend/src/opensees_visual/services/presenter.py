@@ -25,10 +25,14 @@ class AnalysisBundle:
     members: list[MemberResponse]
     footings: list[FootingResponse]
     drifts: list[float]
+    drift_factor: float
     modal: ModalResult
     n_modes_requested: int
     time_history: TimeHistoryResult | None
     motion: GroundMotion | None
+    record_scale: float
+    target_sa: float
+    seismic: r.SeismicOut | None
     checks: list[CheckResult]
     solver_version: str
 
@@ -39,6 +43,7 @@ def present(b: AnalysisBundle) -> r.AnalysisResponse:
         static=_static(b),
         modes=_modes(b),
         time_history=_time_history(b),
+        seismic=b.seismic,
         checks=[
             r.CheckOut(
                 key=c.key,
@@ -60,6 +65,7 @@ def _soil(s: SoilProfile) -> r.SoilOut:
         key=s.key,
         name=s.name,
         color=s.color,
+        profile=s.profile,
         shear_modulus=s.shear_modulus_kpa,
         allowable_bearing=s.allowable_bearing_kpa,
     )
@@ -144,6 +150,8 @@ def _time_history(b: AnalysisBundle) -> r.TimeHistoryOut | None:
         record_key=m.key,
         record_name=m.name,
         pga=th.pga,
+        record_scale=b.record_scale,
+        target_sa=b.target_sa,
         frame_dt=th.times[1] - th.times[0] if len(th.times) > 1 else m.dt,
         node_ids=list(th.node_ids),
         times=th.times,
@@ -159,7 +167,8 @@ def _time_history(b: AnalysisBundle) -> r.TimeHistoryOut | None:
 def _summary(b: AnalysisBundle) -> r.SummaryOut:
     return r.SummaryOut(
         roof_displacement_mm=1000 * b.static.displacements[b.frame.roof_node.id][0],
-        max_drift=max((abs(d) for d in b.drifts), default=0.0),
+        max_drift=b.drift_factor * max((abs(d) for d in b.drifts), default=0.0),
+        drift_factor=b.drift_factor,
         base_shear=sum(s.force for s in b.story_forces),
         total_weight=sum(fr.axial for fr in b.footings),
         max_utilization=max(m.utilization for m in b.members),

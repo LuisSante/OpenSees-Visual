@@ -2,10 +2,10 @@
 
 from opensees_visual.domain.builders import Building3DSpec, Frame3DBuilder
 from opensees_visual.domain.checks import DEFAULT_CHECKS, CheckContext, CheckResult
-from opensees_visual.domain.checks.base import status_for
-from opensees_visual.domain.loads.intensity import record_scale
+from opensees_visual.domain.checks.base import CheckStatus
 from opensees_visual.domain.loads.lateral3d import LateralCase3D, no_lateral, seismic_case, wind_case
 from opensees_visual.domain.model import Concrete, Footing, Frame3D
+from opensees_visual.domain.norms import e030
 from opensees_visual.domain.postprocessing.response3d import (
     footing_responses_3d,
     member_responses_3d,
@@ -20,9 +20,8 @@ from opensees_visual.schemas.requests3d import Analysis3DRequest
 from opensees_visual.schemas.responses import CheckOut, FootingGeometryOut, SoilOut
 from opensees_visual.solver import Frame3DSolver, TimeHistoryRequest
 
+from . import norms
 from .mappers import to_section
-
-TORSION_LIMIT = 1.4  # Δmáx/Δcentro: irregularidad torsional extrema (ASCE 7, tabla 12.3-1)
 
 
 class Analysis3DService:
@@ -34,6 +33,8 @@ class Analysis3DService:
 
     def analyze(self, req: Analysis3DRequest) -> r.Analysis3DResponse:
         g, ld = req.geometry, req.loads
+        live = norms.live_load(ld.use, ld.live)
+        mass_load = norms.seismic_weight_load(ld.use, ld.dead, live)
         frame = self.builder.build(
             Building3DSpec(
                 stories=g.stories,
@@ -46,29 +47,46 @@ class Analysis3DService:
                 concrete=Concrete(req.material.fc),
                 column_section=to_section(req.sections.column),
                 beam_section=to_section(req.sections.beam),
-                floor_load=ld.floor,
+                floor_load=ld.dead + live,
+                mass_load=mass_load,
                 mass_eccentricity=ld.mass_eccentricity,
             )
         )
         soil = get_soil(req.foundation.soil)
         footing = Footing(req.foundation.footing_width, req.foundation.footing_length)
         springs = springs_3d(footing, soil)
-        case = self._lateral(frame, req)
+        params = norms.seismic_parameters(ld.seismic, ld.use, soil)
 
-        static = self.solver.run_static_3d(frame, springs, case)
+        # modal primero: la E.030 usa el periodo fundamental en la dirección de análisis
         modal = self.solver.run_modal_3d(frame, springs, req.modes)
+        floor_weight = mass_load * frame.length_x * frame.length_y
+        sign = -1.0 if ld.mass_eccentricity < 0 else 1.0  # la accidental suma a la excentricidad de masa
+        case = self._lateral(frame, req, params, self._period(modal.modes, ld.direction), floor_weight, 1.0, sign)
+        static = self.solver.run_static_3d(frame, springs, case)
+        drifts = story_drifts_3d(frame, static, case.direction)
+
+        # irregularidad torsional (Tabla N° 9): si la hay, R = R0·Ip y se repite el análisis
+        torsion_cls = "regular"
+        if case.design:
+            factor = case.design.inelastic_factor
+            ratio = max(d.torsion_ratio for d in drifts)
+            torsion_cls = e030.torsion_class(ratio, factor * max(d.max_edge for d in drifts), case.drift_limit)
+            if torsion_cls != "regular":
+                Ip = e030.TORSION_IP[torsion_cls]
+                case = self._lateral(frame, req, params, case.design.T, floor_weight, Ip, sign)
+                static = self.solver.run_static_3d(frame, springs, case)
+                drifts = story_drifts_3d(frame, static, case.direction)
+        drift_factor = case.design.inelastic_factor if case.design else 1.0
+
         th_cfg, time_history = req.time_history, None
         if th_cfg.enabled:
             motion = self.records.get(th_cfg.record)
+            T_dir = self._period(modal.modes, th_cfg.direction)
+            scale, target = norms.record_scale(motion, th_cfg.duration, params, T_dir, th_cfg.scale)
             th = self.solver.run_time_history_3d(
                 frame,
                 springs,
-                TimeHistoryRequest(
-                    motion=motion,
-                    scale=record_scale(motion.pga, th_cfg.scale, th_cfg.pga),
-                    duration=th_cfg.duration,
-                    damping_ratio=th_cfg.damping,
-                ),
+                TimeHistoryRequest(motion=motion, scale=scale, duration=th_cfg.duration, damping_ratio=th_cfg.damping),
                 omegas=(modal.modes[0].omega, modal.modes[1].omega),
                 direction=th_cfg.direction,
             )
@@ -79,6 +97,8 @@ class Analysis3DService:
                 record_key=motion.key,
                 record_name=motion.name,
                 pga=th.pga,
+                record_scale=scale,
+                target_sa=target,
                 direction=th_cfg.direction,
                 levels=list(th.levels),
                 times=th.times,
@@ -93,10 +113,9 @@ class Analysis3DService:
             )
         members = member_responses_3d(frame, static)
         footings = footing_responses_3d(frame, static, footing, soil)
-        drifts = story_drifts_3d(frame, static, case.direction)
 
         ctx = CheckContext(
-            drifts=[d.max_edge for d in drifts],
+            drifts=[drift_factor * d.max_edge for d in drifts],
             drift_limit=case.drift_limit,
             members=members,  # type: ignore[arg-type]  # mismos campos que MemberResponse
             footings=footings,  # type: ignore[arg-type]
@@ -104,16 +123,7 @@ class Analysis3DService:
         )
         torsion = max((d.torsion_ratio for d in drifts), default=1.0) if case.forces else 1.0
         checks = [c.evaluate(ctx) for c in DEFAULT_CHECKS]
-        checks.append(
-            CheckResult(
-                "torsion",
-                "Irregularidad torsional (Δmáx / Δcentro)",
-                torsion,
-                TORSION_LIMIT if case.forces else None,
-                "",
-                status_for(torsion, TORSION_LIMIT if case.forces else None),
-            )
-        )
+        checks.append(self._torsion_check(torsion, torsion_cls, case, params))
         roof = static.diaphragm_displacements[frame.stories]
         comp = 0 if case.direction == "x" else 1
         return r.Analysis3DResponse(
@@ -151,6 +161,7 @@ class Analysis3DService:
                         level=d.level,
                         center=d.center,
                         max_edge=d.max_edge,
+                        min_edge=d.min_edge,
                         rotation=d.rotation,
                         torsion_ratio=d.torsion_ratio,
                     )
@@ -159,6 +170,7 @@ class Analysis3DService:
             ),
             modes=[self._mode(m) for m in modal.modes],
             time_history=time_history,
+            seismic=norms.seismic_out(case.design, case.direction) if case.design else None,
             checks=[
                 CheckOut(
                     key=c.key,
@@ -173,7 +185,8 @@ class Analysis3DService:
             ],
             summary=r.Summary3DOut(
                 roof_displacement_mm=1000 * roof[comp],
-                max_drift=max(d.max_edge for d in drifts),
+                max_drift=drift_factor * max(d.max_edge for d in drifts),
+                drift_factor=drift_factor,
                 torsion_ratio=torsion,
                 base_shear=sum(f.force for f in case.forces),
                 total_weight=frame.total_weight,
@@ -185,13 +198,38 @@ class Analysis3DService:
         )
 
     @staticmethod
-    def _lateral(frame: Frame3D, req: Analysis3DRequest) -> LateralCase3D:
+    def _period(modes, direction: str) -> float:
+        """Periodo del modo con mayor masa participante en la dirección de análisis."""
+        comp = 0 if direction == "x" else 1
+        return max(modes, key=lambda m: m.participation[comp]).period
+
+    @staticmethod
+    def _lateral(frame: Frame3D, req, params, T: float, floor_weight: float, Ip: float, sign: float) -> LateralCase3D:
         ld = req.loads
         if ld.lateral == "wind":
-            return wind_case(frame, ld.direction, ld.wind_speed, ld.exposure)
+            return wind_case(frame, ld.direction, ld.wind_speed)
         if ld.lateral == "seismic":
-            return seismic_case(frame, ld.direction, ld.cs)
+            return seismic_case(frame, ld.direction, params, T, floor_weight, Ip, sign)
         return no_lateral(ld.direction)
+
+    @staticmethod
+    def _torsion_check(ratio: float, cls: str, case: LateralCase3D, params) -> CheckResult:
+        """Tabla N° 9 y 10 de la E.030: irregular > 1.3 (Ip = 0.75), extrema > 1.5 (Ip = 0.60);
+        en las zonas 3 y 4 no se permiten irregularidades extremas."""
+        if not case.design:
+            return CheckResult(
+                "torsion", "Irregularidad torsional (Δmáx / Δprom)", ratio, None, "", CheckStatus.NOT_APPLICABLE
+            )
+        detail = {"regular": "regular", "irregular": "irregular · Ip = 0.75", "extreme": "extrema · Ip = 0.60"}[cls]
+        status = CheckStatus.OK
+        if cls == "irregular":
+            status = CheckStatus.WARN
+        elif cls == "extreme":
+            status = CheckStatus.FAIL if params.zone >= 3 else CheckStatus.WARN
+            detail += " · no permitida en zona 3 y 4" if params.zone >= 3 else ""
+        return CheckResult(
+            "torsion", "Irregularidad torsional (Δmáx / Δprom)", ratio, e030.TORSION_EXTREME, "", status, detail
+        )
 
     @staticmethod
     def _model(frame: Frame3D, soil, footing: Footing) -> r.Model3DOut:
@@ -222,6 +260,7 @@ class Analysis3DService:
                 key=soil.key,
                 name=soil.name,
                 color=soil.color,
+                profile=soil.profile,
                 shear_modulus=soil.shear_modulus_kpa,
                 allowable_bearing=soil.allowable_bearing_kpa,
             ),

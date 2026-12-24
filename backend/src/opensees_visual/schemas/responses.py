@@ -41,6 +41,7 @@ class SoilOut(BaseModel):
     key: str
     name: str
     color: str
+    profile: str
     shear_modulus: float | None
     allowable_bearing: float | None
 
@@ -117,6 +118,8 @@ class TimeHistoryOut(BaseModel):
     record_key: str
     record_name: str
     pga: float
+    record_scale: float  # factor aplicado al registro (escalamiento E.030 × factor adicional)
+    target_sa: float  # Sa/g del espectro elástico E.030 (R = 1) en T1
     frame_dt: float
     node_ids: list[int]
     times: list[float]
@@ -126,6 +129,33 @@ class TimeHistoryOut(BaseModel):
     ground_acceleration: list[float]
     max_roof_displacement_mm: float
     max_base_shear: float
+
+
+class SeismicOut(BaseModel):
+    """Parámetros y resultado del análisis estático equivalente de la E.030."""
+
+    zone: int
+    Z: float
+    profile: str
+    profile_label: str
+    S: float
+    TP: float
+    TL: float
+    use: str
+    category: str
+    U: float
+    system: str
+    R0: float
+    Ip: float
+    R: float
+    T: float
+    C: float
+    k: float
+    coefficient: float  # Z·U·C·S/R con el mínimo C/R ≥ 0.11
+    weight: float  # peso sísmico P [kN]
+    base_shear: float  # V [kN]
+    inelastic_factor: float  # 0.75·R (regular) u 0.85·R (irregular)
+    direction: Literal["x", "y"] | None = None
 
 
 class CheckOut(BaseModel):
@@ -140,7 +170,8 @@ class CheckOut(BaseModel):
 
 class SummaryOut(BaseModel):
     roof_displacement_mm: float
-    max_drift: float
+    max_drift: float  # inelástica para sismo (× 0.75R), elástica para viento
+    drift_factor: float
     base_shear: float
     total_weight: float
     max_utilization: float
@@ -154,14 +185,9 @@ class AnalysisResponse(BaseModel):
     static: StaticOut
     modes: list[ModeOut]
     time_history: TimeHistoryOut | None
+    seismic: SeismicOut | None
     checks: list[CheckOut]
     summary: SummaryOut
-
-
-class ExposureOut(BaseModel):
-    key: str
-    label: str
-    alpha: float
 
 
 class RecordOut(BaseModel):
@@ -172,18 +198,32 @@ class RecordOut(BaseModel):
     pga: float
 
 
-class IntensityOut(BaseModel):
-    mmi: int
-    roman: str
+class ZoneOut(BaseModel):
+    zone: int
+    Z: float
+
+
+class UseOut(BaseModel):
+    key: str
     label: str
-    pga: float
+    category: str
+    U: float
+    live: float  # sobrecarga E.020 [kPa]
+    live_fraction: float  # fracción de CV en el peso sísmico
+
+
+class SystemOut(BaseModel):
+    key: str
+    label: str
+    R0: float
 
 
 class CatalogOut(BaseModel):
     soils: list[SoilOut]
-    exposures: list[ExposureOut]
     records: list[RecordOut]
-    intensities: list[IntensityOut]
+    zones: list[ZoneOut]
+    uses: list[UseOut]
+    systems: list[SystemOut]
 
 
 class HealthOut(BaseModel):

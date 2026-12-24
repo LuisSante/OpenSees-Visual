@@ -42,12 +42,14 @@ class StoryDrift3D:
     level: int
     center: float  # deriva del centro de masa en la dirección de la carga
     max_edge: float  # mayor deriva entre las columnas de esquina (incluye torsión)
+    min_edge: float  # deriva simultánea en el extremo opuesto
     rotation: float  # giro del piso [rad]
 
     @property
     def torsion_ratio(self) -> float:
-        """Δmáx / Δcentro: > 1.2 indica irregularidad torsional (criterio de ASCE 7)."""
-        return self.max_edge / self.center if self.center > 1e-12 else 1.0
+        """Δmáx / Δprom (E.030, Tabla N° 9): Δprom promedia el extremo más desplazado y el opuesto."""
+        average = (self.max_edge + self.min_edge) / 2
+        return self.max_edge / average if average > 1e-12 else 1.0
 
 
 def story_drifts_3d(frame: Frame3D, static: Static3DResult, direction: str) -> list[StoryDrift3D]:
@@ -67,7 +69,7 @@ def story_drifts_3d(frame: Frame3D, static: Static3DResult, direction: str) -> l
             for ix, iy in frame.corner_columns
         ]
         rotation = top[5] - (below[5] if below else 0.0)
-        out.append(StoryDrift3D(k, center, max(edges), rotation))
+        out.append(StoryDrift3D(k, center, max(edges), min(edges), rotation))
     return out
 
 

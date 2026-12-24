@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from .responses import CheckOut, FootingGeometryOut, SoilOut
+from .responses import CheckOut, FootingGeometryOut, SeismicOut, SoilOut
 
 Vec6 = list[float]  # [ux, uy, uz, rx, ry, rz]
 
@@ -72,6 +72,7 @@ class StoryDriftOut(BaseModel):
     level: int
     center: float
     max_edge: float
+    min_edge: float
     rotation: float
     torsion_ratio: float
 
@@ -100,6 +101,8 @@ class TimeHistory3DOut(BaseModel):
     record_key: str
     record_name: str
     pga: float
+    record_scale: float
+    target_sa: float
     direction: Literal["x", "y"]
     levels: list[int]
     times: list[float]
@@ -115,7 +118,8 @@ class TimeHistory3DOut(BaseModel):
 
 class Summary3DOut(BaseModel):
     roof_displacement_mm: float
-    max_drift: float
+    max_drift: float  # inelástica para sismo
+    drift_factor: float
     torsion_ratio: float
     base_shear: float
     total_weight: float
@@ -130,5 +134,6 @@ class Analysis3DResponse(BaseModel):
     static: Static3DOut
     modes: list[Mode3DOut]
     time_history: TimeHistory3DOut | None
+    seismic: SeismicOut | None
     checks: list[CheckOut]
     summary: Summary3DOut

@@ -3,17 +3,15 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 
 from opensees_visual.api.dependencies import get_records
-from opensees_visual.domain.loads import EXPOSURE_ALPHA
-from opensees_visual.domain.loads.intensity import INTENSITY_LEVELS
+from opensees_visual.domain.norms.e030 import SYSTEMS, USES, ZONE_FACTOR
 from opensees_visual.domain.soil import SOILS
 from opensees_visual.records import GroundMotionRepository
-from opensees_visual.schemas.responses import CatalogOut, ExposureOut, IntensityOut, RecordOut, SoilOut
+from opensees_visual.schemas.responses import CatalogOut, RecordOut, SoilOut, SystemOut, UseOut, ZoneOut
 
 router = APIRouter(prefix="/catalog", tags=["catalog"])
-EXPOSURE_LABELS = {"open": "Abierto (campo)", "suburban": "Suburbano", "urban": "Urbano denso"}
 
 
-@router.get("", response_model=CatalogOut, summary="Opciones disponibles (suelos, exposiciones, registros)")
+@router.get("", response_model=CatalogOut, summary="Opciones disponibles (suelos, registros, parámetros E.030)")
 def get_catalog(records: Annotated[GroundMotionRepository, Depends(get_records)]) -> CatalogOut:
     return CatalogOut(
         soils=[
@@ -21,12 +19,17 @@ def get_catalog(records: Annotated[GroundMotionRepository, Depends(get_records)]
                 key=s.key,
                 name=s.name,
                 color=s.color,
+                profile=s.profile,
                 shear_modulus=s.shear_modulus_kpa,
                 allowable_bearing=s.allowable_bearing_kpa,
             )
             for s in SOILS.values()
         ],
-        exposures=[ExposureOut(key=k, label=EXPOSURE_LABELS[k], alpha=a) for k, a in EXPOSURE_ALPHA.items()],
         records=[RecordOut(key=m.key, name=m.name, dt=m.dt, duration=m.duration, pga=m.pga) for m in records.list()],
-        intensities=[IntensityOut(mmi=i.mmi, roman=i.roman, label=i.label, pga=i.pga) for i in INTENSITY_LEVELS],
+        zones=[ZoneOut(zone=z, Z=v) for z, v in sorted(ZONE_FACTOR.items())],
+        uses=[
+            UseOut(key=u.key, label=u.label, category=u.category, U=u.U, live=u.live_kpa, live_fraction=u.live_fraction)
+            for u in USES.values()
+        ],
+        systems=[SystemOut(key=x.key, label=x.label, R0=x.R0) for x in SYSTEMS.values()],
     )

@@ -1,40 +1,34 @@
-"""Viento: presión dinámica con perfil de potencia y coeficiente de forma global."""
+"""Viento según la E.020: presión p_h = 0.005·C·V_h² sobre la fachada tributaria de cada nivel."""
 
-from opensees_visual.domain.model import Frame2D
-from opensees_visual.errors import DomainError
+from opensees_visual.domain.norms import e020
 
 from .base import LateralLoadProvider, StoryForce
 
-EXPOSURE_ALPHA: dict[str, float] = {"open": 0.14, "suburban": 0.22, "urban": 0.33}
-AIR_DENSITY_FACTOR = 0.613  # ½ρ [kg/m³] → q [Pa] = 0.613 V²
-REFERENCE_HEIGHT = 10.0  # m
-MIN_HEIGHT = 5.0  # m, por debajo la presión se mantiene constante
+# La E.020 no fija una deriva admisible para viento: se usa h/400 como referencia de servicio.
+WIND_DRIFT_REFERENCE = 1 / 400
 
 
 class WindLoadProvider(LateralLoadProvider):
     key = "wind"
-    label = "Viento"
+    label = "Viento (E.020)"
 
-    def __init__(self, speed: float, exposure: str, facade_width: float, cp: float = 1.3) -> None:
-        if exposure not in EXPOSURE_ALPHA:
-            raise DomainError(f"Exposición desconocida: {exposure}")
-        if speed < 0 or facade_width <= 0:
-            raise DomainError("Velocidad y ancho de fachada deben ser positivos")
-        self.speed, self.alpha, self.facade_width, self.cp = speed, EXPOSURE_ALPHA[exposure], facade_width, cp
+    def __init__(self, speed_kmh: float, facade_width: float) -> None:
+        e020.design_speed(speed_kmh, e020.REFERENCE_HEIGHT)  # valida la velocidad mínima
+        self.speed, self.facade_width = speed_kmh, facade_width
 
     def pressure_kpa(self, z: float) -> float:
-        profile = (max(z, MIN_HEIGHT) / REFERENCE_HEIGHT) ** (2 * self.alpha)
-        return AIR_DENSITY_FACTOR * self.speed**2 * profile / 1000.0
+        return e020.pressure_kpa(self.speed, z)
 
-    def compute(self, frame: Frame2D) -> list[StoryForce]:
+    def compute(self, frame) -> list[StoryForce]:
+        """frame: cualquier pórtico con `elevations` y `stories` (2D o 3D)."""
         ys, forces = frame.elevations, []
         for level in range(1, frame.stories + 1):
             above = (ys[level + 1] - ys[level]) / 2 if level < frame.stories else 0.0
             tributary_height = (ys[level] - ys[level - 1]) / 2 + above
             q = self.pressure_kpa(ys[level])
-            forces.append(StoryForce(level, ys[level], q * self.cp * self.facade_width * tributary_height, q))
+            forces.append(StoryForce(level, ys[level], q * self.facade_width * tributary_height, q))
         return forces
 
     @property
     def drift_limit(self) -> float:
-        return 1 / 400
+        return WIND_DRIFT_REFERENCE

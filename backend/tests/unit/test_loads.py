@@ -1,42 +1,97 @@
 import pytest
 
-from opensees_visual.domain.loads import NoLateralLoad, StaticSeismicProvider, WindLoadProvider
+from opensees_visual.domain.loads import NoLateralLoad, SeismicE030Provider, WindLoadProvider
+from opensees_visual.domain.norms import e020, e030
+from opensees_visual.domain.norms.spectrum import scale_to_spectrum, spectral_acceleration
 from opensees_visual.errors import DomainError
 
 
-def test_wind_pressure_at_reference_height():
-    wind = WindLoadProvider(speed=35, exposure="suburban", facade_width=6)
-    assert wind.pressure_kpa(10) == pytest.approx(0.613 * 35**2 / 1000)
+def params(zone=4, profile="S2", use="vivienda", system="porticos") -> e030.SeismicParameters:
+    return e030.SeismicParameters(zone, profile, e030.USES[use], e030.SYSTEMS[system])
+
+
+# --- E.020 viento --------------------------------------------------------------------------------
+def test_e020_pressure_at_10_m():
+    # p = 0.005·C·V² [kgf/m²] con C = 1.4 y V = 75 km/h
+    assert e020.pressure_kpa(75, 10) == pytest.approx(0.005 * 1.4 * 75**2 * 9.80665e-3)
+
+
+def test_e020_minimum_speed():
+    with pytest.raises(DomainError):
+        WindLoadProvider(60, 5)
 
 
 def test_wind_grows_with_height_and_roof_takes_half_story(frame):
-    forces = WindLoadProvider(35, "suburban", 6).compute(frame)
+    forces = WindLoadProvider(75, 6).compute(frame)
     assert [f.level for f in forces] == [1, 2, 3, 4]
     assert forces[2].pressure > forces[1].pressure
     assert forces[-1].force < forces[-2].force  # el techo solo tributa medio entrepiso
 
 
-def test_unknown_exposure_is_rejected():
-    with pytest.raises(DomainError):
-        WindLoadProvider(30, "marte", 6)
+# --- E.030 sismo ---------------------------------------------------------------------------------
+@pytest.mark.parametrize(
+    ("zone", "profile", "S"), [(4, "S1", 1.00), (4, "S2", 1.05), (4, "S3", 1.10), (3, "S3", 1.20), (1, "S3", 2.00)]
+)
+def test_soil_factor_table(zone, profile, S):
+    assert params(zone, profile).S == S
 
 
-def test_static_seismic_base_shear_and_distribution(frame):
-    forces = StaticSeismicProvider(cs=0.15).compute(frame)
-    assert sum(f.force for f in forces) == pytest.approx(0.15 * 25 * 18 * 4)
-    assert forces[-1].force / forces[0].force == pytest.approx(12.5 / 3.5)
+def test_amplification_factor_branches():
+    p = params(profile="S2")  # TP = 0.6, TL = 2.0
+    assert p.C(0.3) == 2.5
+    assert p.C(1.2) == pytest.approx(2.5 * 0.6 / 1.2)
+    assert p.C(3.0) == pytest.approx(2.5 * 0.6 * 2.0 / 9)
 
 
-def test_no_lateral_load(frame):
+def test_height_exponent():
+    assert e030.height_exponent(0.4) == 1.0
+    assert e030.height_exponent(1.0) == pytest.approx(1.25)
+    assert e030.height_exponent(4.0) == 2.0
+
+
+def test_static_design_base_shear_and_distribution():
+    d = e030.static_design(params(), T=0.5, floor_weights=[500.0] * 4, elevations=[3.5, 6.5, 9.5, 12.5])
+    # V = Z·U·C·S/R·P = 0.45·1·2.5·1.05/8 · 2000
+    assert d.base_shear == pytest.approx(0.45 * 2.5 * 1.05 / 8 * 2000)
+    assert sum(d.forces) == pytest.approx(d.base_shear)
+    assert d.forces[-1] / d.forces[0] == pytest.approx(12.5 / 3.5)  # k = 1 para T ≤ 0.5 s
+    assert d.inelastic_factor == pytest.approx(0.75 * 8)
+
+
+def test_minimum_c_over_r():
+    d = e030.static_design(params(profile="S1"), T=6.0, floor_weights=[100.0], elevations=[3.0])
+    assert d.coefficient == pytest.approx(0.45 * 1.0 * 0.11 * 1.0)
+
+
+def test_use_and_irregularity_change_R_and_U():
+    d = e030.static_design(params(use="educacion"), 0.5, [100.0], [3.0], Ip=0.75)
+    assert d.params.U == 1.5 and pytest.approx(6.0) == d.R and not d.regular
+    assert d.inelastic_factor == pytest.approx(0.85 * 6.0)
+
+
+def test_torsion_classes():
+    assert e030.torsion_class(1.6, 0.002, 0.007) == "regular"  # Δmáx < 50 % del límite: no aplica
+    assert e030.torsion_class(1.2, 0.005, 0.007) == "regular"
+    assert e030.torsion_class(1.4, 0.005, 0.007) == "irregular"
+    assert e030.torsion_class(1.6, 0.005, 0.007) == "extreme"
+
+
+def test_seismic_provider(frame):
+    forces = SeismicE030Provider(params(), 0.5, [450.0] * 4, frame.elevations[1:]).compute(frame)
+    assert [f.level for f in forces] == [1, 2, 3, 4]
     assert NoLateralLoad().compute(frame) == [] and NoLateralLoad().drift_limit is None
 
 
-def test_mercalli_pga_relation():
-    from opensees_visual.domain.loads.intensity import INTENSITY_LEVELS, mmi_from_pga, pga_from_mmi, record_scale
+# --- Espectro y escalamiento ---------------------------------------------------------------------
+def test_spectrum_of_short_period_is_pga():
+    pulse = [0.0] * 20 + [0.3, -0.2, 0.1] + [0.0] * 200
+    assert spectral_acceleration(pulse, 0.01, 0.01) == pytest.approx(0.3, rel=0.05)
 
-    assert pga_from_mmi(8) == pytest.approx(0.44, abs=0.01)  # Wald et al. 1999
-    assert mmi_from_pga(pga_from_mmi(7.3)) == pytest.approx(7.3)
-    assert [i.roman for i in INTENSITY_LEVELS] == ["V", "VI", "VII", "VIII", "IX", "X"]
-    assert all(a.pga < b.pga for a, b in zip(INTENSITY_LEVELS, INTENSITY_LEVELS[1:], strict=False))
-    assert record_scale(0.9, 0.3, None) == 0.3
-    assert record_scale(0.9, 0.3, 0.45) == pytest.approx(0.5)
+
+def test_scaling_reaches_target_spectrum_in_range():
+    import math
+
+    record = [0.2 * math.sin(2 * math.pi * k * 0.01 / 0.5) for k in range(2000)]
+    factor = scale_to_spectrum(record, 0.01, 0.6, lambda t: 1.0)
+    periods = [0.2 * 0.6 * 7.5 ** (i / 13) for i in range(14)]
+    assert min(factor * spectral_acceleration(record, 0.01, t) for t in periods) == pytest.approx(1.0)

@@ -3,6 +3,7 @@ import pytest
 from opensees_visual.domain.builders import Building3DSpec, Frame3DBuilder
 from opensees_visual.domain.loads.lateral3d import seismic_case, wind_case
 from opensees_visual.domain.model import Concrete, ElementKind3D, Footing, RectangularSection
+from opensees_visual.domain.norms import e030
 from opensees_visual.domain.soil import get_soil
 from opensees_visual.domain.soil.springs3d import springs_3d
 from opensees_visual.errors import DomainError
@@ -52,10 +53,14 @@ def test_mass_eccentricity_moves_master_node():
 
 def test_seismic_base_shear_and_wind_facade():
     f = Frame3DBuilder().build(make_spec())
-    case = seismic_case(f, "x", 0.1)
-    assert sum(s.force for s in case.forces) == pytest.approx(0.1 * f.total_weight)
+    params = e030.SeismicParameters(4, "S1", e030.USES["vivienda"], e030.SYSTEMS["porticos"])
+    weight = 4.5 * f.length_x * f.length_y
+    case = seismic_case(f, "x", params, 0.3, weight)
+    assert sum(s.force for s in case.forces) == pytest.approx(0.45 * 2.5 / 8 * weight * f.stories)
     assert case.at_mass_center
-    wx, wy = wind_case(f, "x", 35, "open"), wind_case(f, "y", 35, "open")
+    assert case.accidental == pytest.approx(0.05 * f.length_y)  # 5 % de la dimensión perpendicular a X
+    assert seismic_case(f, "y", params, 0.3, weight).accidental == pytest.approx(0.05 * f.length_x)
+    wx, wy = wind_case(f, "x", 75), wind_case(f, "y", 75)
     ratio = sum(s.force for s in wx.forces) / sum(s.force for s in wy.forces)
     assert ratio == pytest.approx(f.length_y / f.length_x)  # fachada expuesta perpendicular a la dirección
 

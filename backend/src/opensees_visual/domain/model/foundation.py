@@ -13,6 +13,7 @@ class SoilProfile:
     poisson: float
     allowable_bearing_kpa: float | None
     color: str
+    profile: str = "S1"  # perfil de suelo de la E.030 (Tabla N° 2)
 
     @property
     def is_rigid(self) -> bool:

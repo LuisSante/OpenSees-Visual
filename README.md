@@ -122,13 +122,25 @@ Pórtico espacial con ejes en X e Y. Se cambia entre 2D y 3D con el selector de 
   aceleración del suelo, el desplazamiento y el giro del techo.
 - **Pendiente:** registros con dos componentes simultáneas y cortes 2D enlazados.
 
-## Intensidad del sismo
+## Normas peruanas (RNE)
 
-En lugar de un factor de escala, el sismo se define por su **intensidad de Mercalli** (V a X) o por su
-**PGA** (aceleración máxima del suelo, en g). Las dos entradas están enlazadas mediante
-Wald et al. (1999): MMI = 3.66·log10(PGA [cm/s²]) − 1.66. El backend escala el registro para que su pico
-alcance la PGA pedida (`time_history.pga`). Es una correlación aproximada, útil para explorar y no para
-diseñar.
+| Norma | Qué se aplica | Dónde |
+|---|---|---|
+| **E.030** Diseño Sismorresistente (2018) | Z (Tabla 1), S·TP·TL por perfil S0–S3 (Tablas 3 y 4), U por categoría (Tabla 5), R0 por sistema (Tabla 7), C (art. 14), V = ZUCS/R·P con C/R ≥ 0.11, Fi con exponente k (art. 28), peso P = CM + 25/50 % CV (art. 26), derivas inelásticas 0.75R/0.85R ≤ 0.007 (art. 31, Tabla 11), irregularidad torsional Δmáx/Δprom > 1.3/1.5 con Ip (Tabla 9), excentricidad accidental 5 % (art. 28.5, en 3D) | `domain/norms/e030.py` |
+| **E.030** art. 30 | El registro sísmico se escala para que su espectro no quede por debajo del espectro elástico (R = 1) entre 0.2·T1 y 1.5·T1 | `domain/norms/spectrum.py` |
+| **E.020** Cargas | Sobrecarga por uso (Tabla 1); viento V_h = V·(h/10)^0.22, V ≥ 75 km/h, p = 0.005·C·V_h² con C = 0.8 + 0.6 | `domain/norms/e020.py` |
+| **E.050** Suelos | Los suelos del catálogo se clasifican S0–S3 por Vs; la q adm es referencial (la norma exige un estudio de suelos) | `domain/soil/catalog.py` |
+
+El periodo T de la E.030 sale del análisis modal: en 3D es el del modo con más masa participante en la
+dirección de análisis. Si hay irregularidad torsional, se repite el análisis con R = R0·Ip.
+
+**Fuera de alcance por ahora:**
+
+- **E.060 (concreto armado):** el diseño por resistencia con combinaciones 1.4CM + 1.7CV y
+  1.25(CM + CV) ± S necesita el acero de refuerzo. La "utilización" sigue siendo σ/(0.45 f'c), una
+  verificación simplificada.
+- **Irregularidades en altura (Ia):** se supone Ia = 1.
+- **Registros (art. 30):** la norma pide al menos 3 pares; solo hay uno, de una sola componente.
 
 ## API
 
@@ -144,4 +156,4 @@ Documentación interactiva: http://localhost:8000/docs
 ## Limitaciones
 
 Modelo elástico lineal; asentamientos elásticos (sin consolidación); utilización = σ/(0.45 f'c) como
-verificación simplificada, no un diseño según norma. `legacy/` contiene el piloto original.
+verificación simplificada, no un diseño según la E.060. El sismo en el tiempo es elástico (R = 1). `legacy/` contiene el piloto original.

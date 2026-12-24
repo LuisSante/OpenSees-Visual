@@ -15,6 +15,7 @@
 	<SoilPicker bind:value={fd.soil} {soils} />
 	<PairField label="Zapata B × L" bind:a={fd.footing_width} bind:b={fd.footing_length} step={0.25} />
 	<Field.Description class="text-xs">
-		B se mide en el plano del pórtico (el que se dibuja) y L en perpendicular.
+		B se mide en el plano del pórtico (el que se dibuja) y L en perpendicular. Perfiles S0–S3 según la E.030; la q adm
+		es referencial (la E.050 exige un estudio de suelos).
 	</Field.Description>
 </Panel>
