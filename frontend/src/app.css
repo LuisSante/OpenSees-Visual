@@ -13,9 +13,11 @@
 /* ============================================================
    Tema: paleta "papel" inspirada en HopViz (VAST 2026 MC2).
    Cada token genera utilidades (bg-paper, text-ink-muted, border-rule…)
-   y una variable CSS (--color-blue…) que también usan las capas D3.
+   y una variable CSS (--color-blue…) que también usan las capas D3 y la escena 3D.
+   "static": emite todas las variables aunque ninguna clase las use (p. ej. teal-light,
+   que solo se pide con var() desde D3 y Three.js).
    ============================================================ */
-@theme {
+@theme static {
 	--font-sans: 'Avenir Next', 'Avenir', system-ui, -apple-system, 'Segoe UI', sans-serif;
 	--font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
 
